@@ -6,10 +6,10 @@ import { officeBearers } from '../data/officeBearers'
 const EASE = [0.16, 1, 0.3, 1]
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 28 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: '-40px' },
-  transition: { duration: 0.6, delay, ease: EASE },
+  transition: { duration: 0.38, delay, ease: EASE },
 })
 
 /* ── LinkedIn SVG Icon ───────────────────────────────────── */
@@ -49,18 +49,18 @@ function OfficeBearerCard({ member, index }) {
         background: 'rgba(255, 255, 255, 0.025)',
         border: '1px solid rgba(255, 255, 255, 0.07)',
         borderRadius: '1.25rem',
-        padding: '2rem 1.25rem 1.75rem',
+        padding: 'clamp(1.5rem, 3vw, 2rem) clamp(1rem, 2.5vw, 1.25rem)',
         position: 'relative',
         overflow: 'hidden',
-        transition: 'transform 300ms ease, border-color 300ms ease, box-shadow 300ms ease',
+        transition: 'transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
       }}
       whileHover={{
-        y: -6,
-        transition: { duration: 0.25, ease: EASE },
+        y: -4,
+        transition: { duration: 0.2, ease: EASE },
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = 'rgba(246, 65, 36, 0.45)'
-        e.currentTarget.style.boxShadow = '0 16px 36px rgba(246, 65, 36, 0.14), 0 0 24px rgba(246, 65, 36, 0.08)'
+        e.currentTarget.style.boxShadow = '0 12px 30px rgba(246, 65, 36, 0.12), 0 0 20px rgba(246, 65, 36, 0.06)'
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.07)'
@@ -209,44 +209,14 @@ function OfficeBearerCard({ member, index }) {
 /* ── Main Office Bearers Section Component ──────────────── */
 export default function OfficeBearers() {
   return (
-    <section
+    <div
       id="office-bearers"
       aria-labelledby="office-bearers-heading"
       style={{
-        background: '#0A0A0A',
-        padding: 'clamp(4rem, 8vw, 7rem) 1.5rem',
         position: 'relative',
-        overflow: 'hidden',
+        marginBottom: '2rem',
       }}
     >
-      {/* Background glow orbs */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          top: '20%',
-          left: '-10%',
-          width: '450px',
-          height: '450px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(246, 65, 36, 0.05) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          bottom: '10%',
-          right: '-10%',
-          width: '450px',
-          height: '450px',
-          borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(246, 65, 36, 0.04) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }}
-      />
-
       <div
         style={{
           maxWidth: '1280px',
@@ -256,7 +226,7 @@ export default function OfficeBearers() {
         }}
       >
         {/* ── Section Header ──────────────────────────────── */}
-        <motion.div {...fadeUp(0)} style={{ marginBottom: '3.5rem' }}>
+        <motion.div {...fadeUp(0)} style={{ marginBottom: '2.5rem' }}>
           {/* Eyebrow */}
           <div
             style={{
@@ -293,11 +263,11 @@ export default function OfficeBearers() {
             id="office-bearers-heading"
             style={{
               fontFamily: 'Space Grotesk, Inter, sans-serif',
-              fontSize: 'clamp(2.2rem, 5vw, 3.5rem)',
+              fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
               fontWeight: 800,
               color: '#FFFFFF',
               letterSpacing: '-0.03em',
-              lineHeight: 1.1,
+              lineHeight: 1.15,
               marginBottom: '0.75rem',
             }}
           >
@@ -322,8 +292,8 @@ export default function OfficeBearers() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1.5rem',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+            gap: 'clamp(1rem, 2.5vw, 1.5rem)',
           }}
         >
           {officeBearers.map((member, i) => (
@@ -331,6 +301,6 @@ export default function OfficeBearers() {
           ))}
         </div>
       </div>
-    </section>
+    </div>
   )
 }

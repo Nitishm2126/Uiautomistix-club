@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, Award, Maximize2, ExternalLink, X } from 'lucide-react'
+import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, Maximize2, ExternalLink, X, Sparkles } from 'lucide-react'
 
 /* ============================================================
    ANIMATION VARIANTS
@@ -12,15 +12,15 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
+      staggerChildren: 0.06,
+      delayChildren: 0.04,
     },
   },
 }
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+  hidden: { opacity: 0, y: 16 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE } },
 }
 
 /* ============================================================
@@ -141,10 +141,10 @@ export default function AboutSection() {
         
         {/* ── Section Header ──────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: EASE }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.4, ease: EASE }}
           className="text-center mb-16 lg:mb-24"
         >
           <span
@@ -179,10 +179,10 @@ export default function AboutSection() {
           
           {/* ── VISION ──────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.7, ease: EASE }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.42, ease: EASE }}
             className="w-full relative overflow-hidden"
             style={{
               background: 'rgba(255,255,255,0.02)',
@@ -392,44 +392,44 @@ export default function AboutSection() {
 
           {/* ── 5TH CONSECUTIVE YEAR ON THE GLOBAL STAGE (HIGHLIGHTED FEATURE) ── */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-60px' }}
-            transition={{ duration: 0.7, ease: EASE }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.45, ease: EASE }}
             className="w-full relative overflow-hidden"
             style={{
               background: 'linear-gradient(135deg, rgba(246,65,36,0.06) 0%, rgba(255,255,255,0.02) 50%, rgba(246,65,36,0.03) 100%)',
-              border: '1px solid rgba(246,65,36,0.25)',
+              border: '1px solid rgba(246,65,36,0.22)',
               borderRadius: '1.5rem',
-              padding: 'clamp(2rem, 5vw, 3.25rem)',
+              padding: 'clamp(1.5rem, 4vw, 3rem)',
               boxShadow: '0 12px 50px rgba(0,0,0,0.35), 0 0 40px rgba(246,65,36,0.06)',
             }}
           >
             {/* Top glowing accent bar */}
             <div
               className="absolute top-0 left-0 w-full h-1"
-              style={{ background: 'linear-gradient(90deg, #F64124, rgba(246,65,36,0.25), #F64124)' }}
+              style={{ background: 'linear-gradient(90deg, #F64124, rgba(246,65,36,0.3), #F64124)' }}
             />
 
-            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center">
+            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center justify-between">
               {/* Left Content Column */}
-              <div className="flex-1 flex flex-col items-start">
+              <div className="flex-1 w-full flex flex-col items-start justify-center">
                 {/* Badge */}
                 <div
                   className="inline-flex items-center gap-2"
                   style={{
-                    padding: '0.4rem 0.9rem',
+                    padding: '0.35rem 0.85rem',
                     borderRadius: '9999px',
                     background: 'rgba(246,65,36,0.12)',
                     border: '1px solid rgba(246,65,36,0.3)',
-                    marginBottom: '1.25rem',
+                    marginBottom: '1rem',
                   }}
                 >
-                  <Trophy size={15} color="#F64124" strokeWidth={2.2} />
+                  <Trophy size={14} color="#F64124" strokeWidth={2.2} />
                   <span
                     style={{
                       fontFamily: 'Space Grotesk, Inter, sans-serif',
-                      fontSize: '0.8rem',
+                      fontSize: '0.78rem',
                       fontWeight: 700,
                       color: '#F64124',
                       letterSpacing: '0.08em',
@@ -444,12 +444,12 @@ export default function AboutSection() {
                 <h3
                   style={{
                     fontFamily: 'Space Grotesk, Inter, sans-serif',
-                    fontSize: 'clamp(1.6rem, 3.5vw, 2.35rem)',
+                    fontSize: 'clamp(1.5rem, 3.2vw, 2.25rem)',
                     fontWeight: 700,
                     color: '#FFFFFF',
                     lineHeight: 1.25,
                     letterSpacing: '-0.02em',
-                    marginBottom: '1rem',
+                    marginBottom: '0.85rem',
                   }}
                 >
                   5th Consecutive Year on the Global Stage!
@@ -459,10 +459,10 @@ export default function AboutSection() {
                 <p
                   style={{
                     fontFamily: 'Inter, sans-serif',
-                    fontSize: 'clamp(0.95rem, 1.8vw, 1.1rem)',
-                    lineHeight: 1.8,
+                    fontSize: 'clamp(0.9rem, 1.6vw, 1.05rem)',
+                    lineHeight: 1.75,
                     color: 'rgba(255,255,255,0.85)',
-                    marginBottom: '1.75rem',
+                    marginBottom: '1.5rem',
                   }}
                 >
                   Our <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>Student Developer Champions</strong> continue to shine on the global stage through the <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>UiPath Community</strong>, showcasing excellence in automation, innovation, and technology for the <strong style={{ color: '#F64124', fontWeight: 600 }}>fifth consecutive year</strong>.
@@ -470,64 +470,122 @@ export default function AboutSection() {
 
                 {/* Student Developer Champions Entries */}
                 <div className="w-full">
-                  <span
-                    style={{
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      color: 'rgba(255,255,255,0.4)',
-                      letterSpacing: '0.1em',
-                      textTransform: 'uppercase',
-                      display: 'block',
-                      marginBottom: '0.75rem',
-                    }}
-                  >
-                    Student Developer Champions (2022 – 2027)
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 w-full">
+                  <div className="flex items-center justify-between mb-3 w-full">
+                    <span
+                      style={{
+                        fontFamily: 'Inter, sans-serif',
+                        fontSize: '0.75rem',
+                        fontWeight: 600,
+                        color: 'rgba(255,255,255,0.45)',
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        display: 'block',
+                      }}
+                    >
+                      Student Developer Champions (2022 – 2027)
+                    </span>
+                    <span
+                      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold text-[#F64124]"
+                      style={{
+                        background: 'rgba(246,65,36,0.1)',
+                        border: '1px solid rgba(246,65,36,0.25)',
+                        fontFamily: 'Space Grotesk, sans-serif',
+                      }}
+                    >
+                      <Sparkles size={11} strokeWidth={2.5} /> 5 Global Champions
+                    </span>
+                  </div>
+
+                  {/* 5 Consistent, Neatly Aligned Champion Rows */}
+                  <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
                     {[
-                      { name: "Shanthini .D", year: "2022-2023" },
-                      { name: "Hemanth .M", year: "2023-2024" },
-                      { name: "Aishvarya .R", year: "2024-2025" },
-                      { name: "Balamurugan .S", year: "2025-2026" },
-                      { name: "Prithyanka SJ", year: "2026-2027", current: true },
-                    ].map((champ, idx) => (
+                      { index: "01", name: "Shanthini .D", year: "2022 – 2023" },
+                      { index: "02", name: "Hemanth .M", year: "2023 – 2024" },
+                      { index: "03", name: "Aishvarya .R", year: "2024 – 2025" },
+                      { index: "04", name: "Balamurugan .S", year: "2025 – 2026" },
+                      { index: "05", name: "Prithyanka SJ", year: "2026 – 2027", current: true },
+                    ].map((champ) => (
                       <div
-                        key={idx}
-                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl transition-all duration-200 ${
-                          champ.current ? 'sm:col-span-2' : ''
-                        }`}
+                        key={champ.name}
+                        className="group/champ flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-xl transition-all duration-200 w-full"
                         style={{
-                          background: champ.current ? 'rgba(246,65,36,0.12)' : 'rgba(255,255,255,0.025)',
-                          border: champ.current ? '1px solid rgba(246,65,36,0.4)' : '1px solid rgba(255,255,255,0.08)',
+                          minHeight: '48px',
+                          background: champ.current ? 'rgba(246,65,36,0.09)' : 'rgba(255,255,255,0.025)',
+                          border: champ.current ? '1px solid rgba(246,65,36,0.35)' : '1px solid rgba(255,255,255,0.07)',
+                          boxShadow: champ.current ? '0 4px 16px rgba(246,65,36,0.1)' : 'none',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = champ.current ? 'rgba(246,65,36,0.14)' : 'rgba(255,255,255,0.05)'
+                          e.currentTarget.style.borderColor = champ.current ? 'rgba(246,65,36,0.5)' : 'rgba(246,65,36,0.3)'
+                          e.currentTarget.style.transform = 'translateX(3px)'
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = champ.current ? 'rgba(246,65,36,0.09)' : 'rgba(255,255,255,0.025)'
+                          e.currentTarget.style.borderColor = champ.current ? 'rgba(246,65,36,0.35)' : 'rgba(255,255,255,0.07)'
+                          e.currentTarget.style.transform = 'translateX(0)'
                         }}
                       >
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          <Award size={14} color={champ.current ? '#F64124' : 'rgba(255,255,255,0.5)'} className="flex-shrink-0" />
+                        {/* Left: Index badge + Name */}
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className="flex items-center justify-center flex-shrink-0 rounded-md font-mono text-[0.7rem] font-bold"
+                            style={{
+                              width: '22px',
+                              height: '22px',
+                              background: champ.current ? 'rgba(246,65,36,0.2)' : 'rgba(255,255,255,0.06)',
+                              color: champ.current ? '#F64124' : 'rgba(255,255,255,0.6)',
+                              border: champ.current ? '1px solid rgba(246,65,36,0.4)' : '1px solid rgba(255,255,255,0.1)',
+                            }}
+                          >
+                            {champ.index}
+                          </span>
                           <span
                             style={{
                               fontFamily: 'Inter, sans-serif',
-                              fontSize: '0.84rem',
+                              fontSize: 'clamp(0.82rem, 1.8vw, 0.9rem)',
                               color: '#FFFFFF',
                               fontWeight: 600,
                               whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
                             }}
                           >
                             {champ.name}
                           </span>
                         </div>
-                        <span
-                          style={{
-                            fontFamily: 'Inter, sans-serif',
-                            fontSize: '0.75rem',
-                            color: champ.current ? '#F64124' : 'rgba(255,255,255,0.45)',
-                            fontWeight: 500,
-                            whiteSpace: 'nowrap',
-                            flexShrink: 0,
-                          }}
-                        >
-                          ({champ.year})
-                        </span>
+
+                        {/* Right: Year Badge + Current indicator */}
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          {champ.current && (
+                            <span
+                              className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.68rem] font-bold tracking-wider uppercase text-[#F64124]"
+                              style={{
+                                background: 'rgba(246,65,36,0.15)',
+                                border: '1px solid rgba(246,65,36,0.3)',
+                                fontFamily: 'Space Grotesk, sans-serif',
+                              }}
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#F64124] animate-pulse" />
+                              Current
+                            </span>
+                          )}
+                          <span
+                            style={{
+                              fontFamily: 'Inter, monospace, sans-serif',
+                              fontVariantNumeric: 'tabular-nums',
+                              fontSize: 'clamp(0.72rem, 1.5vw, 0.78rem)',
+                              color: champ.current ? '#F64124' : 'rgba(255,255,255,0.6)',
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                              padding: '0.25rem 0.6rem',
+                              borderRadius: '0.375rem',
+                              background: champ.current ? 'rgba(246,65,36,0.15)' : 'rgba(255,255,255,0.04)',
+                              border: champ.current ? '1px solid rgba(246,65,36,0.35)' : '1px solid rgba(255,255,255,0.08)',
+                            }}
+                          >
+                            {champ.year}
+                          </span>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -535,7 +593,7 @@ export default function AboutSection() {
               </div>
 
               {/* Right Poster Column */}
-              <div className="w-full lg:w-[380px] flex-shrink-0 flex justify-center mt-4 lg:mt-0">
+              <div className="w-full lg:w-[380px] xl:w-[400px] flex-shrink-0 flex justify-center mt-2 lg:mt-0">
                 <div
                   onClick={() => setIsPosterModalOpen(true)}
                   role="button"
@@ -547,10 +605,10 @@ export default function AboutSection() {
                       setIsPosterModalOpen(true)
                     }
                   }}
-                  className="relative rounded-2xl overflow-hidden cursor-pointer group/poster transition-all duration-300 w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[380px] mx-auto focus-ring"
+                  className="relative rounded-2xl overflow-hidden cursor-pointer group/poster transition-all duration-300 w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[380px] xl:max-w-[400px] mx-auto focus-ring"
                   style={{
-                    border: '1px solid rgba(246,65,36,0.3)',
-                    boxShadow: '0 16px 40px rgba(0,0,0,0.5), 0 0 30px rgba(246,65,36,0.12)',
+                    border: '1px solid rgba(246,65,36,0.28)',
+                    boxShadow: '0 16px 40px rgba(0,0,0,0.5), 0 0 30px rgba(246,65,36,0.1)',
                     background: '#0D0D0D',
                   }}
                 >
@@ -564,15 +622,15 @@ export default function AboutSection() {
                       objectFit: 'contain',
                       margin: '0 auto',
                     }}
-                    className="transition-transform duration-500 group-hover/poster:scale-[1.02]"
+                    className="transition-transform duration-300 group-hover/poster:scale-[1.02]"
                   />
                   <div
-                    className="absolute inset-0 bg-black/40 opacity-0 group-hover/poster:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2"
-                    style={{ backdropFilter: 'blur(2px)' }}
+                    className="absolute inset-0 bg-black/40 opacity-0 group-hover/poster:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2"
+                    style={{ backdropFilter: 'blur(3px)' }}
                   >
                     <span
-                      className="px-4 py-2 rounded-lg text-white text-xs font-semibold flex items-center gap-2"
-                      style={{ background: 'rgba(246,65,36,0.9)', fontFamily: 'Space Grotesk, sans-serif' }}
+                      className="px-4 py-2 rounded-lg text-white text-xs font-semibold flex items-center gap-2 shadow-lg"
+                      style={{ background: 'rgba(246,65,36,0.95)', fontFamily: 'Space Grotesk, sans-serif' }}
                     >
                       <Maximize2 size={14} /> Click to Enlarge Poster
                     </span>

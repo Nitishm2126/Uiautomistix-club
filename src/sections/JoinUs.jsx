@@ -58,32 +58,32 @@ function DynamicIcon({ name, size = 22, color = "#F64124" }) {
 const EASE = [0.16, 1, 0.3, 1]
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-40px" },
-  transition: { duration: 0.6, delay, ease: EASE },
+  transition: { duration: 0.38, delay, ease: EASE },
 })
 
 /* ── Benefit Card ────────────────────────────────────────── */
 function BenefitCard({ benefit, index }) {
   return (
     <motion.div
-      {...fadeUp(index * 0.08)}
+      {...fadeUp(index * 0.04)}
       style={{
         background: "rgba(255,255,255,0.025)",
         border: "1px solid rgba(255,255,255,0.06)",
         borderRadius: "1rem",
-        padding: "1.75rem 1.5rem",
+        padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
         transition:
-          "transform 270ms ease, border-color 270ms ease, box-shadow 270ms ease",
+          "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
         display: "flex",
         flexDirection: "column",
         gap: "0.75rem",
       }}
-      whileHover={{ y: -5, transition: { duration: 0.22, ease: EASE } }}
+      whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE } }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = "rgba(246,65,36,0.35)"
-        e.currentTarget.style.boxShadow = "0 12px 32px rgba(246,65,36,0.10)"
+        e.currentTarget.style.boxShadow = "0 10px 28px rgba(246,65,36,0.10)"
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
@@ -140,7 +140,7 @@ function BenefitCard({ benefit, index }) {
 function StepCard({ step, stepNumber, index, isLast }) {
   return (
     <motion.div
-      {...fadeUp(index * 0.1)}
+      {...fadeUp(index * 0.05)}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -161,8 +161,8 @@ function StepCard({ step, stepNumber, index, isLast }) {
         {/* Number badge */}
         <div
           style={{
-            width: "44px",
-            height: "44px",
+            width: "42px",
+            height: "42px",
             borderRadius: "50%",
             background: "linear-gradient(135deg, #F64124 0%, #d43010 100%)",
             display: "flex",
@@ -186,9 +186,10 @@ function StepCard({ step, stepNumber, index, isLast }) {
           </span>
         </div>
 
-        {/* Connector line — hide on last step */}
+        {/* Connector line — hide on last step and only show on desktop */}
         {!isLast && (
           <div
+            className="hidden md:block"
             style={{
               flex: 1,
               height: "1px",
@@ -447,8 +448,8 @@ export default function JoinUsSection() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(270px, 1fr))",
-              gap: "1rem",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))",
+              gap: "clamp(0.85rem, 2vw, 1.25rem)",
             }}
           >
             {benefits.map((benefit, i) => (
@@ -497,7 +498,7 @@ export default function JoinUsSection() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))",
               gap: "1.5rem",
             }}
           >

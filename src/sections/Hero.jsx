@@ -8,15 +8,15 @@ import { ArrowRight, Users } from 'lucide-react'
 const EASE_OUT = [0.16, 1, 0.3, 1]
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 28 },
+  initial: { opacity: 0, y: 20 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.75, delay, ease: EASE_OUT },
+  transition: { duration: 0.45, delay, ease: EASE_OUT },
 })
 
 const fadeIn = (delay = 0) => ({
   initial: { opacity: 0 },
   animate: { opacity: 1 },
-  transition: { duration: 0.65, delay, ease: 'easeOut' },
+  transition: { duration: 0.35, delay, ease: EASE_OUT },
 })
 
 /* ============================================================
@@ -303,27 +303,27 @@ function CTAButton({ label, href, variant = 'primary', icon: Icon }) {
       <a
         href={href}
         onClick={handleClick}
-        className="group inline-flex items-center justify-center gap-2 font-semibold rounded-full focus-ring cursor-pointer"
+        className="group inline-flex items-center justify-center gap-2 font-semibold rounded-full focus-ring cursor-pointer active:scale-[0.98]"
         style={{
-          padding: 'clamp(0.72rem, 1.8vw, 0.8rem) clamp(1.4rem, 3vw, 2rem)',
+          padding: 'clamp(0.68rem, 1.8vw, 0.78rem) clamp(1.3rem, 3vw, 1.85rem)',
           background: '#F64124',
           color: '#FFFFFF',
           fontFamily: 'Inter, sans-serif',
-          fontSize: 'clamp(0.875rem, 1.5vw, 0.925rem)',
+          fontSize: 'clamp(0.85rem, 1.5vw, 0.925rem)',
           letterSpacing: '0.01em',
           textDecoration: 'none',
-          transition: 'background 250ms ease, box-shadow 250ms ease, transform 150ms ease',
-          boxShadow: '0 4px 20px rgba(246,65,36,0.35)',
+          transition: 'background 180ms ease, box-shadow 180ms ease, transform 150ms ease',
+          boxShadow: '0 4px 18px rgba(246,65,36,0.32)',
           whiteSpace: 'nowrap',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.background = '#d43010'
-          e.currentTarget.style.boxShadow = '0 6px 28px rgba(246,65,36,0.5)'
-          e.currentTarget.style.transform = 'translateY(-2px)'
+          e.currentTarget.style.boxShadow = '0 6px 24px rgba(246,65,36,0.45)'
+          e.currentTarget.style.transform = 'translateY(-1.5px)'
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.background = '#F64124'
-          e.currentTarget.style.boxShadow = '0 4px 20px rgba(246,65,36,0.35)'
+          e.currentTarget.style.boxShadow = '0 4px 18px rgba(246,65,36,0.32)'
           e.currentTarget.style.transform = 'translateY(0)'
         }}
       >
@@ -332,7 +332,7 @@ function CTAButton({ label, href, variant = 'primary', icon: Icon }) {
           <Icon
             size={16}
             strokeWidth={2.2}
-            style={{ transition: 'transform 200ms ease' }}
+            style={{ transition: 'transform 180ms ease' }}
             className="group-hover:translate-x-0.5"
           />
         )}
@@ -344,26 +344,26 @@ function CTAButton({ label, href, variant = 'primary', icon: Icon }) {
     <a
       href={href}
       onClick={handleClick}
-      className="group inline-flex items-center justify-center gap-2 font-semibold rounded-full focus-ring cursor-pointer"
+      className="group inline-flex items-center justify-center gap-2 font-semibold rounded-full focus-ring cursor-pointer active:scale-[0.98]"
       style={{
-        padding: 'clamp(0.72rem, 1.8vw, 0.8rem) clamp(1.4rem, 3vw, 2rem)',
+        padding: 'clamp(0.68rem, 1.8vw, 0.78rem) clamp(1.3rem, 3vw, 1.85rem)',
         background: 'transparent',
         color: '#FFFFFF',
         fontFamily: 'Inter, sans-serif',
-        fontSize: 'clamp(0.875rem, 1.5vw, 0.925rem)',
+        fontSize: 'clamp(0.85rem, 1.5vw, 0.925rem)',
         letterSpacing: '0.01em',
-        border: '1.5px solid rgba(255,255,255,0.25)',
+        border: '1.5px solid rgba(255,255,255,0.22)',
         textDecoration: 'none',
-        transition: 'border-color 250ms ease, background 250ms ease, transform 150ms ease',
+        transition: 'border-color 180ms ease, background 180ms ease, transform 150ms ease',
         whiteSpace: 'nowrap',
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = '#F64124'
-        e.currentTarget.style.background = 'rgba(246,65,36,0.1)'
-        e.currentTarget.style.transform = 'translateY(-2px)'
+        e.currentTarget.style.background = 'rgba(246,65,36,0.08)'
+        e.currentTarget.style.transform = 'translateY(-1.5px)'
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.25)'
+        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.22)'
         e.currentTarget.style.background = 'transparent'
         e.currentTarget.style.transform = 'translateY(0)'
       }}
@@ -517,7 +517,7 @@ export default function Hero() {
 
             {/* Club category top badge */}
             <motion.div
-              {...fadeIn(0.1)}
+              {...fadeIn(0.04)}
               style={{ marginBottom: '1.25rem' }}
             >
               <div
@@ -525,7 +525,7 @@ export default function Hero() {
                 style={{
                   background: 'rgba(246, 65, 36, 0.08)',
                   border: '1px solid rgba(246, 65, 36, 0.28)',
-                  padding: '0.4rem 0.95rem',
+                  padding: '0.38rem 0.95rem',
                   boxShadow: '0 0 16px rgba(246, 65, 36, 0.08)',
                 }}
               >
@@ -562,14 +562,14 @@ export default function Hero() {
 
             {/* Main heading */}
             <motion.h1
-              {...fadeUp(0.2)}
+              {...fadeUp(0.08)}
               style={{
                 fontFamily: 'Space Grotesk, Inter, sans-serif',
                 fontWeight: 700,
                 color: '#FFFFFF',
                 letterSpacing: '-0.03em',
                 lineHeight: 1.1,
-                fontSize: 'clamp(2.3rem, 5vw, 4.2rem)',
+                fontSize: 'clamp(2rem, 5.5vw, 4.2rem)',
                 marginBottom: '1rem',
                 wordBreak: 'normal',
                 overflowWrap: 'break-word',
@@ -595,12 +595,12 @@ export default function Hero() {
 
             {/* Tagline */}
             <motion.p
-              {...fadeUp(0.35)}
+              {...fadeUp(0.14)}
               style={{
                 fontFamily: 'Space Grotesk, Inter, sans-serif',
                 fontWeight: 600,
                 color: 'rgba(255,255,255,0.6)',
-                fontSize: 'clamp(1.05rem, 2vw, 1.35rem)',
+                fontSize: 'clamp(1rem, 2vw, 1.3rem)',
                 letterSpacing: '0.03em',
                 marginBottom: '1.25rem',
               }}
@@ -610,14 +610,14 @@ export default function Hero() {
 
             {/* Supporting text */}
             <motion.p
-              {...fadeUp(0.48)}
+              {...fadeUp(0.20)}
               style={{
                 fontFamily: 'Inter, sans-serif',
                 color: 'rgba(255,255,255,0.55)',
-                fontSize: 'clamp(0.925rem, 1.5vw, 1.05rem)',
+                fontSize: 'clamp(0.9rem, 1.5vw, 1.05rem)',
                 lineHeight: 1.75,
                 maxWidth: '520px',
-                marginBottom: '2rem',
+                marginBottom: '1.75rem',
               }}
             >
               A student-driven community at Sairam Institute, focused on
@@ -627,9 +627,9 @@ export default function Hero() {
 
             {/* CTA Buttons */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6, ease: EASE_OUT }}
+              transition={{ duration: 0.4, delay: 0.25, ease: EASE_OUT }}
               className="flex flex-wrap items-center gap-3 sm:gap-3.5 justify-start mb-6 sm:mb-8 w-full"
             >
               <CTAButton
@@ -648,7 +648,7 @@ export default function Hero() {
 
             {/* Feature tags — refined professional UI chips placed neatly below Join Us */}
             <motion.div
-              {...fadeIn(0.75)}
+              {...fadeIn(0.32)}
               className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full justify-start"
             >
               <FeatureChip label="Student-led Club" />
@@ -663,9 +663,9 @@ export default function Hero() {
           <motion.div
             className="flex-shrink-0 flex items-center justify-center w-full lg:w-auto"
             style={{ maxWidth: '440px' }}
-            initial={{ opacity: 0, scale: 0.92 }}
+            initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.15, ease: EASE_OUT }}
+            transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
           >
             {/* Floating wrapper */}
             <motion.div
@@ -673,10 +673,10 @@ export default function Hero() {
               animate={
                 shouldReduceMotion
                   ? {}
-                  : { y: [0, -14, 0] }
+                  : { y: [0, -12, 0] }
               }
               transition={{
-                duration: 5.5,
+                duration: 5,
                 repeat: Infinity,
                 ease: 'easeInOut',
               }}
@@ -688,7 +688,7 @@ export default function Hero() {
 
         {/* ── SCROLL INDICATOR ────────────────────────────── */}
         <motion.div
-          {...fadeIn(1.1)}
+          {...fadeIn(0.4)}
           className="flex flex-col items-center mt-12 lg:mt-16"
           aria-hidden="true"
         >

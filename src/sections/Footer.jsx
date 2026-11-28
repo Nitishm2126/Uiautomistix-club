@@ -22,10 +22,10 @@ export default function Footer() {
   const EASE = [0.16, 1, 0.3, 1]
 
   const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 20 },
+    initial: { opacity: 0, y: 16 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, margin: "-20px" },
-    transition: { duration: 0.6, delay, ease: EASE }
+    transition: { duration: 0.35, delay, ease: EASE }
   })
 
   const QUICK_LINKS = [
@@ -33,33 +33,43 @@ export default function Footer() {
     { label: 'About', href: '#about' },
     { label: 'Activities', href: '#activities' },
     { label: 'Events', href: '#events' },
-    { label: 'Gallery', href: '#gallery' },
     { label: 'Team', href: '#team' },
     { label: 'Join Us', href: '#join-us' },
     { label: 'Contact', href: '#contact' }
   ]
+
+  const handleLinkClick = (e, href) => {
+    e.preventDefault()
+    const id = href.replace('#', '')
+    const el = document.getElementById(id)
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   return (
     <footer 
       style={{
         background: '#050505',
         color: '#FFFFFF',
-        paddingTop: '6rem',
+        paddingTop: 'clamp(3.5rem, 6vw, 5rem)',
         paddingBottom: '2rem',
         borderTop: '1px solid rgba(255,255,255,0.05)',
         position: 'relative',
         overflow: 'hidden'
       }}
     >
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 1.5rem' }}>
+      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 clamp(1rem, 3.5vw, 1.5rem)' }}>
         
         {/* Main Footer Content */}
         <div 
           style={{ 
             display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
-            gap: '3rem',
-            marginBottom: '4rem'
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', 
+            gap: 'clamp(2rem, 4vw, 3rem)',
+            marginBottom: '3.5rem'
           }}
         >
           {/* Column 1: Brand & Description */}
@@ -150,7 +160,8 @@ export default function Footer() {
                 <li key={link.href}>
                   <a 
                     href={link.href}
-                    className="group"
+                    onClick={(e) => handleLinkClick(e, link.href)}
+                    className="group focus-ring rounded"
                     style={{
                       fontFamily: 'Inter, sans-serif',
                       fontSize: '0.9rem',

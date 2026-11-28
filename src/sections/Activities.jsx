@@ -183,26 +183,26 @@ function EventPopup({ activity, onClose }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: 0.2 }}
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       style={{
         background: 'rgba(0, 0, 0, 0.85)',
         backdropFilter: 'blur(8px)',
-        padding: '1rem',
+        padding: 'clamp(0.75rem, 3vw, 1.25rem)',
       }}
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 20 }}
+        initial={{ opacity: 0, scale: 0.94, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.92, y: 20 }}
-        transition={{ duration: 0.35, ease: EASE }}
+        exit={{ opacity: 0, scale: 0.94, y: 16 }}
+        transition={{ duration: 0.25, ease: EASE }}
         className="relative w-full overflow-hidden"
         style={{
           maxWidth: '680px',
-          maxHeight: '90vh',
+          maxHeight: 'min(90vh, 760px)',
           background: '#111111',
-          border: '1px solid rgba(246,65,36,0.2)',
+          border: '1px solid rgba(246,65,36,0.22)',
           borderRadius: '1.25rem',
           boxShadow: '0 24px 80px rgba(0,0,0,0.6), 0 0 60px rgba(246,65,36,0.08)',
           overflowY: 'auto',
@@ -213,7 +213,7 @@ function EventPopup({ activity, onClose }) {
         <button
           onClick={onClose}
           aria-label="Close popup"
-          className="absolute top-4 right-4 z-50 flex items-center justify-center transition-all duration-200"
+          className="absolute top-4 right-4 z-50 flex items-center justify-center transition-all duration-200 focus-ring"
           style={{
             width: '36px',
             height: '36px',
@@ -400,11 +400,11 @@ export default function ActivitiesSection() {
       <div className="max-w-[1280px] mx-auto relative z-10">
         {/* ── Section Header ──────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-center mb-16 lg:mb-24"
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.4, ease: EASE }}
+          className="text-center mb-12 sm:mb-16 lg:mb-20"
         >
           <span
             style={{
@@ -445,14 +445,14 @@ export default function ActivitiesSection() {
           />
 
           {/* ── Timeline Years ────────────────────────── */}
-          <div className="flex flex-col gap-12 sm:gap-16">
+          <div className="flex flex-col gap-10 sm:gap-14">
             {sortedYears.map((year) => {
               const yearItems = groupedActivities[year]
 
               return (
                 <div
                   key={year}
-                  className="flex flex-col sm:flex-row relative gap-6 sm:gap-8"
+                  className="flex flex-col sm:flex-row relative gap-4 sm:gap-8"
                 >
                   {/* Left Column: Year Indicator */}
                   <div
@@ -482,10 +482,10 @@ export default function ActivitiesSection() {
 
                     {/* The Year Text */}
                     <motion.div
-                      initial={{ opacity: 0, x: -15 }}
+                      initial={{ opacity: 0, x: -10 }}
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, margin: '-40px' }}
-                      transition={{ duration: 0.5, ease: EASE }}
+                      transition={{ duration: 0.35, ease: EASE }}
                     >
                       <h3
                         style={{
@@ -502,33 +502,34 @@ export default function ActivitiesSection() {
                   </div>
 
                   {/* Right Column: Cards Grid */}
-                  <div className="flex-1 flex flex-col gap-4 pl-4 sm:pl-8">
+                  <div className="flex-1 flex flex-col gap-3 sm:gap-4 pl-0 sm:pl-8">
                     {yearItems.map((activity, itemIdx) => {
                       const Icon = getIconForActivity(activity.title)
                       const clickable = hasDetail(activity.title)
                       return (
                         <motion.div
                           key={activity.title}
-                          initial={{ opacity: 0, y: 15 }}
+                          initial={{ opacity: 0, y: 12 }}
                           whileInView={{ opacity: 1, y: 0 }}
-                          viewport={{ once: true, margin: '-40px' }}
+                          viewport={{ once: true, margin: '-30px' }}
                           transition={{
-                            duration: 0.55,
-                            delay: itemIdx * 0.1,
+                            duration: 0.38,
+                            delay: itemIdx * 0.05,
                             ease: EASE,
                           }}
-                          className="group relative overflow-hidden transition-all duration-300 rounded-xl"
+                          className="group relative overflow-hidden rounded-xl focus-ring"
                           style={{
                             background: 'rgba(255,255,255,0.02)',
                             border: '1px solid rgba(255,255,255,0.05)',
-                            padding: '1.25rem 1.5rem',
+                            padding: 'clamp(1rem, 3vw, 1.35rem) clamp(1rem, 3.5vw, 1.5rem)',
                             cursor: clickable ? 'pointer' : 'default',
+                            transition: 'transform 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
                           }}
                           onClick={() => clickable && setSelectedActivity(activity)}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.background = 'rgba(246,65,36,0.03)'
+                            e.currentTarget.style.background = 'rgba(246,65,36,0.035)'
                             e.currentTarget.style.borderColor = 'rgba(246,65,36,0.25)'
-                            e.currentTarget.style.transform = 'translateY(-3px)'
+                            e.currentTarget.style.transform = 'translateY(-2px)'
                             e.currentTarget.style.boxShadow = '0 6px 20px rgba(246,65,36,0.08)'
                           }}
                           onMouseLeave={(e) => {

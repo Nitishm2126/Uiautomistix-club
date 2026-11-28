@@ -22,10 +22,10 @@ export default function Contact() {
   const EASE = [0.16, 1, 0.3, 1]
 
   const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 24 },
+    initial: { opacity: 0, y: 16 },
     whileInView: { opacity: 1, y: 0 },
     viewport: { once: true, margin: "-40px" },
-    transition: { duration: 0.6, delay, ease: EASE }
+    transition: { duration: 0.38, delay, ease: EASE }
   })
 
   return (
@@ -120,30 +120,30 @@ export default function Contact() {
           <div 
             style={{ 
               display: 'grid', 
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
-              gap: '1.5rem' 
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', 
+              gap: 'clamp(1rem, 2.5vw, 1.5rem)' 
             }}
           >
             
             {/* Email Card */}
             <motion.a 
-              {...fadeUp(0.05)}
+              {...fadeUp(0.04)}
               href={`mailto:${contactData.email}`}
               style={{
                 background: "rgba(255,255,255,0.025)",
                 border: "1px solid rgba(255,255,255,0.06)",
                 borderRadius: "1rem",
-                padding: "1.75rem 1.5rem",
-                transition: "transform 270ms ease, border-color 270ms ease, box-shadow 270ms ease",
+                padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
+                transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
                 textDecoration: "none"
               }}
-              whileHover={{ y: -5, transition: { duration: 0.22, ease: EASE } }}
+              whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE } }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(246,65,36,0.35)"
-                e.currentTarget.style.boxShadow = "0 12px 32px rgba(246,65,36,0.10)"
+                e.currentTarget.style.boxShadow = "0 10px 28px rgba(246,65,36,0.10)"
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
@@ -193,13 +193,13 @@ export default function Contact() {
 
             {/* Address Card */}
             <motion.div 
-              {...fadeUp(0.1)}
+              {...fadeUp(0.08)}
               style={{
                 background: "rgba(255,255,255,0.025)",
                 border: "1px solid rgba(255,255,255,0.06)",
                 borderRadius: "1rem",
-                padding: "1.75rem 1.5rem",
-                transition: "transform 270ms ease, border-color 270ms ease, box-shadow 270ms ease",
+                padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
+                transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
@@ -249,7 +249,7 @@ export default function Contact() {
 
             {/* Instagram Card */}
             <motion.a 
-              {...fadeUp(0.15)}
+              {...fadeUp(0.12)}
               href={contactData.instagram}
               target="_blank"
               rel="noopener noreferrer"
@@ -257,17 +257,17 @@ export default function Contact() {
                 background: "rgba(255,255,255,0.025)",
                 border: "1px solid rgba(255,255,255,0.06)",
                 borderRadius: "1rem",
-                padding: "1.75rem 1.5rem",
-                transition: "transform 270ms ease, border-color 270ms ease, box-shadow 270ms ease",
+                padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
+                transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
                 textDecoration: "none"
               }}
-              whileHover={{ y: -5, transition: { duration: 0.22, ease: EASE } }}
+              whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE } }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(246,65,36,0.35)"
-                e.currentTarget.style.boxShadow = "0 12px 32px rgba(246,65,36,0.10)"
+                e.currentTarget.style.boxShadow = "0 10px 28px rgba(246,65,36,0.10)"
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
@@ -316,7 +316,7 @@ export default function Contact() {
 
             {/* LinkedIn Card */}
             <motion.a 
-              {...fadeUp(0.2)}
+              {...fadeUp(0.16)}
               href={contactData.linkedin}
               target="_blank"
               rel="noopener noreferrer"
@@ -324,17 +324,17 @@ export default function Contact() {
                 background: "rgba(255,255,255,0.025)",
                 border: "1px solid rgba(255,255,255,0.06)",
                 borderRadius: "1rem",
-                padding: "1.75rem 1.5rem",
-                transition: "transform 270ms ease, border-color 270ms ease, box-shadow 270ms ease",
+                padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
+                transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.75rem",
                 textDecoration: "none"
               }}
-              whileHover={{ y: -5, transition: { duration: 0.22, ease: EASE } }}
+              whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE } }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = "rgba(246,65,36,0.35)"
-                e.currentTarget.style.boxShadow = "0 12px 32px rgba(246,65,36,0.10)"
+                e.currentTarget.style.boxShadow = "0 10px 28px rgba(246,65,36,0.10)"
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"

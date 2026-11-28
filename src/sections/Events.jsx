@@ -13,10 +13,10 @@ const EASE = [0.16, 1, 0.3, 1]
 function EmptyEvents() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, ease: EASE }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.35, ease: EASE }}
       className="flex flex-col items-center justify-center text-center max-w-[540px]"
       style={{
         padding: '3rem 2rem',
@@ -115,25 +115,25 @@ function EventCard({ event, index }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: EASE }}
-      className="group flex flex-col h-full rounded-2xl overflow-hidden"
+      transition={{ duration: 0.38, delay: index * 0.05, ease: EASE }}
+      className="group flex flex-col h-full rounded-2xl overflow-hidden focus-ring"
       style={{
         background: isUpcoming ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.01)',
         border: isUpcoming ? '1px solid rgba(246,65,36,0.15)' : '1px solid rgba(255,255,255,0.04)',
         boxShadow: '0 8px 32px rgba(0, 0, 0, 0.25)',
-        opacity: isUpcoming ? 1 : 0.65,
-        transition: 'border-color 300ms ease, box-shadow 300ms ease, transform 300ms ease, opacity 300ms ease',
+        opacity: isUpcoming ? 1 : 0.75,
+        transition: 'border-color 200ms ease, box-shadow 200ms ease, transform 180ms ease, opacity 200ms ease',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.transform = 'translateY(-4px)'
+        e.currentTarget.style.transform = 'translateY(-3px)'
         if (isUpcoming) {
-          e.currentTarget.style.borderColor = 'rgba(246,65,36,0.3)'
-          e.currentTarget.style.boxShadow = '0 12px 40px rgba(246,65,36,0.12)'
+          e.currentTarget.style.borderColor = 'rgba(246,65,36,0.35)'
+          e.currentTarget.style.boxShadow = '0 12px 36px rgba(246,65,36,0.14)'
         } else {
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
+          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.09)'
         }
       }}
       onMouseLeave={(e) => {

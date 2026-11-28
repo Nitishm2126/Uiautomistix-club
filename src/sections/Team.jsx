@@ -26,10 +26,10 @@ import OfficeBearers from "./OfficeBearers"
 const EASE = [0.16, 1, 0.3, 1]
 
 const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 28 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
   viewport: { once: true, margin: "-40px" },
-  transition: { duration: 0.6, delay, ease: EASE },
+  transition: { duration: 0.38, delay, ease: EASE },
 })
 
 /* ── LinkedIn SVG Icon ───────────────────────────────────── */
@@ -60,7 +60,7 @@ function MemberCard({ member, index, showYear = true }) {
 
   return (
     <motion.article
-      {...fadeUp(index * 0.07)}
+      {...fadeUp(index * 0.04)}
       aria-label={
         isPlaceholder
           ? `${member.role} – member to be announced`
@@ -76,17 +76,17 @@ function MemberCard({ member, index, showYear = true }) {
           ? "1.5px dashed rgba(246,65,36,0.22)"
           : "1px solid rgba(255,255,255,0.06)",
         borderRadius: "1rem",
-        padding: "1.75rem 1rem 1.5rem",
-        transition: "transform 280ms ease, border-color 280ms ease, box-shadow 280ms ease",
+        padding: "clamp(1.25rem, 2.5vw, 1.6rem) clamp(0.75rem, 2vw, 1rem) 1.25rem",
+        transition: "transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease",
         cursor: "default",
       }}
       whileHover={{
-        y: -6,
-        transition: { duration: 0.25, ease: EASE },
+        y: -4,
+        transition: { duration: 0.2, ease: EASE },
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.borderColor = "rgba(246,65,36,0.40)"
-        e.currentTarget.style.boxShadow = "0 14px 36px rgba(246,65,36,0.12)"
+        e.currentTarget.style.boxShadow = "0 12px 30px rgba(246,65,36,0.12)"
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.borderColor = isPlaceholder
@@ -343,8 +343,8 @@ function MemberGrid({ members, showYear = true }) {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
-        gap: "1rem",
+        gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 140px), 1fr))",
+        gap: "clamp(0.75rem, 2vw, 1.25rem)",
         marginBottom: "2.5rem",
       }}
     >

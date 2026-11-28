@@ -14,10 +14,10 @@ const EASE = [0.16, 1, 0.3, 1]
 function EmptyAnnouncement() {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.6, ease: EASE }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.35, ease: EASE }}
       className="flex flex-col items-center justify-center text-center"
       style={{
         padding: '2.5rem 2rem',
@@ -135,10 +135,10 @@ function AnnouncementCard({ data }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.65, ease: EASE }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.4, ease: EASE }}
       style={{
         borderRadius: '1.25rem',
         background: 'rgba(255,255,255,0.03)',
@@ -165,7 +165,7 @@ function AnnouncementCard({ data }) {
             initial={{ opacity: 0, scale: 0.97 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.1, ease: EASE }}
+            transition={{ duration: 0.38, delay: 0.05, ease: EASE }}
             style={{
               flex: '0 0 auto',
               width: '100%',
@@ -191,10 +191,10 @@ function AnnouncementCard({ data }) {
                   width: '100%',
                   height: '100%',
                   objectFit: 'cover',
-                  transition: 'transform 400ms ease',
+                  transition: 'transform 250ms ease',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'scale(1.04)'
+                  e.currentTarget.style.transform = 'scale(1.03)'
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.transform = 'scale(1)'
@@ -223,7 +223,7 @@ function AnnouncementCard({ data }) {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
+            transition={{ delay: 0.06 }}
           >
             <span
               style={{
@@ -258,10 +258,10 @@ function AnnouncementCard({ data }) {
           {/* Event title */}
           {data.title && (
             <motion.h3
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.5, ease: EASE }}
+              transition={{ delay: 0.1, duration: 0.35, ease: EASE }}
               style={{
                 fontFamily: 'Space Grotesk, Inter, sans-serif',
                 fontWeight: 700,
@@ -277,10 +277,10 @@ function AnnouncementCard({ data }) {
 
           {/* Date / Time / Venue rows */}
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.28, duration: 0.5, ease: EASE }}
+            transition={{ delay: 0.14, duration: 0.35, ease: EASE }}
             style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}
           >
             <DetailRow icon={Calendar} label="Date"  value={data.date}  />
@@ -294,7 +294,7 @@ function AnnouncementCard({ data }) {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.35 }}
+              transition={{ delay: 0.18 }}
               style={{
                 fontFamily: 'Inter, sans-serif',
                 fontSize: '0.9rem',

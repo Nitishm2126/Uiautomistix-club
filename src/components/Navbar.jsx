@@ -152,10 +152,10 @@ function MobileNavLink({ link, isActive, index, onClose }) {
   return (
     <motion.div
       key={link.href}
-      initial={{ opacity: 0, x: -16 }}
+      initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -12 }}
-      transition={{ delay: index * 0.045, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      exit={{ opacity: 0, x: -8 }}
+      transition={{ delay: index * 0.025, duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
       style={{ width: '100%' }}
     >
       <a
@@ -163,23 +163,25 @@ function MobileNavLink({ link, isActive, index, onClose }) {
         onClick={(e) => {
           e.preventDefault()
           onClose()
-          // Small delay so menu closes first, then scrolls
-          setTimeout(() => scrollToSection(link.href), 180)
+          // Immediate smooth navigation
+          requestAnimationFrame(() => scrollToSection(link.href))
         }}
         className="focus-ring"
         aria-current={isActive ? 'page' : undefined}
         style={{
-          display: 'block',
+          display: 'flex',
+          alignItems: 'center',
+          minHeight: '44px',
           width: '100%',
           fontFamily: 'Inter, sans-serif',
-          fontSize: '1rem',
+          fontSize: '0.95rem',
           fontWeight: isActive ? 600 : 500,
           color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.9)',
           background: isActive ? 'rgba(246, 65, 36, 0.1)' : 'transparent',
           borderLeft: isActive ? '3px solid #F64124' : '3px solid transparent',
           borderRadius: '0.625rem',
-          padding: '0.75rem 1rem',
-          transition: 'background 200ms ease, color 200ms ease',
+          padding: '0.65rem 1rem',
+          transition: 'background 160ms ease, color 160ms ease',
           textDecoration: 'none',
           letterSpacing: '0.01em',
           boxSizing: 'border-box',
@@ -239,7 +241,7 @@ export default function Navbar() {
         }}
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
       >
         <div
           className="w-full mx-auto flex items-center justify-between"
@@ -334,7 +336,7 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.18 }}
               onClick={closeMenu}
               aria-hidden="true"
             />
@@ -366,10 +368,10 @@ export default function Navbar() {
                 overflowY: 'auto',
                 overflowX: 'hidden',
               }}
-              initial={{ opacity: 0, y: -12, scale: 0.97 }}
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -6, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
               {/* Top accent bar */}
               <div
