@@ -7,6 +7,7 @@ import {
 } from '../data/team'
 import OfficeBearers from './OfficeBearers'
 import SectionHeader from '../components/SectionHeader'
+import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
 
 function LinkedinIcon({ size = 14, color = '#38bdf8' }) {
@@ -55,20 +56,17 @@ function MemberCard({ member, index, showYear = true, fallbackAvatar }) {
             : '2px solid rgba(246, 65, 36, 0.3)',
         }}
       >
-        <img
+        <MediaFrame
           src={member.imageUrl}
           alt={
             isPlaceholder
               ? `${member.role} – to be provided`
               : `Photo of ${member.name}`
           }
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-cover object-top block"
-          onError={(e) => {
-            e.currentTarget.onerror = null
-            e.currentTarget.src = fallbackAvatar
-          }}
+          fit="cover"
+          objectPosition="center 20%"
+          fallbackSrc={fallbackAvatar}
+          className="w-full h-full"
         />
       </div>
 

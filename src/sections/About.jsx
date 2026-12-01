@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, ExternalLink, X } from 'lucide-react'
 import SectionHeader from '../components/SectionHeader'
+import MediaFrame from '../components/MediaFrame'
 import { EASE_OUT, VIEWPORT_ONCE, revealUp, staggerDelay } from '../components/motion'
 
 const VISION_TEXT =
@@ -289,14 +290,14 @@ export default function AboutSection() {
                   type="button"
                   onClick={() => setIsPosterModalOpen(true)}
                   aria-label="Open UiPath Global Stage Poster in lightbox"
-                  className="block w-full rounded-xl overflow-hidden border border-white/[0.12] bg-[#090909] p-1.5 sm:p-2 transition-colors duration-200 hover:border-[#F64124]/45 focus-ring active:scale-[0.99]"
+                  className="block w-full rounded-xl overflow-hidden border border-white/[0.12] bg-[#090909] p-2 sm:p-2.5 transition-colors duration-200 hover:border-[#F64124]/45 focus-ring active:scale-[0.99]"
                 >
-                  <img
+                  <MediaFrame
                     src="/assets/events/global-stage-champions.jpg"
                     alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-auto rounded-lg object-contain block"
+                    fit="contain"
+                    className="w-full aspect-[724/1024]"
+                    imgClassName="rounded-lg"
                   />
                 </button>
               </motion.div>
@@ -324,7 +325,7 @@ export default function AboutSection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="relative w-full max-w-[520px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+              className="relative w-full max-w-[560px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Top Bar */}
@@ -346,7 +347,7 @@ export default function AboutSection() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open full resolution poster in new browser tab"
-                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#F64124]/15 border border-[#F64124]/30 text-xs font-semibold text-[#F64124] hover:bg-[#F64124]/25 transition-colors focus-ring whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 h-10 px-3 rounded-lg bg-[#F64124]/15 border border-[#F64124]/30 text-xs font-semibold text-[#F64124] hover:bg-[#F64124]/25 transition-colors focus-ring whitespace-nowrap"
                   >
                     <ExternalLink size={13} aria-hidden="true" />
                     <span>Full Size</span>
@@ -356,31 +357,33 @@ export default function AboutSection() {
                     type="button"
                     onClick={() => setIsPosterModalOpen(false)}
                     aria-label="Close poster modal"
-                    className="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring"
+                    className="w-10 h-10 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring"
                   >
-                    <X size={16} strokeWidth={2.2} />
+                    <X size={17} strokeWidth={2.2} />
                   </button>
                 </div>
               </div>
 
-              {/* Modal Body */}
-              <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-center bg-[#0A0A0A] rounded-xl p-2 border border-white/[0.06]">
-                  <img
-                    src="/assets/events/global-stage-champions.jpg"
-                    alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
-                    className="max-h-[46dvh] w-auto max-w-full object-contain rounded-lg"
-                  />
-                </div>
+              {/* Stable Image Stage */}
+              <div className="flex-shrink-0 w-full h-[clamp(240px,48dvh,460px)] bg-[#090909] p-3 sm:p-4 border-b border-white/[0.08] flex items-center justify-center">
+                <MediaFrame
+                  src="/assets/events/global-stage-champions.jpg"
+                  alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
+                  fit="contain"
+                  loading="eager"
+                  className="w-full h-full"
+                  imgClassName="rounded-lg"
+                />
+              </div>
 
-                <div className="text-left">
-                  <h4 className="text-white font-semibold mb-1.5">
-                    5th Consecutive Year on the Global Stage!
-                  </h4>
-                  <p className="text-sm leading-relaxed text-white/[0.7]">
-                    Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
-                  </p>
-                </div>
+              {/* Scrollable Description Area */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 text-left">
+                <h4 className="text-white font-semibold mb-1.5">
+                  5th Consecutive Year on the Global Stage!
+                </h4>
+                <p className="text-sm leading-relaxed text-white/[0.72]">
+                  Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
+                </p>
               </div>
             </motion.div>
           </motion.div>

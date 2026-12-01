@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { BellOff, Calendar, Clock, MapPin, ExternalLink, Megaphone } from 'lucide-react'
 import { announcement } from '../data/announcement'
+import MediaFrame from '../components/MediaFrame'
 import { revealUp } from '../components/motion'
 
 function EmptyAnnouncement() {
@@ -55,17 +56,14 @@ function AnnouncementCard({ data }) {
     >
       <div className="flex flex-col lg:flex-row">
         {hasPoster && (
-          <div className="w-full max-w-[300px] mx-auto lg:mx-0 lg:w-72 xl:w-80 flex-shrink-0 bg-[#0A0A0A] overflow-hidden border-b lg:border-b-0 lg:border-r border-white/[0.08]">
-            <div className="aspect-[3/4] w-full overflow-hidden">
-              <img
+          <div className="w-full max-w-[340px] mx-auto lg:mx-0 lg:w-80 flex-shrink-0 bg-[#090909] p-3 sm:p-4 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-white/[0.08]">
+            <div className="w-full h-[clamp(220px,38dvh,340px)] flex items-center justify-center">
+              <MediaFrame
                 src={data.posterUrl}
                 alt={`Event poster for ${data.title}`}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none'
-                }}
+                fit="contain"
+                className="w-full h-full"
+                imgClassName="rounded-lg"
               />
             </div>
           </div>

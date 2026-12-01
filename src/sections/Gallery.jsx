@@ -2,45 +2,33 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ChevronLeft, ChevronRight, Image as ImageIcon, ZoomIn } from 'lucide-react'
 import { galleryImages } from '../data/gallery'
+import SectionHeader from '../components/SectionHeader'
+import MediaFrame from '../components/MediaFrame'
+import { EASE_OUT, revealUp, staggerDelay } from '../components/motion'
 
-/* ============================================================
-   ANIMATION CONSTANTS
-   ============================================================ */
-const EASE = [0.16, 1, 0.3, 1]
-
-const categories = ["All", "Events", "Workshops", "Team", "Competitions", "Activities"]
+const categories = ['All', 'Events', 'Workshops', 'Team', 'Competitions', 'Activities']
 
 export default function GallerySection() {
-  const [activeCategory, setActiveCategory] = useState("All")
+  const [activeCategory, setActiveCategory] = useState('All')
   const [lightboxIndex, setLightboxIndex] = useState(null)
 
-  // Filter images based on selected category
-  const filteredImages = galleryImages.filter(img => 
-    activeCategory === "All" ? true : img.category === activeCategory
+  const filteredImages = galleryImages.filter((img) =>
+    activeCategory === 'All' ? true : img.category === activeCategory
   )
 
-  // Handlers for Lightbox navigation
-  const openLightbox = (index) => {
-    setLightboxIndex(index)
-  }
+  const openLightbox = (index) => setLightboxIndex(index)
+  const closeLightbox = useCallback(() => setLightboxIndex(null), [])
 
-  const closeLightbox = useCallback(() => {
-    setLightboxIndex(null)
-  }, [])
+  const navigateLightbox = useCallback(
+    (direction) => {
+      setLightboxIndex((prev) => {
+        if (prev === null || filteredImages.length === 0) return null
+        return (prev + direction + filteredImages.length) % filteredImages.length
+      })
+    },
+    [filteredImages.length]
+  )
 
-  const navigateLightbox = useCallback((direction) => {
-    setLightboxIndex((prev) => {
-      if (prev === null) return null
-      const count = filteredImages.length
-      if (count === 0) return null
-      let nextIndex = prev + direction
-      if (nextIndex < 0) nextIndex = count - 1
-      if (nextIndex >= count) nextIndex = 0
-      return nextIndex
-    })
-  }, [filteredImages.length])
-
-  // Keyboard navigation & scroll locking
   useEffect(() => {
     if (lightboxIndex === null) return
 
@@ -50,10 +38,8 @@ export default function GallerySection() {
       if (e.key === 'ArrowLeft') navigateLightbox(-1)
     }
 
-    // Scroll locking
     const originalOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-
     window.addEventListener('keydown', handleKeyDown)
 
     return () => {
@@ -62,304 +48,199 @@ export default function GallerySection() {
     }
   }, [lightboxIndex, closeLightbox, navigateLightbox])
 
+  const activeImage = lightboxIndex !== null ? filteredImages[lightboxIndex] : null
+
   return (
     <section
       id="gallery"
-      aria-label="Gallery Section"
-      style={{
-        background: '#0D0D0D', // Alternates with #0A0A0A (Events)
-        padding: 'clamp(4rem, 8vw, 7rem) 1.5rem',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
+      aria-labelledby="gallery-heading"
+      className="section-shell bg-[#0A0A0A] border-t border-white/[0.06]"
     >
-      {/* Background Accent Radial Glow */}
-      <div
-        className="absolute top-1/2 right-1/4 pointer-events-none"
-        style={{
-          width: '50vw',
-          height: '50vw',
-          background: 'radial-gradient(circle, rgba(246,65,36,0.03) 0%, transparent 70%)',
-          filter: 'blur(70px)',
-          transform: 'translateY(-50%)',
-        }}
-        aria-hidden="true"
-      />
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="Snapshots & Moments"
+          title="Gallery"
+          subtitle="Explore moments from Sairam UiAutomistix Club."
+          headingId="gallery-heading"
+        />
 
-      <div className="max-w-[1280px] mx-auto relative z-10">
-        
-        {/* ── Section Header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="text-center mb-12 lg:mb-16"
-        >
-          <span
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: '#F64124',
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              display: 'inline-block',
-              marginBottom: '0.75rem',
-            }}
-          >
-            Snapshots & Moments
-          </span>
-          <h2
-            style={{
-              fontFamily: 'Space Grotesk, Inter, sans-serif',
-              fontWeight: 700,
-              fontSize: 'clamp(2.2rem, 5vw, 3.5rem)',
-              color: '#FFFFFF',
-              letterSpacing: '-0.02em',
-              textTransform: 'uppercase',
-            }}
-          >
-            Gallery
-          </h2>
-          <p
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '0.95rem',
-              color: 'rgba(255,255,255,0.4)',
-              marginTop: '0.75rem',
-            }}
-          >
-            Explore moments from Sairam UiAutomistix Club.
-          </p>
-        </motion.div>
-
-        {/* ── Filter Buttons ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.5, delay: 0.1, ease: EASE }}
-          className="flex flex-wrap items-center justify-center gap-2 mb-12"
-        >
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-2 mb-6 sm:mb-8">
           {categories.map((cat) => {
             const isSelected = activeCategory === cat
             return (
               <button
                 key={cat}
+                type="button"
                 onClick={() => {
                   setActiveCategory(cat)
-                  // Reset lightbox if filtering
                   closeLightbox()
                 }}
-                className="transition-all duration-200 text-xs sm:text-sm font-semibold rounded-full px-5 py-2.5"
+                className="min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-colors duration-150 focus-ring"
                 style={{
-                  fontFamily: 'Inter, sans-serif',
-                  background: isSelected ? '#F64124' : 'rgba(255,255,255,0.02)',
-                  color: isSelected ? '#FFFFFF' : 'rgba(255,255,255,0.6)',
-                  border: isSelected ? '1px solid #F64124' : '1px solid rgba(255,255,255,0.05)',
-                  cursor: 'pointer',
-                  boxShadow: isSelected ? '0 4px 12px rgba(246,65,36,0.25)' : 'none',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isSelected) {
-                    e.currentTarget.style.borderColor = 'rgba(246,65,36,0.3)'
-                    e.currentTarget.style.background = 'rgba(246,65,36,0.04)'
-                    e.currentTarget.style.color = '#FFFFFF'
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!isSelected) {
-                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)'
-                    e.currentTarget.style.background = 'rgba(255,255,255,0.02)'
-                    e.currentTarget.style.color = 'rgba(255,255,255,0.6)'
-                  }
+                  backgroundColor: isSelected ? '#F64124' : 'rgba(255,255,255,0.03)',
+                  color: isSelected ? '#FFFFFF' : 'rgba(255,255,255,0.68)',
+                  borderColor: isSelected ? '#F64124' : 'rgba(255,255,255,0.1)',
                 }}
               >
                 {cat}
               </button>
             )
           })}
-        </motion.div>
+        </div>
 
-        {/* ── Masonry Grid Layout ── */}
-        <motion.div
-          layout
-          className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
-        >
-          <AnimatePresence mode="popLayout">
+        {/* Uniform Gallery Grid */}
+        {filteredImages.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {filteredImages.map((image, idx) => (
-              <motion.div
-                layout
+              <motion.button
                 key={image.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.45, ease: EASE }}
-                className="break-inside-avoid relative overflow-hidden rounded-2xl group cursor-pointer"
-                style={{
-                  border: '1px solid rgba(255,255,255,0.04)',
-                  background: 'rgba(255,255,255,0.01)',
-                  boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
-                }}
+                type="button"
+                {...revealUp(staggerDelay(idx, 0.03))}
                 onClick={() => openLightbox(idx)}
+                aria-label={`Open ${image.title} in lightbox`}
+                className="surface-card-interactive group text-left overflow-hidden flex flex-col w-full focus-ring"
               >
-                {/* Image Container */}
-                <div className="w-full h-full overflow-hidden relative">
-                  <img
+                <div className="relative w-full aspect-[4/3] bg-[#090909] border-b border-white/[0.08] overflow-hidden">
+                  <MediaFrame
                     src={image.imageUrl}
                     alt={image.title}
-                    className="w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    style={{ display: 'block', height: 'auto' }}
+                    fit="cover"
+                    className="w-full h-full"
+                    imgClassName="transition-transform duration-300 group-hover:scale-[1.03]"
                   />
-                  
-                  {/* Subtle hover overlay gradient */}
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6 z-10"
-                    style={{
-                      background: 'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 60%, transparent 100%)',
-                    }}
+
+                  <span
+                    className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/70 border border-white/15 flex items-center justify-center text-[#F64124]"
+                    aria-hidden="true"
                   >
-                    <div className="absolute top-4 right-4 bg-black/60 rounded-lg p-2 backdrop-blur-sm border border-white/10 scale-90 group-hover:scale-100 transition-transform duration-300">
-                      <ZoomIn size={16} color="#F64124" strokeWidth={2.2} />
-                    </div>
-
-                    <span
-                      style={{
-                        fontFamily: 'Inter, sans-serif',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        color: '#F64124',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.08em',
-                        marginBottom: '0.25rem',
-                        display: 'block',
-                      }}
-                    >
-                      {image.category}
-                    </span>
-                    <h4
-                      style={{
-                        fontFamily: 'Space Grotesk, Inter, sans-serif',
-                        fontSize: '1.1rem',
-                        fontWeight: 600,
-                        color: '#FFFFFF',
-                        letterSpacing: '-0.01em',
-                      }}
-                    >
-                      {image.title}
-                    </h4>
-                  </div>
+                    <ZoomIn size={15} strokeWidth={2} />
+                  </span>
                 </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
 
-        {/* ── Empty State if no images match filter ── */}
-        {filteredImages.length === 0 && (
-          <div className="text-center py-16">
-            <ImageIcon size={40} className="mx-auto text-white/20 mb-4" />
-            <p className="text-white/40 text-sm">No images in this category.</p>
+                <div className="p-3.5 sm:p-4 flex flex-col gap-1 w-full">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[#F64124]">
+                    {image.category}
+                  </span>
+                  <h4 className="text-sm sm:text-[0.95rem] font-semibold text-white leading-snug truncate">
+                    {image.title}
+                  </h4>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        ) : (
+          <div className="surface-card text-center py-12 px-4">
+            <ImageIcon size={32} className="mx-auto text-white/30 mb-3" aria-hidden="true" />
+            <p className="text-white/60 text-sm">No images in this category.</p>
           </div>
         )}
       </div>
 
-      {/* ── Lightbox Modal ── */}
+      {/* Redesigned Lightbox Modal */}
       <AnimatePresence>
-        {lightboxIndex !== null && (
+        {activeImage && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-[999] flex flex-col items-center justify-center bg-black/95 backdrop-blur-md p-4 sm:p-6"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/88 backdrop-blur-md"
             onClick={closeLightbox}
           >
-            {/* Top Toolbar */}
-            <div 
-              className="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-4 z-50"
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="gallery-lightbox-title"
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              className="relative w-full max-w-[780px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
-                onClick={closeLightbox}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-                style={{ cursor: 'pointer' }}
-                aria-label="Close Lightbox"
-              >
-                <X size={20} strokeWidth={2} />
-              </button>
-            </div>
+              {/* Fixed Header */}
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 bg-[#161616] border-b border-white/[0.08] flex-shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F64124]/15 border border-[#F64124]/30 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#F64124] flex-shrink-0">
+                    {activeImage.category}
+                  </span>
+                  <span className="text-xs font-medium text-white/60 tabular-nums flex-shrink-0">
+                    {lightboxIndex + 1} / {filteredImages.length}
+                  </span>
+                </div>
 
-            {/* Left navigation arrow */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                navigateLightbox(-1)
-              }}
-              className="absolute left-4 sm:left-6 z-50 w-12 h-12 rounded-full flex items-center justify-center text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-              style={{ cursor: 'pointer' }}
-              aria-label="Previous Image"
-            >
-              <ChevronLeft size={24} strokeWidth={2} />
-            </button>
-
-            {/* Center Area: Big Image and Details */}
-            <div 
-              className="relative max-w-[90vw] max-h-[80vh] flex flex-col items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <motion.img
-                key={filteredImages[lightboxIndex].id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.35, ease: EASE }}
-                src={filteredImages[lightboxIndex].imageUrl}
-                alt={filteredImages[lightboxIndex].title}
-                className="max-w-full max-h-[70vh] object-contain rounded-xl shadow-2xl border border-white/10"
-              />
-
-              {/* Caption details below image */}
-              <div className="w-full text-center mt-4">
-                <span
-                  style={{
-                    fontFamily: 'Inter, sans-serif',
-                    fontSize: '0.75rem',
-                    fontWeight: 700,
-                    color: '#F64124',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.1em',
-                  }}
+                <button
+                  type="button"
+                  onClick={closeLightbox}
+                  aria-label="Close lightbox"
+                  className="w-10 h-10 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring flex-shrink-0"
                 >
-                  {filteredImages[lightboxIndex].category}
-                </span>
+                  <X size={17} strokeWidth={2.2} />
+                </button>
+              </div>
+
+              {/* Dedicated Stable Image Viewer Stage */}
+              <div className="w-full h-[clamp(230px,52dvh,480px)] bg-[#090909] p-3 sm:p-5 flex items-center justify-center border-b border-white/[0.08] flex-shrink-0">
+                <MediaFrame
+                  src={activeImage.imageUrl}
+                  alt={activeImage.title}
+                  fit="contain"
+                  loading="eager"
+                  className="w-full h-full"
+                  imgClassName="rounded-lg"
+                />
+              </div>
+
+              {/* Navigation Bar (never overlaps image) */}
+              {filteredImages.length > 1 && (
+                <div className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#111111] border-b border-white/[0.08] flex-shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => navigateLightbox(-1)}
+                    aria-label="Previous image"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.05] border border-white/[0.12] text-white hover:bg-[#F64124]/20 hover:border-[#F64124]/45 transition-colors focus-ring flex-shrink-0"
+                  >
+                    <ChevronLeft size={18} strokeWidth={2.2} />
+                  </button>
+
+                  <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                    {filteredImages.map((img, idx) => (
+                      <button
+                        key={img.id}
+                        type="button"
+                        onClick={() => setLightboxIndex(idx)}
+                        aria-label={`View image ${idx + 1}`}
+                        className="h-2 rounded-full transition-[width,background-color] duration-200 focus-ring"
+                        style={{
+                          width: idx === lightboxIndex ? '20px' : '8px',
+                          backgroundColor: idx === lightboxIndex ? '#F64124' : 'rgba(255,255,255,0.32)',
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigateLightbox(1)}
+                    aria-label="Next image"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.05] border border-white/[0.12] text-white hover:bg-[#F64124]/20 hover:border-[#F64124]/45 transition-colors focus-ring flex-shrink-0"
+                  >
+                    <ChevronRight size={18} strokeWidth={2.2} />
+                  </button>
+                </div>
+              )}
+
+              {/* Caption Footer */}
+              <div className="p-4 sm:px-6 sm:py-4 text-left overflow-y-auto overscroll-contain">
                 <h3
-                  style={{
-                    fontFamily: 'Space Grotesk, Inter, sans-serif',
-                    fontSize: '1.25rem',
-                    fontWeight: 700,
-                    color: '#FFFFFF',
-                    marginTop: '0.25rem',
-                  }}
+                  id="gallery-lightbox-title"
+                  className="text-base sm:text-lg font-semibold text-white leading-snug"
                 >
-                  {filteredImages[lightboxIndex].title}
+                  {activeImage.title}
                 </h3>
               </div>
-            </div>
-
-            {/* Right navigation arrow */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                navigateLightbox(1)
-              }}
-              className="absolute right-4 sm:right-6 z-50 w-12 h-12 rounded-full flex items-center justify-center text-white/60 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-              style={{ cursor: 'pointer' }}
-              aria-label="Next Image"
-            >
-              <ChevronRight size={24} strokeWidth={2} />
-            </button>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

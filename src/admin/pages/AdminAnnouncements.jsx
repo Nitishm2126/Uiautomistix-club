@@ -169,12 +169,12 @@ export default function AdminAnnouncements() {
         >
           <div className="flex flex-col md:flex-row gap-6 items-start">
             {/* Poster Preview */}
-            <div className="w-full md:w-56 h-40 rounded-xl bg-black/50 border border-white/10 flex items-center justify-center text-white/30 flex-shrink-0 overflow-hidden relative group">
+            <div className="w-full md:w-56 h-44 rounded-xl bg-[#090909] p-2 border border-white/10 flex items-center justify-center text-white/30 flex-shrink-0 overflow-hidden relative">
               {currentAnnouncement.poster_url || currentAnnouncement.posterUrl ? (
                 <img
                   src={currentAnnouncement.poster_url || currentAnnouncement.posterUrl}
                   alt={currentAnnouncement.title}
-                  className="w-full h-full object-cover"
+                  className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
                 />
               ) : (
                 <div className="flex flex-col items-center gap-2 text-center p-4">

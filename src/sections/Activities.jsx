@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Cpu, Sparkles, Award, Play, Rocket, X, Calendar, MapPin, ChevronLeft, ChevronRight } from 'lucide-react'
 import { activities } from '../data/activities'
 import SectionHeader from '../components/SectionHeader'
+import MediaFrame from '../components/MediaFrame'
 import { EASE_OUT, revealUp, staggerDelay } from '../components/motion'
 
 const groupedActivities = activities.reduce((acc, activity) => {
@@ -170,31 +171,6 @@ const EVENT_DETAILS = {
       { text: "Mr. Hemanth M.", bold: true },
       { text: " for his superior academic performance, active participation in technical events, and selection for the prestigious " },
       { text: "Innovations for Defence Excellence (iDEX) Innovate 4 Defence Internship", bold: true },
-      { text: "." },
-    ],
-  },
-  "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)": {
-    title: "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)",
-    posterUrl: "/assets/events/student-developer-summit-2025.png",
-    date: "08/08/2025",
-    venue: "St. Joseph\u2019s Engineering College",
-    description: [
-      { text: "Students from " },
-      { text: "Sri Sairam Engineering College", bold: true },
-      { text: " participated in the " },
-      { text: "UiPath Student Developers Summit, \u201CNamma Chennai Namma Automation\u201D", bold: true },
-      { text: " held at " },
-      { text: "St. Joseph\u2019s Engineering College", bold: true },
-      { text: "." },
-      { text: "\n\n" },
-      { text: "The event provided an excellent opportunity to explore the latest developments in " },
-      { text: "Agentic Automation", bold: true },
-      { text: ", gain valuable knowledge from " },
-      { text: "industry experts", bold: true },
-      { text: ", and connect with fellow automation enthusiasts. It was an enriching experience filled with " },
-      { text: "learning, networking, and exciting goodies", bold: true },
-      { text: ", inspiring students to further explore the possibilities of " },
-      { text: "AI and automation", bold: true },
       { text: "." },
     ],
   },
@@ -428,18 +404,18 @@ function EventPopup({ activity, onClose }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.22, ease: EASE_OUT }}
-        className="relative w-full max-w-[680px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+        className="relative w-full max-w-[740px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Modal Header — keeps close button off the poster */}
+        {/* Fixed Header — Year, Counter & Close Button */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 bg-[#161616] border-b border-white/[0.08] flex-shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#F64124] flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F64124]/15 border border-[#F64124]/30 text-xs font-semibold uppercase tracking-[0.06em] text-[#F64124] tabular-nums flex-shrink-0">
               {activity.year}
             </span>
             {images.length > 1 && (
-              <span className="text-xs font-medium text-white/50 tabular-nums">
-                · Photo {currentImageIdx + 1} of {images.length}
+              <span className="text-xs font-medium text-white/60 tabular-nums truncate">
+                Photo {currentImageIdx + 1} of {images.length}
               </span>
             )}
           </div>
@@ -447,101 +423,105 @@ function EventPopup({ activity, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close popup"
-            className="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring flex-shrink-0"
+            className="w-10 h-10 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring flex-shrink-0"
           >
-            <X size={16} strokeWidth={2.2} />
+            <X size={17} strokeWidth={2.2} />
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain">
-          {images.length > 0 && (
-            <div className="relative select-none w-full bg-[#0A0A0A] border-b border-white/[0.08]">
-              <img
+        {/* Stable Image Viewer Stage (never shifts height across slides) */}
+        {images.length > 0 && (
+          <div className="flex-shrink-0 flex flex-col bg-[#090909] border-b border-white/[0.08] select-none">
+            <div className="w-full h-[clamp(200px,36dvh,360px)] p-3 sm:p-4 flex items-center justify-center">
+              <MediaFrame
                 src={images[currentImageIdx]}
                 alt={`Poster ${currentImageIdx + 1} for ${activity.title}`}
-                className="w-full max-h-[min(45dvh,400px)] object-contain block mx-auto"
+                fit="contain"
+                loading="eager"
+                className="w-full h-full"
+                imgClassName="rounded-md"
               />
-
-              {images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={handlePrevImage}
-                    aria-label="Previous photo"
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 border border-white/20 text-white hover:bg-[#F64124] flex items-center justify-center transition-colors focus-ring"
-                  >
-                    <ChevronLeft size={19} strokeWidth={2.2} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleNextImage}
-                    aria-label="Next photo"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/75 border border-white/20 text-white hover:bg-[#F64124] flex items-center justify-center transition-colors focus-ring"
-                  >
-                    <ChevronRight size={19} strokeWidth={2.2} />
-                  </button>
-
-                  <div className="flex items-center justify-center gap-1.5 py-2.5 bg-[#0E0E0E] border-t border-white/[0.06]">
-                    {images.map((_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          setCurrentImageIdx(idx)
-                        }}
-                        aria-label={`View photo ${idx + 1}`}
-                        className="h-2 rounded-full transition-[width,background-color] duration-200 focus-ring"
-                        style={{
-                          width: idx === currentImageIdx ? '20px' : '8px',
-                          backgroundColor: idx === currentImageIdx ? '#F64124' : 'rgba(255,255,255,0.3)',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="p-4 sm:p-6">
-            <h3
-              id="activity-modal-title"
-              className="text-white font-bold mb-3"
-              style={{ fontSize: 'clamp(1.125rem, 2.5vw, 1.4rem)', lineHeight: 1.3 }}
-            >
-              {detail.title || activity.title}
-            </h3>
-
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              {detail.date && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F64124]/10 border border-[#F64124]/25 text-xs sm:text-[0.8125rem] font-semibold text-[#F64124]">
-                  <Calendar size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>{detail.date}</span>
-                </div>
-              )}
-              {detail.venue && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.1] text-xs sm:text-[0.8125rem] text-white/85">
-                  <MapPin size={13} color="#F64124" strokeWidth={2} aria-hidden="true" />
-                  <span>{detail.venue}</span>
-                </div>
-              )}
             </div>
 
-            <p className="text-sm sm:text-[0.9375rem] leading-[1.7] text-white/[0.72] whitespace-pre-line">
-              {detail.description.map((segment, i) =>
-                segment.bold ? (
-                  <strong key={i} className="text-white/95 font-semibold">
-                    {segment.text}
-                  </strong>
-                ) : (
-                  <span key={i}>{segment.text}</span>
-                )
-              )}
-            </p>
+            {images.length > 1 && (
+              <div className="flex items-center justify-between gap-3 px-4 py-2 bg-[#111111] border-t border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  aria-label="Previous photo"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.05] border border-white/[0.12] text-white hover:bg-[#F64124]/20 hover:border-[#F64124]/45 transition-colors focus-ring flex-shrink-0"
+                >
+                  <ChevronLeft size={18} strokeWidth={2.2} />
+                </button>
+
+                <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                  {images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setCurrentImageIdx(idx)
+                      }}
+                      aria-label={`View photo ${idx + 1}`}
+                      className="h-2 rounded-full transition-[width,background-color] duration-200 focus-ring"
+                      style={{
+                        width: idx === currentImageIdx ? '20px' : '8px',
+                        backgroundColor: idx === currentImageIdx ? '#F64124' : 'rgba(255,255,255,0.32)',
+                      }}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  aria-label="Next photo"
+                  className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/[0.05] border border-white/[0.12] text-white hover:bg-[#F64124]/20 hover:border-[#F64124]/45 transition-colors focus-ring flex-shrink-0"
+                >
+                  <ChevronRight size={18} strokeWidth={2.2} />
+                </button>
+              </div>
+            )}
           </div>
+        )}
+
+        {/* Independently Scrollable Description Area */}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <h3
+            id="activity-modal-title"
+            className="text-white font-bold mb-3"
+            style={{ fontSize: 'clamp(1.1rem, 2.4vw, 1.375rem)', lineHeight: 1.3 }}
+          >
+            {detail.title || activity.title}
+          </h3>
+
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            {detail.date && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F64124]/10 border border-[#F64124]/25 text-xs sm:text-[0.8125rem] font-semibold text-[#F64124]">
+                <Calendar size={13} strokeWidth={2} aria-hidden="true" />
+                <span>{detail.date}</span>
+              </div>
+            )}
+            {detail.venue && (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.1] text-xs sm:text-[0.8125rem] text-white/85">
+                <MapPin size={13} color="#F64124" strokeWidth={2} aria-hidden="true" />
+                <span>{detail.venue}</span>
+              </div>
+            )}
+          </div>
+
+          <p className="text-sm sm:text-[0.9375rem] leading-[1.7] text-white/[0.74] whitespace-pre-line">
+            {detail.description.map((segment, i) =>
+              segment.bold ? (
+                <strong key={i} className="text-white/95 font-semibold">
+                  {segment.text}
+                </strong>
+              ) : (
+                <span key={i}>{segment.text}</span>
+              )
+            )}
+          </p>
         </div>
       </motion.div>
     </motion.div>

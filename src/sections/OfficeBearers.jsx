@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { ExternalLink } from 'lucide-react'
 import { officeBearers } from '../data/officeBearers'
+import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
 
 function LinkedinIcon({ size = 15, color = '#0077B5' }) {
@@ -33,17 +34,13 @@ function OfficeBearerCard({ member, index }) {
     >
       <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full p-0.5 bg-[#F64124]/40 mb-3.5 flex-shrink-0">
         <div className="w-full h-full rounded-full overflow-hidden bg-[#141414]">
-          <img
+          <MediaFrame
             src={member.imageUrl}
             alt={`Photo of ${member.name}, ${member.designation}`}
-            loading="lazy"
-            decoding="async"
-            className="w-full h-full object-cover block"
-            style={{ objectPosition: member.photoPosition || 'center top' }}
-            onError={(e) => {
-              e.currentTarget.onerror = null
-              e.currentTarget.src = '/assets/team/magic-avatar.svg'
-            }}
+            fit="cover"
+            objectPosition={member.photoPosition || 'center 20%'}
+            fallbackSrc="/assets/team/magic-avatar.svg"
+            className="w-full h-full"
           />
         </div>
       </div>

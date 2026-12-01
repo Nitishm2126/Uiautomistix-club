@@ -358,11 +358,11 @@ export default function AdminGallery() {
             />
           }
         >
-          <div className="rounded-xl overflow-hidden bg-black/80 border border-white/10 flex items-center justify-center p-2">
+          <div className="rounded-xl overflow-hidden bg-[#090909] border border-white/10 flex items-center justify-center p-3 h-[clamp(220px,52dvh,460px)]">
             <img
               src={previewImage.imageUrl || previewImage.image_url}
               alt={previewImage.title}
-              className="max-h-[60vh] object-contain rounded-lg"
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg"
             />
           </div>
         </AdminModal>

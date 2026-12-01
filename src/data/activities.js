@@ -25,10 +25,6 @@ export const activities = [
   },
   {
     year: 2025,
-    title: "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)"
-  },
-  {
-    year: 2025,
     title: "AUTOMATION IN ACTION"
   },
   {

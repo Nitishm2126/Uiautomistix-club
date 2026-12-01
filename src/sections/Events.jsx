@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Calendar, Clock, MapPin, ExternalLink, CalendarDays, Bot } from 'lucide-react'
 import { events } from '../data/events'
 import SectionHeader from '../components/SectionHeader'
+import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
 
 function EmptyEvents() {
@@ -52,22 +53,14 @@ function EventCard({ event, index }) {
     >
       <div className="relative overflow-hidden flex-shrink-0">
         {hasPoster ? (
-          <div className="relative overflow-hidden bg-[#0A0A0A]" style={{ aspectRatio: '16/10' }}>
-            <img
+          <div className="w-full aspect-[16/10] bg-[#090909] p-2.5 border-b border-white/[0.08] flex items-center justify-center">
+            <MediaFrame
               src={event.posterUrl}
               alt={`Poster for ${event.title}`}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none'
-                const fallback = e.currentTarget.parentElement?.querySelector('.fallback-placeholder')
-                if (fallback) fallback.style.display = 'flex'
-              }}
+              fit="contain"
+              className="w-full h-full"
+              imgClassName="rounded-md"
             />
-            <div className="fallback-placeholder hidden absolute inset-0">
-              <PosterPlaceholder />
-            </div>
           </div>
         ) : (
           <PosterPlaceholder />
