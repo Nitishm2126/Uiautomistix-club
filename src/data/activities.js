@@ -12,6 +12,10 @@ export const activities = [
     title: "RPA SKILL-A-THON 2021"
   },
   {
+    year: 2022,
+    title: "LETTER OF RECOMMENDATION – UIPATH STUDENT CHAMPION"
+  },
+  {
     year: 2024,
     title: "UiVerse"
   },
@@ -21,11 +25,23 @@ export const activities = [
   },
   {
     year: 2025,
+    title: "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)"
+  },
+  {
+    year: 2025,
+    title: "AUTOMATION IN ACTION"
+  },
+  {
+    year: 2025,
     title: "AUTOMATION4SDG PITCHFEST"
   },
   {
     year: 2025,
     title: "AGENT HACK\u201925"
+  },
+  {
+    year: 2026,
+    title: "AUTONOMIX 2026"
   },
   {
     year: 2026,

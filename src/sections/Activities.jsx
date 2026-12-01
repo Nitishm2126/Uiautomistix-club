@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Cpu, Sparkles, Award, Play, Rocket, X, Calendar } from 'lucide-react'
+import { Cpu, Sparkles, Award, Play, Rocket, X, Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
 import { activities } from '../data/activities'
 
 /* ============================================================
@@ -25,8 +25,8 @@ const sortedYears = Object.keys(groupedActivities).sort((a, b) => Number(a) - Nu
 const getIconForActivity = (title) => {
   const lowerTitle = title.toLowerCase()
   if (lowerTitle.includes('hack')) return Award
-  if (lowerTitle.includes('verse')) return Sparkles
-  if (lowerTitle.includes('pitch')) return Cpu
+  if (lowerTitle.includes('verse') || lowerTitle.includes('summit')) return Sparkles
+  if (lowerTitle.includes('pitch') || lowerTitle.includes('autonomix')) return Cpu
   if (lowerTitle.includes('automata')) return Rocket
   if (lowerTitle.includes('global') || lowerTitle.includes('stage') || lowerTitle.includes('champion')) return Award
   if (lowerTitle.includes('inauguration') || lowerTitle.includes('launchpad')) return Rocket
@@ -38,6 +38,225 @@ const getIconForActivity = (title) => {
    EVENT DETAIL DATA FOR POPUP
    ============================================================ */
 const EVENT_DETAILS = {
+  "RPA SKILL-A-THON 2021": {
+    title: "RPA SKILL-A-THON 2021",
+    posters: [
+      "/assets/events/rpa-skill-a-thon-2021-1.png",
+      "/assets/events/rpa-skill-a-thon-2021-2.png",
+      "/assets/events/rpa-skill-a-thon-2021-3.png",
+      "/assets/events/rpa-skill-a-thon-2021-4.png",
+    ],
+    date: "21/12/2021 to 31/12/2021",
+    description: [
+      { text: "The " },
+      { text: "Sairam UiAutomistix Club", bold: true },
+      { text: " promoted learning and practical exposure in " },
+      { text: "Robotic Process Automation (RPA), automation, teamwork, and innovation", bold: true },
+      { text: ". The club participated in the " },
+      { text: "RPA Skill-A-Thon 2021", bold: true },
+      { text: ", conducted in association with " },
+      { text: "UiPath Academic Alliance", bold: true },
+      { text: " and hosted by " },
+      { text: "ICT Academy", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "In " },
+      { text: "Round 2", bold: true },
+      { text: ", " },
+      { text: "Sri Sairam Engineering College", bold: true },
+      { text: " successfully secured " },
+      { text: "Second Place among the Top 3 Institutions", bold: true },
+      { text: ". The achievement was officially recognized with a " },
+      { text: "Certificate of Recognition", bold: true },
+      { text: ", encouraging students to develop technical knowledge, problem-solving skills, teamwork, and interest in emerging automation technologies." },
+    ],
+  },
+  "UiVerse": {
+    title: "UiVerse \u2013 Hands-on Workshop on AI and UiPath Studio",
+    posters: [
+      "/assets/events/uiverse-2024-1.png",
+      "/assets/events/uiverse-2024-2.png",
+    ],
+    date: "25/09/2024",
+    description: [
+      { text: "Organized technical learning activities focused on " },
+      { text: "Artificial Intelligence, Generative AI, automation, and document understanding", bold: true },
+      { text: ". A major activity was " },
+      { text: "\u201CUiVerse \u2013 Hands-on Workshop on AI, GenAI and Document Understanding.\u201D", bold: true },
+      { text: "\n\n" },
+      { text: "The workshop provided students with practical exposure through " },
+      { text: "demonstrations, hands-on sessions, and interactive discussions", bold: true },
+      { text: ". Students actively participated and gained knowledge about emerging AI technologies and their real-world applications. The event encouraged interaction and knowledge sharing among " },
+      { text: "students, faculty members, and resource persons", bold: true },
+      { text: ", enhancing students\u2019 technical awareness, practical skills, creativity, and interest in AI and automation." },
+    ],
+  },
+  "INTRODUCTION TO UIPATH": {
+    title: "INTRODUCTION TO UIPATH",
+    posterUrl: "/assets/events/introduction-to-uipath-2025.png",
+    date: "10/05/2025",
+    description: [
+      { text: "Sairam UiAutomistix", bold: true },
+      { text: " focused on creating awareness about " },
+      { text: "Robotic Process Automation (RPA)", bold: true },
+      { text: " and " },
+      { text: "UiPath technologies", bold: true },
+      { text: " among students through learning-oriented sessions introducing automation concepts and opportunities in the RPA domain." },
+      { text: "\n\n" },
+      { text: "One of the key activities was an " },
+      { text: "Introduction to UiPath", bold: true },
+      { text: " session, hosted by " },
+      { text: "UiAutomistix, Sri Sairam Engineering College", bold: true },
+      { text: ", with participation from students and faculty members. The session helped students understand the basics of UiPath, its applications, and the role of automation in real-world processes. " },
+      { text: "Speaker: Balamurugan S \u2013 CSE (Batch 2023\u20132027).", bold: true },
+    ],
+  },
+  "AUTOMATION4SDG PITCHFEST": {
+    title: "AUTOMATION4SDG PITCHFEST",
+    posters: [
+      "/assets/events/automation4sdg-pitchfest-2025-1.png",
+      "/assets/events/automation4sdg-pitchfest-2025-2.png",
+      "/assets/events/automation4sdg-pitchfest-2025-3.png",
+    ],
+    date: "15/09/2025",
+    description: [
+      { text: "Organized " },
+      { text: "Automation4SDG Pitch Fest \u2013 \u201CTransforming Automation into Sustainable Solutions\u201D", bold: true },
+      { text: " in association with the " },
+      { text: "IEEE Education Society Madras Section", bold: true },
+      { text: " and " },
+      { text: "SEC IEEE EduSoc SB", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The event provided students with a platform to present innovative ideas connecting " },
+      { text: "automation with Sustainable Development Goals (SDGs)", bold: true },
+      { text: ". Students participated in team-based pitching and presented their solutions to a panel, encouraging " },
+      { text: "innovation, problem-solving, communication, teamwork, and sustainable thinking", bold: true },
+      { text: ". Participants received certificates in recognition of their performance, promoting the practical application of automation technologies for real-world and sustainability challenges." },
+    ],
+  },
+  "AGENT HACK\u201925": {
+    title: "AGENT HACK\u201925 (BANGALORE)",
+    posters: [
+      "/assets/events/agent-hack-2025-1.png",
+      "/assets/events/agent-hack-2025-2.png",
+    ],
+    date: "16/10/2025",
+    venue: "Kristu Jayanti University, Bangalore",
+    description: [
+      { text: "Agent Hack\u201925 \u2013 Bangalore", bold: true },
+      { text: ", an " },
+      { text: "8-hour National Hackathon on UiPath Agentic AI", bold: true },
+      { text: ", was organized on " },
+      { text: "16th October 2025", bold: true },
+      { text: " by the " },
+      { text: "Department of CSE, Kristu Jayanti University", bold: true },
+      { text: ", in collaboration with " },
+      { text: "UiPath", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The hackathon focused on building intelligent automation solutions using " },
+      { text: "UiPath Agentic AI technologies", bold: true },
+      { text: ". A team from " },
+      { text: "UiAutomistix, Sri Sairam Engineering College", bold: true },
+      { text: " actively participated, comprising " },
+      { text: "Balamurugan S \u2013 III CSE (UiPath Student Developer Champion), Ganesh S \u2013 III CSE, and Mohammed Thaha \u2013 III CSE", bold: true },
+      { text: ", gaining valuable exposure to advanced automation concepts, collaborative problem-solving, and national-level competition experience." },
+    ],
+  },
+  "LETTER OF RECOMMENDATION – UIPATH STUDENT CHAMPION": {
+    title: "LETTER OF RECOMMENDATION \u2013 UIPATH STUDENT CHAMPION",
+    posterUrl: "/assets/events/lor-uipath-student-champion-2022.png",
+    date: "13/06/2022",
+    description: [
+      { text: "Received a " },
+      { text: "Letter of Recommendation for the UiPath Student Champion Program", bold: true },
+      { text: " \u2014 recognized by " },
+      { text: "Dr. Swagata Sarkar, Professor & HOD, Department of Artificial Intelligence & Data Science, Sri Sairam Engineering College", bold: true },
+      { text: ", for " },
+      { text: "academic excellence, technical involvement, leadership, and positive contributions", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The letter enthusiastically recommends " },
+      { text: "Mr. Hemanth M.", bold: true },
+      { text: " for his superior academic performance, active participation in technical events, and selection for the prestigious " },
+      { text: "Innovations for Defence Excellence (iDEX) Innovate 4 Defence Internship", bold: true },
+      { text: "." },
+    ],
+  },
+  "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)": {
+    title: "STUDENT DEVELOPER SUMMIT (ST. JOSEPH)",
+    posterUrl: "/assets/events/student-developer-summit-2025.png",
+    date: "08/08/2025",
+    venue: "St. Joseph\u2019s Engineering College",
+    description: [
+      { text: "Students from " },
+      { text: "Sri Sairam Engineering College", bold: true },
+      { text: " participated in the " },
+      { text: "UiPath Student Developers Summit, \u201CNamma Chennai Namma Automation\u201D", bold: true },
+      { text: " held at " },
+      { text: "St. Joseph\u2019s Engineering College", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The event provided an excellent opportunity to explore the latest developments in " },
+      { text: "Agentic Automation", bold: true },
+      { text: ", gain valuable knowledge from " },
+      { text: "industry experts", bold: true },
+      { text: ", and connect with fellow automation enthusiasts. It was an enriching experience filled with " },
+      { text: "learning, networking, and exciting goodies", bold: true },
+      { text: ", inspiring students to further explore the possibilities of " },
+      { text: "AI and automation", bold: true },
+      { text: "." },
+    ],
+  },
+  "AUTOMATION IN ACTION": {
+    title: "AUTOMATION IN ACTION",
+    posters: [
+      "/assets/events/automation-in-action-2025-1.png",
+      "/assets/events/automation-in-action-2025-2.png",
+    ],
+    date: "15/08/2025",
+    venue: "Online Session",
+    description: [
+      { text: "Automation in Action \u2013 A UiPath Experience", bold: true },
+      { text: ", an " },
+      { text: "online session", bold: true },
+      { text: " organized to introduce students to the fundamentals of " },
+      { text: "Automation and Robotic Process Automation (RPA)", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The session provided insights into the " },
+      { text: "real-world applications of automation", bold: true },
+      { text: " through engaging discussions and demonstrations, helping participants understand how automation technologies streamline tasks and improve efficiency. To reinforce learning, a " },
+      { text: "quiz competition", bold: true },
+      { text: " was conducted at the end of the session to assess participants\u2019 understanding of automation concepts and encourage active engagement." },
+    ],
+  },
+  "AUTONOMIX 2026": {
+    title: "AUTONOMIX 2026",
+    posters: [
+      "/assets/events/autonomix-2026-1.png",
+      "/assets/events/autonomix-2026-2.png",
+    ],
+    date: "17/04/2026",
+    description: [
+      { text: "During the academic year " },
+      { text: "2026\u20132027", bold: true },
+      { text: ", the " },
+      { text: "Sairam UiAutomistix Club", bold: true },
+      { text: " conducted technical learning activities to enhance students\u2019 understanding of " },
+      { text: "Robotic Process Automation (RPA) and UiPath technologies", bold: true },
+      { text: "." },
+      { text: "\n\n" },
+      { text: "The activity included an " },
+      { text: "interactive technical session", bold: true },
+      { text: " with students participating through " },
+      { text: "hands-on laptop-based learning", bold: true },
+      { text: ", providing exposure to automation concepts, demonstrations, and practical applications of UiPath. Students actively participated and gained a better understanding of how automation can simplify and improve real-world processes, encouraging " },
+      { text: "technical learning, practical skills, problem-solving, and innovation", bold: true },
+      { text: "." },
+    ],
+  },
   "SAIRAM AUTOMATA – FUTURE IN AUTOMATION": {
     title: "SAIRAM AUTOMATA \u2013 FUTURE IN AUTOMATION",
     posterUrl: "/assets/events/event%202026-1.jpg",
@@ -159,11 +378,42 @@ const getEventDetail = (title) => {
    ============================================================ */
 function EventPopup({ activity, onClose }) {
   const detail = getEventDetail(activity?.title)
+  const images = detail?.posters?.length
+    ? detail.posters
+    : detail?.posterUrl
+      ? [detail.posterUrl]
+      : []
+  const [currentImageIdx, setCurrentImageIdx] = useState(0)
 
-  // Close on Escape key
-  const handleKeyDown = useCallback((e) => {
-    if (e.key === 'Escape') onClose()
-  }, [onClose])
+  const handlePrevImage = useCallback(
+    (e) => {
+      e?.stopPropagation()
+      if (images.length <= 1) return
+      setCurrentImageIdx((prev) => (prev - 1 + images.length) % images.length)
+    },
+    [images.length]
+  )
+
+  const handleNextImage = useCallback(
+    (e) => {
+      e?.stopPropagation()
+      if (images.length <= 1) return
+      setCurrentImageIdx((prev) => (prev + 1) % images.length)
+    },
+    [images.length]
+  )
+
+  // Close on Escape key, navigate carousel on Left/Right arrows
+  const handleKeyDown = useCallback(
+    (e) => {
+      if (e.key === 'Escape') onClose()
+      if (images.length > 1) {
+        if (e.key === 'ArrowLeft') setCurrentImageIdx((prev) => (prev - 1 + images.length) % images.length)
+        if (e.key === 'ArrowRight') setCurrentImageIdx((prev) => (prev + 1) % images.length)
+      }
+    },
+    [onClose, images.length]
+  )
 
   useEffect(() => {
     if (!detail) return
@@ -235,25 +485,133 @@ function EventPopup({ activity, onClose }) {
           <X size={18} strokeWidth={2.5} />
         </button>
 
-        {/* Event Poster */}
-        <div
-          style={{
-            width: '100%',
-            background: '#0A0A0A',
-            borderBottom: '1px solid rgba(246,65,36,0.12)',
-          }}
-        >
-          <img
-            src={detail.posterUrl}
-            alt={`Poster for ${activity.title}`}
+        {/* Event Poster / Carousel */}
+        {images.length > 0 && (
+          <div
+            className="relative select-none"
             style={{
               width: '100%',
-              height: 'auto',
-              display: 'block',
-              objectFit: 'contain',
+              background: '#0A0A0A',
+              borderBottom: '1px solid rgba(246,65,36,0.12)',
             }}
-          />
-        </div>
+          >
+            <img
+              src={images[currentImageIdx]}
+              alt={`Poster ${currentImageIdx + 1} for ${activity.title}`}
+              style={{
+                width: '100%',
+                height: 'auto',
+                display: 'block',
+                objectFit: 'contain',
+              }}
+            />
+
+            {images.length > 1 && (
+              <>
+                {/* Slide Counter */}
+                <div
+                  className="absolute top-4 left-4 z-30"
+                  style={{
+                    padding: '0.25rem 0.65rem',
+                    borderRadius: '9999px',
+                    background: 'rgba(0,0,0,0.65)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    fontFamily: 'Space Grotesk, Inter, sans-serif',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: '#FFFFFF',
+                  }}
+                >
+                  {currentImageIdx + 1} / {images.length}
+                </div>
+
+                {/* Instagram-style Previous Arrow */}
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  aria-label="Previous photo"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center transition-all duration-200 focus-ring"
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: 'rgba(0,0,0,0.65)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    cursor: 'pointer',
+                    color: '#FFFFFF',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(246,65,36,0.85)'
+                    e.currentTarget.style.borderColor = 'rgba(246,65,36,0.9)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(0,0,0,0.65)'
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'
+                  }}
+                >
+                  <ChevronLeft size={20} strokeWidth={2.5} />
+                </button>
+
+                {/* Instagram-style Next Arrow */}
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  aria-label="Next photo"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 z-30 flex items-center justify-center transition-all duration-200 focus-ring"
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: 'rgba(0,0,0,0.65)',
+                    border: '1px solid rgba(255,255,255,0.2)',
+                    cursor: 'pointer',
+                    color: '#FFFFFF',
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.4)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.background = 'rgba(246,65,36,0.85)'
+                    e.currentTarget.style.borderColor = 'rgba(246,65,36,0.9)'
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = 'rgba(0,0,0,0.65)'
+                    e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)'
+                  }}
+                >
+                  <ChevronRight size={20} strokeWidth={2.5} />
+                </button>
+
+                {/* Indicator Dots */}
+                <div
+                  className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-2.5 py-1 rounded-full"
+                  style={{ background: 'rgba(0,0,0,0.5)' }}
+                >
+                  {images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setCurrentImageIdx(idx)
+                      }}
+                      aria-label={`View photo ${idx + 1}`}
+                      style={{
+                        width: idx === currentImageIdx ? '18px' : '7px',
+                        height: '7px',
+                        borderRadius: '9999px',
+                        background: idx === currentImageIdx ? '#F64124' : 'rgba(255,255,255,0.45)',
+                        border: 'none',
+                        padding: 0,
+                        cursor: 'pointer',
+                        transition: 'all 200ms ease',
+                      }}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Content */}
         <div style={{ padding: 'clamp(1.25rem, 4vw, 2rem)' }}>
@@ -630,6 +988,7 @@ export default function ActivitiesSection() {
       <AnimatePresence>
         {selectedActivity && (
           <EventPopup
+            key={selectedActivity.title}
             activity={selectedActivity}
             onClose={() => setSelectedActivity(null)}
           />
