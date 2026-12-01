@@ -1,21 +1,4 @@
-/**
- * JoinUs.jsx — Sairam UiAutomistix Club
- *
- * Renders the Join Us / Membership section.
- *
- * Content source: src/data/membership.js
- *   — Update text, benefits, steps, or registrationUrl there.
- *   — No JSX changes needed for content updates.
- *
- * Sections rendered:
- *   1. Section header
- *   2. Eligibility
- *   3. Membership Benefits (icon cards)
- *   4. How to Join (numbered steps)
- *   5. CTA + registration button (or "coming soon" if URL is empty)
- */
-
-import { motion } from "framer-motion"
+import { motion } from 'framer-motion'
 import {
   Cpu,
   BookOpen,
@@ -31,10 +14,11 @@ import {
   ArrowRight,
   ExternalLink,
   ClipboardList,
-} from "lucide-react"
-import { membershipData } from "../data/membership"
+} from 'lucide-react'
+import { membershipData } from '../data/membership'
+import SectionHeader from '../components/SectionHeader'
+import { revealUp, staggerDelay } from '../components/motion'
 
-/* ── Icon registry (must match icon names in membership.js) ── */
 const ICON_MAP = {
   Cpu,
   BookOpen,
@@ -48,618 +32,188 @@ const ICON_MAP = {
   Mail,
 }
 
-function DynamicIcon({ name, size = 22, color = "#F64124" }) {
+function DynamicIcon({ name, size = 20, color = '#F64124' }) {
   const Icon = ICON_MAP[name]
   if (!Icon) return null
-  return <Icon size={size} color={color} strokeWidth={1.6} />
+  return <Icon size={size} color={color} strokeWidth={1.75} aria-hidden="true" />
 }
 
-/* ── Animation helpers ───────────────────────────────────── */
-const EASE = [0.16, 1, 0.3, 1]
-
-const fadeUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-40px" },
-  transition: { duration: 0.38, delay, ease: EASE },
-})
-
-/* ── Benefit Card ────────────────────────────────────────── */
 function BenefitCard({ benefit, index }) {
   return (
     <motion.div
-      {...fadeUp(index * 0.04)}
-      style={{
-        background: "rgba(255,255,255,0.025)",
-        border: "1px solid rgba(255,255,255,0.06)",
-        borderRadius: "1rem",
-        padding: "clamp(1.25rem, 3vw, 1.75rem) clamp(1rem, 2.5vw, 1.5rem)",
-        transition:
-          "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
-        display: "flex",
-        flexDirection: "column",
-        gap: "0.75rem",
-      }}
-      whileHover={{ y: -3, transition: { duration: 0.2, ease: EASE } }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "rgba(246,65,36,0.35)"
-        e.currentTarget.style.boxShadow = "0 10px 28px rgba(246,65,36,0.10)"
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "rgba(255,255,255,0.06)"
-        e.currentTarget.style.boxShadow = "none"
-      }}
+      {...revealUp(staggerDelay(index, 0.03))}
+      className="surface-card-interactive p-4 sm:p-5 flex flex-col gap-2.5"
     >
-      {/* Icon container */}
-      <div
-        style={{
-          width: "44px",
-          height: "44px",
-          borderRadius: "10px",
-          background: "rgba(246,65,36,0.09)",
-          border: "1px solid rgba(246,65,36,0.20)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-        }}
-      >
-        <DynamicIcon name={benefit.icon} size={20} />
+      <div className="w-10 h-10 rounded-lg bg-[#F64124]/10 border border-[#F64124]/20 flex items-center justify-center flex-shrink-0">
+        <DynamicIcon name={benefit.icon} size={19} />
       </div>
 
-      {/* Title */}
-      <h4
-        style={{
-          fontFamily: "Space Grotesk, Inter, sans-serif",
-          fontSize: "1rem",
-          fontWeight: 700,
-          color: "#FFFFFF",
-          letterSpacing: "-0.01em",
-          lineHeight: 1.3,
-        }}
-      >
-        {benefit.title}
-      </h4>
+      <h4 className="text-white font-semibold">{benefit.title}</h4>
 
-      {/* Description */}
-      <p
-        style={{
-          fontFamily: "Inter, sans-serif",
-          fontSize: "0.85rem",
-          color: "rgba(255,255,255,0.45)",
-          lineHeight: 1.65,
-        }}
-      >
+      <p className="text-sm text-white/[0.66] leading-relaxed">
         {benefit.description}
       </p>
     </motion.div>
   )
 }
 
-/* ── Step Card ───────────────────────────────────────────── */
 function StepCard({ step, stepNumber, index, isLast }) {
   return (
     <motion.div
-      {...fadeUp(index * 0.05)}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        position: "relative",
-      }}
+      {...revealUp(staggerDelay(index, 0.04))}
+      className="flex flex-row md:flex-col items-start gap-3.5 md:gap-0 relative"
     >
-      {/* Step number + connector line (desktop) */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0",
-          width: "100%",
-          marginBottom: "1rem",
-        }}
-      >
-        {/* Number badge */}
+      <div className="flex items-center md:w-full md:mb-3.5 flex-shrink-0">
         <div
-          style={{
-            width: "42px",
-            height: "42px",
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, #F64124 0%, #d43010 100%)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-            boxShadow: "0 4px 16px rgba(246,65,36,0.30)",
-            zIndex: 1,
-            position: "relative",
-          }}
+          className="w-9 h-9 rounded-full bg-[#F64124] flex items-center justify-center flex-shrink-0 text-sm font-bold text-white tabular-nums"
+          style={{ fontFamily: 'var(--font-heading)' }}
         >
-          <span
-            style={{
-              fontFamily: "Space Grotesk, Inter, sans-serif",
-              fontSize: "0.9rem",
-              fontWeight: 800,
-              color: "#FFFFFF",
-            }}
-          >
-            {stepNumber}
-          </span>
+          {stepNumber}
         </div>
 
-        {/* Connector line — hide on last step and only show on desktop */}
         {!isLast && (
           <div
-            className="hidden md:block"
-            style={{
-              flex: 1,
-              height: "1px",
-              background:
-                "linear-gradient(90deg, rgba(246,65,36,0.40), rgba(246,65,36,0.06))",
-              marginLeft: "0.5rem",
-            }}
+            className="hidden md:block flex-1 h-px bg-white/[0.12] ml-3"
+            aria-hidden="true"
           />
         )}
       </div>
 
-      {/* Icon */}
-      <div
-        style={{
-          marginBottom: "0.6rem",
-          opacity: 0.7,
-        }}
-      >
-        <DynamicIcon name={step.icon} size={18} color="rgba(246,65,36,0.75)" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 mb-1">
+          <DynamicIcon name={step.icon} size={15} color="#F64124" />
+          <h4 className="text-white font-semibold">{step.title}</h4>
+        </div>
+
+        <p className="text-sm text-white/[0.64] leading-relaxed">
+          {step.description}
+        </p>
       </div>
-
-      {/* Title */}
-      <h4
-        style={{
-          fontFamily: "Space Grotesk, Inter, sans-serif",
-          fontSize: "0.95rem",
-          fontWeight: 700,
-          color: "#FFFFFF",
-          letterSpacing: "-0.01em",
-          marginBottom: "0.4rem",
-          lineHeight: 1.3,
-        }}
-      >
-        {step.title}
-      </h4>
-
-      {/* Description */}
-      <p
-        style={{
-          fontFamily: "Inter, sans-serif",
-          fontSize: "0.82rem",
-          color: "rgba(255,255,255,0.40)",
-          lineHeight: 1.65,
-        }}
-      >
-        {step.description}
-      </p>
     </motion.div>
   )
 }
 
-/* ── JoinUs Section ──────────────────────────────────────── */
 export default function JoinUsSection() {
   const { eligibility, benefits, steps, registrationUrl, ctaHeading, ctaSubtext } =
     membershipData
 
-  const hasRegistrationUrl = registrationUrl && registrationUrl.trim() !== ""
+  const hasRegistrationUrl = registrationUrl && registrationUrl.trim() !== ''
 
   return (
     <section
       id="join-us"
       aria-labelledby="joinus-heading"
-      style={{
-        background: "#0D0D0D",
-        padding: "clamp(4rem, 8vw, 7rem) 1.5rem",
-        position: "relative",
-        overflow: "hidden",
-      }}
+      className="section-shell bg-[#0E0E0E] border-t border-white/[0.06]"
     >
-      {/* Background accent orb */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          bottom: "5%",
-          left: "-10%",
-          width: "500px",
-          height: "500px",
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(246,65,36,0.05) 0%, transparent 70%)",
-          pointerEvents: "none",
-        }}
-      />
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="Membership"
+          title="Join Us"
+          subtitle={membershipData.subtext}
+          headingId="joinus-heading"
+        />
 
-      <div
-        style={{
-          maxWidth: "1280px",
-          margin: "0 auto",
-        }}
-      >
-        {/* ══════════════════════════════════════════════════
-            1. SECTION HEADER
-        ══════════════════════════════════════════════════ */}
-        <motion.div {...fadeUp(0)} style={{ marginBottom: "4rem" }}>
-          {/* Eyebrow */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.75rem",
-              marginBottom: "1rem",
-            }}
-          >
-            <div
-              style={{
-                width: "32px",
-                height: "2px",
-                background: "#F64124",
-                borderRadius: "2px",
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "Inter, sans-serif",
-                fontSize: "0.75rem",
-                fontWeight: 700,
-                color: "#F64124",
-                textTransform: "uppercase",
-                letterSpacing: "0.2em",
-              }}
-            >
-              Membership
-            </span>
-          </div>
-
-          {/* Main heading */}
-          <h2
-            id="joinus-heading"
-            style={{
-              fontFamily: "Space Grotesk, Inter, sans-serif",
-              fontSize: "clamp(2.2rem, 5vw, 3.5rem)",
-              fontWeight: 800,
-              color: "#FFFFFF",
-              letterSpacing: "-0.03em",
-              lineHeight: 1.1,
-              marginBottom: "1rem",
-            }}
-          >
-            Join Us
-          </h2>
-
-          <p
-            style={{
-              fontFamily: "Inter, sans-serif",
-              fontSize: "1.05rem",
-              color: "rgba(255,255,255,0.45)",
-              maxWidth: "540px",
-              lineHeight: 1.65,
-            }}
-          >
-            {membershipData.subtext}
-          </p>
-        </motion.div>
-
-        {/* ══════════════════════════════════════════════════
-            2. ELIGIBILITY
-        ══════════════════════════════════════════════════ */}
-        <motion.div {...fadeUp(0.05)} style={{ marginBottom: "4.5rem" }}>
-          {/* Sub-heading */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.65rem",
-              marginBottom: "1.25rem",
-            }}
-          >
-            <div
-              style={{
-                width: "3px",
-                height: "20px",
-                borderRadius: "2px",
-                background: "#F64124",
-                flexShrink: 0,
-              }}
-            />
-            <h3
-              style={{
-                fontFamily: "Space Grotesk, Inter, sans-serif",
-                fontSize: "1.1rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Who Can Join?
-            </h3>
-          </div>
-
-          {/* Eligibility card */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-start",
-              gap: "1.25rem",
-              background: "rgba(246,65,36,0.04)",
-              border: "1px solid rgba(246,65,36,0.14)",
-              borderRadius: "1rem",
-              padding: "1.5rem 1.75rem",
-            }}
-          >
-            <div style={{ flexShrink: 0, paddingTop: "2px" }}>
-              <CheckCircle size={22} color="#F64124" strokeWidth={1.8} />
+        <div className="space-y-8 sm:space-y-10">
+          {/* 1. Eligibility */}
+          <motion.div {...revealUp(0)}>
+            <div className="flex items-center gap-2.5 mb-3">
+              <span className="w-[3px] h-4 rounded-full bg-[#F64124] flex-shrink-0" aria-hidden="true" />
+              <h3 className="text-white font-semibold">Who Can Join?</h3>
             </div>
-            <p
-              style={{
-                fontFamily: "Inter, sans-serif",
-                fontSize: "0.95rem",
-                color: "rgba(255,255,255,0.60)",
-                lineHeight: 1.7,
-              }}
-            >
-              {eligibility}
-            </p>
-          </div>
-        </motion.div>
 
-        {/* ══════════════════════════════════════════════════
-            3. BENEFITS
-        ══════════════════════════════════════════════════ */}
-        <div style={{ marginBottom: "4.5rem" }}>
-          {/* Sub-heading */}
-          <motion.div
-            {...fadeUp(0)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.65rem",
-              marginBottom: "1.75rem",
-            }}
-          >
-            <div
-              style={{
-                width: "3px",
-                height: "20px",
-                borderRadius: "2px",
-                background: "#F64124",
-                flexShrink: 0,
-              }}
-            />
-            <h3
-              style={{
-                fontFamily: "Space Grotesk, Inter, sans-serif",
-                fontSize: "1.1rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              Membership Benefits
-            </h3>
-          </motion.div>
-
-          {/* Benefits grid */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))",
-              gap: "clamp(0.85rem, 2vw, 1.25rem)",
-            }}
-          >
-            {benefits.map((benefit, i) => (
-              <BenefitCard key={benefit.id} benefit={benefit} index={i} />
-            ))}
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════════════════
-            4. HOW TO JOIN — STEPS
-        ══════════════════════════════════════════════════ */}
-        <div style={{ marginBottom: "5rem" }}>
-          {/* Sub-heading */}
-          <motion.div
-            {...fadeUp(0)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "0.65rem",
-              marginBottom: "2rem",
-            }}
-          >
-            <div
-              style={{
-                width: "3px",
-                height: "20px",
-                borderRadius: "2px",
-                background: "#F64124",
-                flexShrink: 0,
-              }}
-            />
-            <h3
-              style={{
-                fontFamily: "Space Grotesk, Inter, sans-serif",
-                fontSize: "1.1rem",
-                fontWeight: 700,
-                color: "#FFFFFF",
-                letterSpacing: "-0.01em",
-              }}
-            >
-              How to Join
-            </h3>
-          </motion.div>
-
-          {/* Steps grid */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 200px), 1fr))",
-              gap: "1.5rem",
-            }}
-          >
-            {steps.map((step, i) => (
-              <StepCard
-                key={step.id}
-                step={step}
-                stepNumber={i + 1}
-                index={i}
-                isLast={i === steps.length - 1}
+            <div className="surface-card border-[#F64124]/20 p-4 sm:p-5 flex items-start gap-3.5">
+              <CheckCircle
+                size={20}
+                color="#F64124"
+                strokeWidth={1.8}
+                className="flex-shrink-0 mt-0.5"
+                aria-hidden="true"
               />
-            ))}
-          </div>
-        </div>
-
-        {/* ══════════════════════════════════════════════════
-            5. CTA
-        ══════════════════════════════════════════════════ */}
-        <motion.div
-          {...fadeUp(0.1)}
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(246,65,36,0.09) 0%, rgba(246,65,36,0.04) 60%, rgba(246,65,36,0.01) 100%)",
-            border: "1px solid rgba(246,65,36,0.18)",
-            borderRadius: "1.25rem",
-            padding: "3rem 2.5rem",
-            textAlign: "center",
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          {/* Subtle top-right glow */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              top: "-40%",
-              right: "-10%",
-              width: "350px",
-              height: "350px",
-              borderRadius: "50%",
-              background:
-                "radial-gradient(circle, rgba(246,65,36,0.12) 0%, transparent 70%)",
-              pointerEvents: "none",
-            }}
-          />
-
-          {/* Icon */}
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "52px",
-              height: "52px",
-              borderRadius: "50%",
-              background: "rgba(246,65,36,0.10)",
-              border: "1px solid rgba(246,65,36,0.25)",
-              marginBottom: "1.25rem",
-            }}
-          >
-            <ClipboardList size={24} color="#F64124" strokeWidth={1.6} />
-          </div>
-
-          {/* CTA heading */}
-          <h3
-            style={{
-              fontFamily: "Space Grotesk, Inter, sans-serif",
-              fontSize: "clamp(1.5rem, 3vw, 2.2rem)",
-              fontWeight: 800,
-              color: "#FFFFFF",
-              letterSpacing: "-0.025em",
-              lineHeight: 1.2,
-              marginBottom: "0.75rem",
-            }}
-          >
-            {ctaHeading}
-          </h3>
-
-          {/* CTA subtext */}
-          <p
-            style={{
-              fontFamily: "Inter, sans-serif",
-              fontSize: "0.95rem",
-              color: "rgba(255,255,255,0.45)",
-              maxWidth: "480px",
-              margin: "0 auto 2rem",
-              lineHeight: 1.65,
-            }}
-          >
-            {ctaSubtext}
-          </p>
-
-          {/* Registration button / coming-soon state */}
-          {hasRegistrationUrl ? (
-            <motion.a
-              href={registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              id="join-registration-btn"
-              aria-label="Join the club — opens registration form in a new tab"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.97 }}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.6rem",
-                background:
-                  "linear-gradient(135deg, #F64124 0%, #d43010 100%)",
-                color: "#FFFFFF",
-                fontFamily: "Inter, sans-serif",
-                fontWeight: 700,
-                fontSize: "0.95rem",
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                textDecoration: "none",
-                padding: "0.85rem 2.25rem",
-                borderRadius: "99px",
-                boxShadow: "0 6px 24px rgba(246,65,36,0.35)",
-                transition: "box-shadow 250ms ease",
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.boxShadow =
-                  "0 10px 36px rgba(246,65,36,0.50)"
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.boxShadow =
-                  "0 6px 24px rgba(246,65,36,0.35)"
-              }}
-            >
-              Join the Club
-              <ExternalLink size={16} strokeWidth={2} />
-            </motion.a>
-          ) : (
-            /* ── Coming-soon state (registrationUrl is empty) ── */
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.6rem",
-                background: "rgba(255,255,255,0.04)",
-                border: "1.5px dashed rgba(246,65,36,0.30)",
-                borderRadius: "99px",
-                padding: "0.85rem 2rem",
-              }}
-            >
-              <ArrowRight size={16} color="rgba(246,65,36,0.6)" strokeWidth={2} />
-              <span
-                style={{
-                  fontFamily: "Inter, sans-serif",
-                  fontSize: "0.88rem",
-                  color: "rgba(255,255,255,0.35)",
-                  fontStyle: "italic",
-                  letterSpacing: "0.01em",
-                }}
-              >
-                Registration form will be available soon.
-              </span>
+              <p className="text-sm sm:text-[0.9375rem] text-white/[0.74] leading-relaxed">
+                {eligibility}
+              </p>
             </div>
-          )}
-        </motion.div>
+          </motion.div>
+
+          {/* 2. Benefits */}
+          <div>
+            <div className="flex items-center gap-2.5 mb-3.5">
+              <span className="w-[3px] h-4 rounded-full bg-[#F64124] flex-shrink-0" aria-hidden="true" />
+              <h3 className="text-white font-semibold">Membership Benefits</h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+              {benefits.map((benefit, i) => (
+                <BenefitCard key={benefit.id} benefit={benefit} index={i} />
+              ))}
+            </div>
+          </div>
+
+          {/* 3. How to Join */}
+          <div>
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="w-[3px] h-4 rounded-full bg-[#F64124] flex-shrink-0" aria-hidden="true" />
+              <h3 className="text-white font-semibold">How to Join</h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-5 sm:gap-6">
+              {steps.map((step, i) => (
+                <StepCard
+                  key={step.id}
+                  step={step}
+                  stepNumber={i + 1}
+                  index={i}
+                  isLast={i === steps.length - 1}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* 4. CTA */}
+          <motion.div
+            {...revealUp(0.05)}
+            className="surface-card border-[#F64124]/25 p-5 sm:p-7 lg:p-8 text-center"
+          >
+            <div className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#F64124]/10 border border-[#F64124]/25 mb-3.5">
+              <ClipboardList size={20} color="#F64124" strokeWidth={1.75} aria-hidden="true" />
+            </div>
+
+            <h3
+              className="text-white font-bold mb-2"
+              style={{
+                fontSize: 'clamp(1.25rem, 2.5vw, 1.75rem)',
+                letterSpacing: '-0.02em',
+              }}
+            >
+              {ctaHeading}
+            </h3>
+
+            <p className="text-sm sm:text-[0.9375rem] text-white/[0.66] max-w-[460px] mx-auto mb-5 leading-relaxed">
+              {ctaSubtext}
+            </p>
+
+            {hasRegistrationUrl ? (
+              <a
+                href={registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                id="join-registration-btn"
+                aria-label="Join the club — opens registration form in a new tab"
+                className="btn-brand focus-ring"
+              >
+                <span>Join the Club</span>
+                <ExternalLink size={15} strokeWidth={2} aria-hidden="true" />
+              </a>
+            ) : (
+              <div className="inline-flex items-center gap-2 rounded-full border border-dashed border-[#F64124]/35 bg-white/[0.03] px-4 py-2.5 max-w-full">
+                <ArrowRight size={15} color="#F64124" strokeWidth={2} className="flex-shrink-0" aria-hidden="true" />
+                <span className="text-xs sm:text-sm text-white/60 italic">
+                  Registration form will be available soon.
+                </span>
+              </div>
+            )}
+          </motion.div>
+        </div>
       </div>
     </section>
   )

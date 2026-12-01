@@ -1,43 +1,59 @@
-import { motion } from 'framer-motion'
 import { Mail, MapPin, ChevronRight } from 'lucide-react'
 import contactData from '../data/contact'
 
-const Instagram = ({ size = 20, color = "currentColor" }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-  </svg>
-)
+function InstagramIcon({ size = 16 }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  )
+}
 
-const Linkedin = ({ size = 20, color = "currentColor" }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-    <rect x="2" y="9" width="4" height="12"></rect>
-    <circle cx="4" cy="4" r="2"></circle>
-  </svg>
-)
+function LinkedinIcon({ size = 16 }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  )
+}
+
+const QUICK_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Activities', href: '#activities' },
+  { label: 'Events', href: '#events' },
+  { label: 'Team', href: '#team' },
+  { label: 'Join Us', href: '#join-us' },
+  { label: 'Contact', href: '#contact' },
+]
 
 export default function Footer() {
-  const EASE = [0.16, 1, 0.3, 1]
-
-  const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 16 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-20px" },
-    transition: { duration: 0.35, delay, ease: EASE }
-  })
-
-  const QUICK_LINKS = [
-    { label: 'Home', href: '#home' },
-    { label: 'About', href: '#about' },
-    { label: 'Activities', href: '#activities' },
-    { label: 'Events', href: '#events' },
-    { label: 'Team', href: '#team' },
-    { label: 'Join Us', href: '#join-us' },
-    { label: 'Contact', href: '#contact' }
-  ]
-
   const handleLinkClick = (e, href) => {
     e.preventDefault()
     const id = href.replace('#', '')
@@ -50,50 +66,19 @@ export default function Footer() {
   }
 
   return (
-    <footer 
-      style={{
-        background: '#050505',
-        color: '#FFFFFF',
-        paddingTop: 'clamp(3.5rem, 6vw, 5rem)',
-        paddingBottom: '2rem',
-        borderTop: '1px solid rgba(255,255,255,0.05)',
-        position: 'relative',
-        overflow: 'hidden'
-      }}
-    >
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 clamp(1rem, 3.5vw, 1.5rem)' }}>
-        
-        {/* Main Footer Content */}
-        <div 
-          style={{ 
-            display: 'grid', 
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', 
-            gap: 'clamp(2rem, 4vw, 3rem)',
-            marginBottom: '3.5rem'
-          }}
-        >
-          {/* Column 1: Brand & Description */}
-          <motion.div {...fadeUp(0)}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  background: '#FFFFFF',
-                  borderRadius: '0.6rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
-                  padding: '3px',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-                  border: '1px solid rgba(255,255,255,0.2)'
-                }}
-              >
-                <img 
-                  src="/assets/logo/logo.png" 
-                  alt="Sairam UiAutomistix Club Logo" 
-                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+    <footer className="bg-[#050505] text-white border-t border-white/[0.08] pt-10 sm:pt-12 pb-7 px-4 sm:px-6">
+      <div className="container-site">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+          {/* Column 1: Brand */}
+          <div>
+            <div className="flex items-center gap-2.5 mb-3">
+              <div className="w-9 h-9 bg-white rounded-lg flex items-center justify-center flex-shrink-0 p-0.5 border border-white/20">
+                <img
+                  src="/assets/logo/logo.png"
+                  alt="Sairam UiAutomistix Club Logo"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-contain"
                   onError={(e) => {
                     if (!e.currentTarget.dataset.fallbackTried) {
                       e.currentTarget.dataset.fallbackTried = 'true'
@@ -102,318 +87,114 @@ export default function Footer() {
                   }}
                 />
               </div>
-              <span 
-                style={{
-                  fontFamily: 'Space Grotesk, Inter, sans-serif',
-                  fontWeight: 700,
-                  fontSize: '1.1rem',
-                  letterSpacing: '-0.02em',
-                  color: '#FFFFFF'
-                }}
+              <span
+                className="font-bold text-base text-white tracking-[-0.02em]"
+                style={{ fontFamily: 'var(--font-heading)' }}
               >
                 Sairam UiAutomistix Club
               </span>
             </div>
-            
-            <p 
-              style={{
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                color: '#F64124',
-                marginBottom: '1rem',
-                letterSpacing: '0.05em'
-              }}
-            >
+
+            <p className="text-sm font-semibold text-[#F64124] mb-2 tracking-[0.02em]">
               Innovate. Automate. Elevate.
             </p>
-            
-            <p 
-              style={{
-                fontFamily: 'Inter, sans-serif',
-                fontSize: '0.9rem',
-                color: 'rgba(255,255,255,0.5)',
-                lineHeight: 1.6,
-                maxWidth: '280px'
-              }}
-            >
+
+            <p className="text-sm text-white/[0.62] leading-relaxed max-w-[280px]">
               Sairam UiAutomistix Club is a student community focused on automation, UiPath, RPA, innovation, and practical problem-solving.
             </p>
-          </motion.div>
+          </div>
 
           {/* Column 2: Quick Links */}
-          <motion.div {...fadeUp(0.1)}>
-            <h4 
-              style={{
-                fontFamily: 'Space Grotesk, Inter, sans-serif',
-                fontWeight: 700,
-                fontSize: '1rem',
-                color: '#FFFFFF',
-                marginBottom: '1.5rem',
-                letterSpacing: '-0.01em'
-              }}
-            >
+          <div>
+            <h4 className="text-sm font-semibold text-white uppercase tracking-[0.08em] mb-3.5">
               Quick Links
             </h4>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+            <ul className="flex flex-col gap-1.5">
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
-                  <a 
+                  <a
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.href)}
-                    className="group focus-ring rounded"
-                    style={{
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: '0.9rem',
-                      color: 'rgba(255,255,255,0.6)',
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.5rem',
-                      transition: 'color 200ms ease'
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.color = '#F64124'
-                      e.currentTarget.querySelector('svg').style.transform = 'translateX(4px)'
-                      e.currentTarget.querySelector('svg').style.opacity = '1'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.color = 'rgba(255,255,255,0.6)'
-                      e.currentTarget.querySelector('svg').style.transform = 'translateX(0)'
-                      e.currentTarget.querySelector('svg').style.opacity = '0'
-                    }}
+                    className="group inline-flex items-center gap-1.5 py-1 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded"
                   >
-                    <ChevronRight size={14} style={{ opacity: 0, transition: 'all 200ms ease' }} />
-                    <span style={{ marginLeft: '-14px', transition: 'transform 200ms ease' }} className="group-hover:translate-x-2">
-                      {link.label}
-                    </span>
+                    <ChevronRight
+                      size={13}
+                      className="text-[#F64124] opacity-70 group-hover:translate-x-0.5 transition-transform duration-150"
+                      aria-hidden="true"
+                    />
+                    <span>{link.label}</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
           {/* Column 3: Connect */}
-          <motion.div {...fadeUp(0.2)}>
-            <h4 
-              style={{
-                fontFamily: 'Space Grotesk, Inter, sans-serif',
-                fontWeight: 700,
-                fontSize: '1rem',
-                color: '#FFFFFF',
-                marginBottom: '1.5rem',
-                letterSpacing: '-0.01em'
-              }}
-            >
+          <div>
+            <h4 className="text-sm font-semibold text-white uppercase tracking-[0.08em] mb-3.5">
               Connect
             </h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              
-              <a 
+            <div className="flex flex-col gap-2.5">
+              <a
                 href={contactData.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  textDecoration: 'none',
-                  color: 'rgba(255,255,255,0.6)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '0.9rem',
-                  transition: 'color 200ms ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#F64124'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(246,65,36,0.15)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'rgba(255,255,255,0.6)'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(255,255,255,0.04)'
-                }}
+                className="group inline-flex items-center gap-2.5 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded py-0.5"
               >
-                <div 
-                  className="icon-bg"
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    background: 'rgba(255,255,255,0.04)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'background 200ms ease'
-                  }}
-                >
-                  <Instagram size={16} />
-                </div>
-                @sairam_uiautomistix_club
+                <span className="w-8 h-8 rounded-full bg-white/[0.05] group-hover:bg-[#F64124]/15 flex items-center justify-center flex-shrink-0 transition-colors duration-150">
+                  <InstagramIcon size={15} />
+                </span>
+                <span className="truncate">@sairam_uiautomistix_club</span>
               </a>
 
-              <a 
+              <a
                 href={contactData.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  textDecoration: 'none',
-                  color: 'rgba(255,255,255,0.6)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '0.9rem',
-                  transition: 'color 200ms ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#F64124'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(246,65,36,0.15)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'rgba(255,255,255,0.6)'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(255,255,255,0.04)'
-                }}
+                className="group inline-flex items-center gap-2.5 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded py-0.5"
               >
-                <div 
-                  className="icon-bg"
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    background: 'rgba(255,255,255,0.04)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'background 200ms ease'
-                  }}
-                >
-                  <Linkedin size={16} />
-                </div>
-                Sairam UiAutomistix Club
+                <span className="w-8 h-8 rounded-full bg-white/[0.05] group-hover:bg-[#F64124]/15 flex items-center justify-center flex-shrink-0 transition-colors duration-150">
+                  <LinkedinIcon size={15} />
+                </span>
+                <span className="truncate">Sairam UiAutomistix Club</span>
               </a>
 
-              <a 
+              <a
                 href={`mailto:${contactData.email}`}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.75rem',
-                  textDecoration: 'none',
-                  color: 'rgba(255,255,255,0.6)',
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '0.9rem',
-                  transition: 'color 200ms ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = '#F64124'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(246,65,36,0.15)'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'rgba(255,255,255,0.6)'
-                  e.currentTarget.querySelector('.icon-bg').style.background = 'rgba(255,255,255,0.04)'
-                }}
+                className="group inline-flex items-center gap-2.5 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded py-0.5 min-w-0"
               >
-                <div 
-                  className="icon-bg"
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '50%',
-                    background: 'rgba(255,255,255,0.04)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    transition: 'background 200ms ease'
-                  }}
-                >
-                  <Mail size={16} />
-                </div>
-                {contactData.email}
+                <span className="w-8 h-8 rounded-full bg-white/[0.05] group-hover:bg-[#F64124]/15 flex items-center justify-center flex-shrink-0 transition-colors duration-150">
+                  <Mail size={15} aria-hidden="true" />
+                </span>
+                <span className="min-w-0" style={{ overflowWrap: 'anywhere' }}>
+                  {contactData.email}
+                </span>
               </a>
-
             </div>
-          </motion.div>
+          </div>
 
           {/* Column 4: College */}
-          <motion.div {...fadeUp(0.3)}>
-            <h4 
-              style={{
-                fontFamily: 'Space Grotesk, Inter, sans-serif',
-                fontWeight: 700,
-                fontSize: '1rem',
-                color: '#FFFFFF',
-                marginBottom: '1.5rem',
-                letterSpacing: '-0.01em'
-              }}
-            >
+          <div>
+            <h4 className="text-sm font-semibold text-white uppercase tracking-[0.08em] mb-3.5">
               College
             </h4>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
-              <div 
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '50%',
-                  background: 'rgba(246,65,36,0.1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0
-                }}
-              >
-                <MapPin size={16} color="#F64124" />
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#F64124]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <MapPin size={15} color="#F64124" aria-hidden="true" />
               </div>
-              <div 
-                style={{
-                  fontFamily: 'Inter, sans-serif',
-                  fontSize: '0.9rem',
-                  color: 'rgba(255,255,255,0.5)',
-                  lineHeight: 1.6,
-                }}
-              >
-                <p style={{ margin: '0 0 0.25rem 0', color: 'rgba(255,255,255,0.8)', fontWeight: 500 }}>Sri Sairam Engineering College</p>
-                <p style={{ margin: '0 0 0.25rem 0' }}>Sai Leo Nagar, West Tambaram Poonthandalam Village</p>
-                <p style={{ margin: 0 }}>Chennai, Tamil Nadu 600044</p>
+              <div className="text-sm text-white/[0.62] leading-relaxed space-y-0.5">
+                <p className="m-0 text-white/85 font-medium">Sri Sairam Engineering College</p>
+                <p className="m-0">Sai Leo Nagar, West Tambaram Poonthandalam Village</p>
+                <p className="m-0">Chennai, Tamil Nadu 600044</p>
               </div>
             </div>
-          </motion.div>
-
+          </div>
         </div>
 
-        {/* Divider & Copyright */}
-        <motion.div 
-          {...fadeUp(0.4)}
-          style={{
-            borderTop: '1px solid rgba(255,255,255,0.08)',
-            paddingTop: '2rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '0.5rem',
-            textAlign: 'center'
-          }}
-        >
-          <p 
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '0.85rem',
-              color: 'rgba(255,255,255,0.4)',
-              margin: 0
-            }}
-          >
-            &copy; 2026 Sairam UiAutomistix Club
-          </p>
-          <p 
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '0.85rem',
-              color: 'rgba(255,255,255,0.4)',
-              margin: 0
-            }}
-          >
-            All rights reserved.
-          </p>
-        </motion.div>
-
+        <div className="border-t border-white/[0.08] pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50 text-center sm:text-left">
+          <p className="m-0">&copy; 2026 Sairam UiAutomistix Club. All rights reserved.</p>
+          <p className="m-0">Sri Sairam Engineering College</p>
+        </div>
       </div>
     </footer>
   )

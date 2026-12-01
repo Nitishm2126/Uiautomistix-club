@@ -1,96 +1,49 @@
 import { useState, useCallback, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, Maximize2, ExternalLink, X, Sparkles } from 'lucide-react'
+import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, ExternalLink, X } from 'lucide-react'
+import SectionHeader from '../components/SectionHeader'
+import { EASE_OUT, VIEWPORT_ONCE, revealUp, staggerDelay } from '../components/motion'
 
-/* ============================================================
-   ANIMATION VARIANTS
-   ============================================================ */
-const EASE = [0.16, 1, 0.3, 1]
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.04,
-    },
-  },
-}
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE } },
-}
-
-/* ============================================================
-   DATA
-   ============================================================ */
-const VISION_TEXT = "To empower students to explore and master automation technologies through UiPath, fostering innovative thinking and practical problem-solving in real-world processes. We aim to create a community where automation drives efficiency, creativity, and positive impact across industries and society."
+const VISION_TEXT =
+  'To empower students to explore and master automation technologies through UiPath, fostering innovative thinking and practical problem-solving in real-world processes. We aim to create a community where automation drives efficiency, creativity, and positive impact across industries and society.'
 
 const MISSION_POINTS = [
   {
     icon: Bot,
-    text: "To provide students with hands-on experience in RPA and UiPath, enabling them to design and implement intelligent automation solutions.",
+    text: 'To provide students with hands-on experience in RPA and UiPath, enabling them to design and implement intelligent automation solutions.',
   },
   {
     icon: Layers,
-    text: "To develop teamwork, technical skills, and leadership through mentor-led workshops and projects.",
+    text: 'To develop teamwork, technical skills, and leadership through mentor-led workshops and projects.',
   },
   {
     icon: Zap,
-    text: "To inspire innovation and a passion for automation by organizing events, hackathons, and training programs.",
+    text: 'To inspire innovation and a passion for automation by organizing events, hackathons, and training programs.',
   },
   {
     icon: Target,
-    text: "To create solutions that enhance productivity, optimize workflows, and contribute to societal and industrial growth.",
+    text: 'To create solutions that enhance productivity, optimize workflows, and contribute to societal and industrial growth.',
   },
 ]
 
 const OBJECTIVES = [
-  "To equip students with industry-ready skills in UiPath and automation technologies.",
-  "To encourage participation in automation challenges, competitions, and Techfest\u2019s to foster excellence.",
-  "To promote awareness of RPA among young minds and inspire them to leverage automation for positive change.",
-  "To support the development of innovative automation projects addressing business and societal challenges.",
+  'To equip students with industry-ready skills in UiPath and automation technologies.',
+  'To encourage participation in automation challenges, competitions, and Techfest\u2019s to foster excellence.',
+  'To promote awareness of RPA among young minds and inspire them to leverage automation for positive change.',
+  'To support the development of innovative automation projects addressing business and societal challenges.',
 ]
 
-/* ============================================================
-   SHARED CARD STYLES
-   ============================================================ */
-const sectionCardStyle = {
-  background: 'rgba(255,255,255,0.02)',
-  border: '1px solid rgba(255,255,255,0.05)',
-  borderRadius: '1.25rem',
-  padding: 'clamp(1.5rem, 4vw, 2.5rem)',
-  height: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-}
+const GLOBAL_CHAMPIONS = [
+  { name: 'Shanthini .D', year: '2022 – 2023' },
+  { name: 'Hemanth .M', year: '2023 – 2024' },
+  { name: 'Aishvarya .R', year: '2024 – 2025' },
+  { name: 'Balamurugan .S', year: '2025 – 2026' },
+  { name: 'Prithyanka SJ', year: '2026 – 2027', current: true },
+]
 
-const sectionHeadingStyle = {
-  fontFamily: 'Space Grotesk, Inter, sans-serif',
-  fontSize: '1.5rem',
-  fontWeight: 700,
-  color: '#FFFFFF',
-  lineHeight: 1.2,
-}
-
-const listItemTextStyle = {
-  fontFamily: 'Inter, sans-serif',
-  fontSize: '0.92rem',
-  lineHeight: 1.7,
-  color: 'rgba(255,255,255,0.7)',
-  flex: 1,
-  minWidth: 0,
-}
-
-/* ============================================================
-   ABOUT SECTION COMPONENT
-   ============================================================ */
 export default function AboutSection() {
   const [isPosterModalOpen, setIsPosterModalOpen] = useState(false)
 
-  // Escape key listener for poster modal
   const handleKeyDown = useCallback((e) => {
     if (e.key === 'Escape') setIsPosterModalOpen(false)
   }, [])
@@ -108,537 +61,247 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      aria-label="About Us"
-      style={{
-        background: '#0A0A0A',
-        padding: 'clamp(4rem, 8vw, 7rem) 1.5rem',
-        position: 'relative',
-        overflow: 'hidden',
-      }}
+      aria-labelledby="about-heading"
+      className="section-shell bg-[#0E0E0E] border-t border-white/[0.06]"
     >
-      {/* ── Background Elements ───────────────────────── */}
-      <div
-        className="absolute top-0 right-0 pointer-events-none"
-        style={{
-          width: '50%',
-          height: '60%',
-          background: 'radial-gradient(ellipse at top right, rgba(246,65,36,0.06) 0%, transparent 70%)',
-          filter: 'blur(60px)',
-        }}
-      />
-      
-      <div
-        className="absolute bottom-0 left-0 pointer-events-none"
-        style={{
-          width: '40%',
-          height: '50%',
-          background: 'radial-gradient(ellipse at bottom left, rgba(246,65,36,0.05) 0%, transparent 70%)',
-          filter: 'blur(50px)',
-        }}
-      />
+      <div className="container-site">
+        <SectionHeader
+          eyebrow="Discover Our Purpose"
+          title="About The Club"
+          headingId="about-heading"
+        />
 
-      <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 10 }}>
-        
-        {/* ── Section Header ──────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-40px' }}
-          transition={{ duration: 0.4, ease: EASE }}
-          className="text-center mb-16 lg:mb-24"
-        >
-          <span
-            style={{
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '0.85rem',
-              fontWeight: 600,
-              color: '#F64124',
-              letterSpacing: '0.15em',
-              textTransform: 'uppercase',
-              display: 'inline-block',
-              marginBottom: '0.75rem',
-            }}
-          >
-            Discover Our Purpose
-          </span>
-          <h2
-            style={{
-              fontFamily: 'Space Grotesk, Inter, sans-serif',
-              fontWeight: 700,
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              color: '#FFFFFF',
-              letterSpacing: '-0.02em',
-            }}
-          >
-            About The Club
-          </h2>
-        </motion.div>
-
-        {/* ── Main Content Layout ─────────────────────── */}
-        <div className="flex flex-col gap-12 lg:gap-16">
-          
+        <div className="flex flex-col gap-5 sm:gap-6">
           {/* ── VISION ──────────────────────────────────── */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.42, ease: EASE }}
-            className="w-full relative overflow-hidden"
-            style={{
-              background: 'rgba(255,255,255,0.02)',
-              border: '1px solid rgba(246,65,36,0.15)',
-              borderRadius: '1.5rem',
-              padding: 'clamp(2rem, 5vw, 3.5rem)',
-              boxShadow: '0 8px 40px rgba(0,0,0,0.2)',
-            }}
+            {...revealUp(0)}
+            className="surface-card relative overflow-hidden p-5 sm:p-7"
           >
-            <div
-              className="absolute top-0 left-0 w-full h-1"
-              style={{ background: 'linear-gradient(90deg, #F64124, rgba(246,65,36,0.1))' }}
-            />
-            
-            <div className="flex flex-col md:flex-row gap-8 items-start">
-              <div 
-                className="flex-shrink-0 flex items-center gap-4 md:w-1/4"
-              >
-                <div 
-                  className="flex items-center justify-center rounded-2xl flex-shrink-0"
-                  style={{
-                    width: '64px',
-                    height: '64px',
-                    background: 'rgba(246,65,36,0.1)',
-                    border: '1px solid rgba(246,65,36,0.2)'
-                  }}
-                >
-                  <Eye size={32} color="#F64124" strokeWidth={1.5} />
+            <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-start">
+              <div className="flex items-center gap-3.5 md:w-52 flex-shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-[#F64124]/10 border border-[#F64124]/20 flex items-center justify-center flex-shrink-0">
+                  <Eye size={22} color="#F64124" strokeWidth={1.75} aria-hidden="true" />
                 </div>
-                <h3
-                  style={{
-                    fontFamily: 'Space Grotesk, Inter, sans-serif',
-                    fontSize: '1.75rem',
-                    fontWeight: 700,
-                    color: '#FFFFFF',
-                    letterSpacing: '-0.01em',
-                  }}
-                >
-                  Vision
-                </h3>
+                <h3 className="text-white font-semibold">Vision</h3>
               </div>
-              
-              <div className="md:w-3/4">
-                <p
-                  style={{
-                    fontFamily: 'Inter, sans-serif',
-                    fontSize: 'clamp(1rem, 2vw, 1.25rem)',
-                    lineHeight: 1.8,
-                    color: 'rgba(255,255,255,0.85)',
-                    fontWeight: 400,
-                  }}
-                >
-                  {VISION_TEXT}
-                </p>
-              </div>
+
+              <p className="text-[0.9375rem] sm:text-base leading-[1.7] text-white/[0.74] flex-1 min-w-0">
+                {VISION_TEXT}
+              </p>
             </div>
           </motion.div>
 
           {/* ── MISSION & OBJECTIVES ROW ────────────────── */}
-          <div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12"
-            style={{ alignItems: 'stretch' }}
-          >
-            
-            {/* ── MISSION ─────────────────────────────── */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+            {/* Mission */}
             <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-60px' }}
-              style={sectionCardStyle}
+              {...revealUp(0.04)}
+              className="surface-card p-5 sm:p-7 flex flex-col"
             >
-              {/* Section Heading */}
-              <div
-                className="flex items-center gap-3"
-                style={{ marginBottom: '1.5rem' }}
-              >
-                <div
-                  className="flex-shrink-0 flex items-center justify-center rounded-xl"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    background: 'rgba(246,65,36,0.08)',
-                    border: '1px solid rgba(246,65,36,0.15)',
-                  }}
-                >
-                  <Target size={22} color="#F64124" strokeWidth={2} />
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F64124]/10 border border-[#F64124]/20 flex items-center justify-center flex-shrink-0">
+                  <Target size={19} color="#F64124" strokeWidth={1.85} aria-hidden="true" />
                 </div>
-                <h3 style={sectionHeadingStyle}>
-                  Mission
-                </h3>
+                <h3 className="text-white font-semibold">Mission</h3>
               </div>
 
-              {/* Mission Items */}
-              <div className="flex flex-col gap-3" style={{ flex: 1 }}>
+              <ul className="flex flex-col gap-2.5 flex-1">
                 {MISSION_POINTS.map((item, index) => {
                   const Icon = item.icon
                   return (
-                    <motion.div
+                    <motion.li
                       key={index}
-                      variants={itemVariants}
-                      className="group flex gap-4 rounded-xl transition-all duration-300"
-                      style={{
-                        background: 'rgba(255,255,255,0.02)',
-                        border: '1px solid rgba(255,255,255,0.05)',
-                        padding: '1rem 1.15rem',
-                        alignItems: 'flex-start',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = 'rgba(246,65,36,0.04)'
-                        e.currentTarget.style.borderColor = 'rgba(246,65,36,0.15)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = 'rgba(255,255,255,0.02)'
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.05)'
-                      }}
+                      {...revealUp(staggerDelay(index, 0.03))}
+                      className="flex items-start gap-3 rounded-xl bg-white/[0.02] border border-white/[0.06] p-3.5 sm:p-4"
                     >
-                      <div 
-                        className="flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
-                        style={{ marginTop: '3px' }}
-                      >
-                        <Icon size={18} color="#F64124" strokeWidth={1.8} />
-                      </div>
-                      <p style={listItemTextStyle}>
+                      <Icon
+                        size={17}
+                        color="#F64124"
+                        strokeWidth={1.8}
+                        className="flex-shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                      <p className="text-sm leading-relaxed text-white/[0.72] flex-1 min-w-0">
                         {item.text}
                       </p>
-                    </motion.div>
+                    </motion.li>
                   )
                 })}
-              </div>
+              </ul>
             </motion.div>
 
-            {/* ── OBJECTIVES ──────────────────────────── */}
+            {/* Objectives */}
             <motion.div
-              variants={containerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-60px' }}
-              style={sectionCardStyle}
+              {...revealUp(0.08)}
+              className="surface-card p-5 sm:p-7 flex flex-col"
             >
-              {/* Section Heading */}
-              <div
-                className="flex items-center gap-3"
-                style={{ marginBottom: '1.5rem' }}
-              >
-                <div
-                  className="flex-shrink-0 flex items-center justify-center rounded-xl"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    background: 'rgba(246,65,36,0.08)',
-                    border: '1px solid rgba(246,65,36,0.15)',
-                  }}
-                >
-                  <CheckCircle2 size={22} color="#F64124" strokeWidth={2} />
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-[#F64124]/10 border border-[#F64124]/20 flex items-center justify-center flex-shrink-0">
+                  <CheckCircle2 size={19} color="#F64124" strokeWidth={1.85} aria-hidden="true" />
                 </div>
-                <h3 style={sectionHeadingStyle}>
-                  Objectives
-                </h3>
+                <h3 className="text-white font-semibold">Objectives</h3>
               </div>
 
-              {/* Objective Items */}
-              <div className="flex flex-col gap-3" style={{ flex: 1 }}>
+              <ol className="flex flex-col gap-2.5 flex-1">
                 {OBJECTIVES.map((text, index) => (
-                  <motion.div
+                  <motion.li
                     key={index}
-                    variants={itemVariants}
-                    className="flex gap-4 rounded-xl"
-                    style={{
-                      background: 'transparent',
-                      borderLeft: '2px solid rgba(246,65,36,0.3)',
-                      padding: '1rem 1.15rem',
-                      alignItems: 'flex-start',
-                    }}
+                    {...revealUp(staggerDelay(index, 0.03))}
+                    className="flex items-start gap-3 rounded-xl bg-white/[0.02] border border-white/[0.06] p-3.5 sm:p-4"
                   >
-                    <div 
-                      className="flex-shrink-0 flex items-center justify-center rounded-full"
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        minWidth: '24px',
-                        background: 'rgba(246,65,36,0.1)',
-                        marginTop: '1px',
-                      }}
+                    <span
+                      className="w-6 h-6 rounded-md bg-[#F64124]/12 border border-[#F64124]/25 flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold text-[#F64124] tabular-nums"
+                      style={{ fontFamily: 'var(--font-heading)' }}
                     >
-                      <span 
-                        style={{ 
-                          fontFamily: 'Space Grotesk, sans-serif', 
-                          fontWeight: 700, 
-                          color: '#F64124',
-                          fontSize: '0.8rem',
-                          lineHeight: 1,
-                        }}
-                      >
-                        {index + 1}
-                      </span>
-                    </div>
-                    <p style={listItemTextStyle}>
+                      {index + 1}
+                    </span>
+                    <p className="text-sm leading-relaxed text-white/[0.72] flex-1 min-w-0">
                       {text}
                     </p>
-                  </motion.div>
+                  </motion.li>
                 ))}
-              </div>
+              </ol>
             </motion.div>
-
           </div>
 
-          {/* ── 5TH CONSECUTIVE YEAR ON THE GLOBAL STAGE (HIGHLIGHTED FEATURE) ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.45, ease: EASE }}
-            className="w-full relative overflow-hidden"
+          {/* ── 5TH CONSECUTIVE YEAR ON THE GLOBAL STAGE ── */}
+          <motion.article
+            {...revealUp(0.06)}
+            aria-labelledby="global-recognition-heading"
+            className="relative overflow-hidden rounded-2xl border border-[#F64124]/30 p-4 sm:p-8 lg:p-10"
             style={{
-              background: 'linear-gradient(135deg, rgba(246,65,36,0.06) 0%, rgba(255,255,255,0.02) 50%, rgba(246,65,36,0.03) 100%)',
-              border: '1px solid rgba(246,65,36,0.22)',
-              borderRadius: '1.5rem',
-              padding: 'clamp(1.5rem, 4vw, 3rem)',
-              boxShadow: '0 12px 50px rgba(0,0,0,0.35), 0 0 40px rgba(246,65,36,0.06)',
+              background:
+                'radial-gradient(ellipse 75% 65% at 12% 10%, rgba(246, 65, 36, 0.08) 0%, transparent 65%), #0B0B0B',
             }}
           >
-            {/* Top glowing accent bar */}
-            <div
-              className="absolute top-0 left-0 w-full h-1"
-              style={{ background: 'linear-gradient(90deg, #F64124, rgba(246,65,36,0.3), #F64124)' }}
-            />
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1px_minmax(300px,380px)] xl:grid-cols-[minmax(0,1fr)_1px_400px] gap-7 lg:gap-9 xl:gap-11 items-center">
+              {/* Left Column: Eyebrow, Heading, Description & Champions Timeline */}
+              <div className="min-w-0">
+                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#F64124] mb-2.5">
+                  GLOBAL RECOGNITION
+                </p>
 
-            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center justify-between">
-              {/* Left Content Column */}
-              <div className="flex-1 w-full flex flex-col items-start justify-center">
-                {/* Badge */}
-                <div
-                  className="inline-flex items-center gap-2"
-                  style={{
-                    padding: '0.35rem 0.85rem',
-                    borderRadius: '9999px',
-                    background: 'rgba(246,65,36,0.12)',
-                    border: '1px solid rgba(246,65,36,0.3)',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  <Trophy size={14} color="#F64124" strokeWidth={2.2} />
-                  <span
-                    style={{
-                      fontFamily: 'Space Grotesk, Inter, sans-serif',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      color: '#F64124',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    Global Recognition • UiPath Community
-                  </span>
-                </div>
-
-                {/* Heading */}
                 <h3
+                  id="global-recognition-heading"
+                  className="text-white font-bold mb-3.5"
                   style={{
-                    fontFamily: 'Space Grotesk, Inter, sans-serif',
-                    fontSize: 'clamp(1.5rem, 3.2vw, 2.25rem)',
-                    fontWeight: 700,
-                    color: '#FFFFFF',
-                    lineHeight: 1.25,
-                    letterSpacing: '-0.02em',
-                    marginBottom: '0.85rem',
+                    fontSize: 'clamp(1.45rem, 2.8vw, 2.15rem)',
+                    lineHeight: 1.18,
+                    letterSpacing: '-0.025em',
                   }}
                 >
                   5th Consecutive Year on the Global Stage!
                 </h3>
 
-                {/* Content description */}
-                <p
-                  style={{
-                    fontFamily: 'Inter, sans-serif',
-                    fontSize: 'clamp(0.9rem, 1.6vw, 1.05rem)',
-                    lineHeight: 1.75,
-                    color: 'rgba(255,255,255,0.85)',
-                    marginBottom: '1.5rem',
-                  }}
-                >
-                  Our <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>Student Developer Champions</strong> continue to shine on the global stage through the <strong style={{ color: '#FFFFFF', fontWeight: 600 }}>UiPath Community</strong>, showcasing excellence in automation, innovation, and technology for the <strong style={{ color: '#F64124', fontWeight: 600 }}>fifth consecutive year</strong>.
+                <p className="text-sm sm:text-[0.95rem] leading-[1.7] text-white/[0.72] mb-6 max-w-[58ch]">
+                  Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
                 </p>
 
-                {/* Student Developer Champions Entries */}
-                <div className="w-full">
-                  <div className="flex items-center justify-between mb-3 w-full">
-                    <span
-                      style={{
-                        fontFamily: 'Inter, sans-serif',
-                        fontSize: '0.75rem',
-                        fontWeight: 600,
-                        color: 'rgba(255,255,255,0.45)',
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        display: 'block',
-                      }}
-                    >
-                      Student Developer Champions (2022 – 2027)
-                    </span>
-                    <span
-                      className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.7rem] font-semibold text-[#F64124]"
-                      style={{
-                        background: 'rgba(246,65,36,0.1)',
-                        border: '1px solid rgba(246,65,36,0.25)',
-                        fontFamily: 'Space Grotesk, sans-serif',
-                      }}
-                    >
-                      <Sparkles size={11} strokeWidth={2.5} /> 5 Global Champions
-                    </span>
-                  </div>
+                {/* Champions Timeline */}
+                <ol aria-label="Student Developer Champions Timeline" className="flex flex-col">
+                  {GLOBAL_CHAMPIONS.map((champ, idx) => {
+                    const isFirst = idx === 0
+                    const isLast = idx === GLOBAL_CHAMPIONS.length - 1
+                    const showSeparator = idx < GLOBAL_CHAMPIONS.length - 2
 
-                  {/* 5 Consistent, Neatly Aligned Champion Rows */}
-                  <div className="flex flex-col gap-2 sm:gap-2.5 w-full">
-                    {[
-                      { index: "01", name: "Shanthini .D", year: "2022 – 2023" },
-                      { index: "02", name: "Hemanth .M", year: "2023 – 2024" },
-                      { index: "03", name: "Aishvarya .R", year: "2024 – 2025" },
-                      { index: "04", name: "Balamurugan .S", year: "2025 – 2026" },
-                      { index: "05", name: "Prithyanka SJ", year: "2026 – 2027", current: true },
-                    ].map((champ) => (
-                      <div
+                    return (
+                      <motion.li
                         key={champ.name}
-                        className="group/champ flex items-center justify-between gap-3 px-3.5 sm:px-4 py-2.5 rounded-xl transition-all duration-200 w-full"
-                        style={{
-                          minHeight: '48px',
-                          background: champ.current ? 'rgba(246,65,36,0.09)' : 'rgba(255,255,255,0.025)',
-                          border: champ.current ? '1px solid rgba(246,65,36,0.35)' : '1px solid rgba(255,255,255,0.07)',
-                          boxShadow: champ.current ? '0 4px 16px rgba(246,65,36,0.1)' : 'none',
+                        initial={{ opacity: 0, y: 8 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={VIEWPORT_ONCE}
+                        transition={{
+                          duration: 0.28,
+                          delay: staggerDelay(idx, 0.04, 0.2),
+                          ease: EASE_OUT,
                         }}
-                        onMouseEnter={(e) => {
-                          e.currentTarget.style.background = champ.current ? 'rgba(246,65,36,0.14)' : 'rgba(255,255,255,0.05)'
-                          e.currentTarget.style.borderColor = champ.current ? 'rgba(246,65,36,0.5)' : 'rgba(246,65,36,0.3)'
-                          e.currentTarget.style.transform = 'translateX(3px)'
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.background = champ.current ? 'rgba(246,65,36,0.09)' : 'rgba(255,255,255,0.025)'
-                          e.currentTarget.style.borderColor = champ.current ? 'rgba(246,65,36,0.35)' : 'rgba(255,255,255,0.07)'
-                          e.currentTarget.style.transform = 'translateX(0)'
-                        }}
+                        className={`relative flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3 min-h-[58px] sm:h-12 ${
+                          champ.current
+                            ? 'rounded-lg bg-[#F64124]/[0.09] border border-[#F64124]/35'
+                            : showSeparator
+                              ? 'border-b border-white/[0.07]'
+                              : ''
+                        }`}
                       >
-                        {/* Left: Index badge + Name */}
-                        <div className="flex items-center gap-2.5 min-w-0">
+                        {/* Vertical connecting line + circular marker */}
+                        <span
+                          className="relative w-5 flex-shrink-0 self-stretch flex items-center justify-center"
+                          aria-hidden="true"
+                        >
+                          {!isFirst && (
+                            <span className="absolute top-0 bottom-1/2 left-1/2 -translate-x-1/2 w-[1.5px] bg-[#F64124]/45" />
+                          )}
+                          {!isLast && (
+                            <span className="absolute top-1/2 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-[#F64124]/45" />
+                          )}
                           <span
-                            className="flex items-center justify-center flex-shrink-0 rounded-md font-mono text-[0.7rem] font-bold"
-                            style={{
-                              width: '22px',
-                              height: '22px',
-                              background: champ.current ? 'rgba(246,65,36,0.2)' : 'rgba(255,255,255,0.06)',
-                              color: champ.current ? '#F64124' : 'rgba(255,255,255,0.6)',
-                              border: champ.current ? '1px solid rgba(246,65,36,0.4)' : '1px solid rgba(255,255,255,0.1)',
-                            }}
+                            className={
+                              champ.current
+                                ? 'relative z-10 w-3 h-3 rounded-full bg-[#F64124] ring-4 ring-[#F64124]/20'
+                                : 'relative z-10 w-2.5 h-2.5 rounded-full bg-[#0B0B0B] border-2 border-[#F64124]'
+                            }
+                          />
+                        </span>
+
+                        {/* Mobile: Year stacked cleanly over Name; Desktop/Tablet: Year left column + Name right column */}
+                        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-5">
+                          <span
+                            className={`text-[11px] sm:text-[0.8125rem] font-medium tabular-nums whitespace-nowrap sm:w-[104px] flex-shrink-0 ${
+                              champ.current ? 'text-[#F64124]' : 'text-white/[0.58]'
+                            }`}
                           >
-                            {champ.index}
+                            {champ.year}
                           </span>
+
                           <span
-                            style={{
-                              fontFamily: 'Inter, sans-serif',
-                              fontSize: 'clamp(0.82rem, 1.8vw, 0.9rem)',
-                              color: '#FFFFFF',
-                              fontWeight: 600,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}
+                            className={`text-[0.9rem] sm:text-[0.95rem] font-semibold truncate ${
+                              champ.current ? 'text-white' : 'text-white/90'
+                            }`}
                           >
                             {champ.name}
                           </span>
                         </div>
 
-                        {/* Right: Year Badge + Current indicator */}
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                          {champ.current && (
-                            <span
-                              className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.68rem] font-bold tracking-wider uppercase text-[#F64124]"
-                              style={{
-                                background: 'rgba(246,65,36,0.15)',
-                                border: '1px solid rgba(246,65,36,0.3)',
-                                fontFamily: 'Space Grotesk, sans-serif',
-                              }}
-                            >
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#F64124] animate-pulse" />
-                              Current
-                            </span>
-                          )}
-                          <span
-                            style={{
-                              fontFamily: 'Inter, monospace, sans-serif',
-                              fontVariantNumeric: 'tabular-nums',
-                              fontSize: 'clamp(0.72rem, 1.5vw, 0.78rem)',
-                              color: champ.current ? '#F64124' : 'rgba(255,255,255,0.6)',
-                              fontWeight: 600,
-                              whiteSpace: 'nowrap',
-                              padding: '0.25rem 0.6rem',
-                              borderRadius: '0.375rem',
-                              background: champ.current ? 'rgba(246,65,36,0.15)' : 'rgba(255,255,255,0.04)',
-                              border: champ.current ? '1px solid rgba(246,65,36,0.35)' : '1px solid rgba(255,255,255,0.08)',
-                            }}
-                          >
-                            {champ.year}
+                        {champ.current && (
+                          <span className="flex-shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-[0.09em] text-[#F64124] bg-[#F64124]/15 border border-[#F64124]/30">
+                            CURRENT
                           </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                        )}
+                      </motion.li>
+                    )
+                  })}
+                </ol>
               </div>
 
-              {/* Right Poster Column */}
-              <div className="w-full lg:w-[380px] xl:w-[400px] flex-shrink-0 flex justify-center mt-2 lg:mt-0">
-                <div
+              {/* Subtle Vertical Divider (Desktop) / Horizontal Divider (Mobile & Tablet) */}
+              <div className="hidden lg:block w-px h-full min-h-[340px] bg-white/[0.08]" aria-hidden="true" />
+              <div className="lg:hidden h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
+              {/* Right Column: Framed Global Stage Poster */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: 0.35, delay: 0.08, ease: EASE_OUT }}
+                className="w-full max-w-[360px] lg:max-w-none mx-auto"
+              >
+                <button
+                  type="button"
                   onClick={() => setIsPosterModalOpen(true)}
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Click to enlarge 5th Year Global Stage Poster"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setIsPosterModalOpen(true)
-                    }
-                  }}
-                  className="relative rounded-2xl overflow-hidden cursor-pointer group/poster transition-all duration-300 w-full max-w-[320px] sm:max-w-[360px] lg:max-w-[380px] xl:max-w-[400px] mx-auto focus-ring"
-                  style={{
-                    border: '1px solid rgba(246,65,36,0.28)',
-                    boxShadow: '0 16px 40px rgba(0,0,0,0.5), 0 0 30px rgba(246,65,36,0.1)',
-                    background: '#0D0D0D',
-                  }}
+                  aria-label="Open UiPath Global Stage Poster in lightbox"
+                  className="block w-full rounded-xl overflow-hidden border border-white/[0.12] bg-[#090909] p-1.5 sm:p-2 transition-colors duration-200 hover:border-[#F64124]/45 focus-ring active:scale-[0.99]"
                 >
                   <img
                     src="/assets/events/global-stage-champions.jpg"
                     alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
-                    style={{
-                      width: '100%',
-                      maxHeight: '440px',
-                      display: 'block',
-                      objectFit: 'contain',
-                      margin: '0 auto',
-                    }}
-                    className="transition-transform duration-300 group-hover/poster:scale-[1.02]"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-auto rounded-lg object-contain block"
                   />
-                  <div
-                    className="absolute inset-0 bg-black/40 opacity-0 group-hover/poster:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2"
-                    style={{ backdropFilter: 'blur(3px)' }}
-                  >
-                    <span
-                      className="px-4 py-2 rounded-lg text-white text-xs font-semibold flex items-center gap-2 shadow-lg"
-                      style={{ background: 'rgba(246,65,36,0.95)', fontFamily: 'Space Grotesk, sans-serif' }}
-                    >
-                      <Maximize2 size={14} /> Click to Enlarge Poster
-                    </span>
-                  </div>
-                </div>
-              </div>
+                </button>
+              </motion.div>
             </div>
-          </motion.div>
+          </motion.article>
         </div>
       </div>
 
@@ -649,124 +312,43 @@ export default function AboutSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[9999] flex items-center justify-center"
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 9999,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 'clamp(0.75rem, 3vw, 1.5rem)',
-              background: 'rgba(0, 0, 0, 0.88)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              boxSizing: 'border-box',
-            }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md"
             onClick={() => setIsPosterModalOpen(false)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.94, y: 16 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="poster-modal-title"
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 16 }}
-              transition={{ duration: 0.3, ease: EASE }}
-              className="relative w-full flex flex-col overflow-hidden"
-              style={{
-                width: '100%',
-                maxWidth: '520px',
-                maxHeight: 'min(88vh, 720px)',
-                background: '#121212',
-                border: '1px solid rgba(246,65,36,0.3)',
-                borderRadius: '1.25rem',
-                boxShadow: '0 25px 60px -15px rgba(0,0,0,0.85), 0 0 50px rgba(246,65,36,0.12)',
-                boxSizing: 'border-box',
-                display: 'flex',
-                flexDirection: 'column',
-                overflow: 'hidden',
-              }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              className="relative w-full max-w-[520px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Modal Top Header Bar — Single cleanly aligned row */}
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                  padding: '0.75rem clamp(0.85rem, 2.5vw, 1.25rem)',
-                  background: 'rgba(18,18,18,0.98)',
-                  borderBottom: '1px solid rgba(255,255,255,0.08)',
-                  flexShrink: 0,
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div 
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    minWidth: 0,
-                    flex: 1,
-                  }}
-                >
-                  <Trophy size={16} color="#F64124" style={{ flexShrink: 0 }} />
+              {/* Modal Top Bar */}
+              <div className="flex items-center justify-between gap-2 px-4 py-3 bg-[#161616] border-b border-white/[0.08] flex-shrink-0">
+                <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <Trophy size={15} color="#F64124" className="flex-shrink-0" aria-hidden="true" />
                   <span
-                    style={{
-                      fontFamily: 'Space Grotesk, sans-serif',
-                      fontSize: 'clamp(0.78rem, 2vw, 0.875rem)',
-                      fontWeight: 700,
-                      color: '#FFFFFF',
-                      letterSpacing: '0.02em',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
+                    id="poster-modal-title"
+                    className="text-xs sm:text-sm font-semibold text-white truncate"
+                    style={{ fontFamily: 'var(--font-heading)' }}
                   >
                     UiPath Global Stage Poster
                   </span>
                 </div>
 
-                <div 
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    flexShrink: 0,
-                  }}
-                >
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <a
                     href="/assets/events/global-stage-champions.jpg"
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open full resolution poster in new browser tab"
-                    style={{
-                      height: '32px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.35rem',
-                      padding: '0 0.65rem',
-                      borderRadius: '0.5rem',
-                      background: 'rgba(246,65,36,0.12)',
-                      color: '#F64124',
-                      border: '1px solid rgba(246,65,36,0.25)',
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      textDecoration: 'none',
-                      boxSizing: 'border-box',
-                      transition: 'background 200ms ease',
-                      whiteSpace: 'nowrap',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(246,65,36,0.22)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(246,65,36,0.12)'
-                    }}
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#F64124]/15 border border-[#F64124]/30 text-xs font-semibold text-[#F64124] hover:bg-[#F64124]/25 transition-colors focus-ring whitespace-nowrap"
                   >
-                    <ExternalLink size={13} strokeWidth={2.2} />
+                    <ExternalLink size={13} aria-hidden="true" />
                     <span>Full Size</span>
                   </a>
 
@@ -774,106 +356,28 @@ export default function AboutSection() {
                     type="button"
                     onClick={() => setIsPosterModalOpen(false)}
                     aria-label="Close poster modal"
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: '0.5rem',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      color: '#FFFFFF',
-                      cursor: 'pointer',
-                      boxSizing: 'border-box',
-                      transition: 'background 200ms ease, border-color 200ms ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background = 'rgba(246,65,36,0.25)'
-                      e.currentTarget.style.borderColor = 'rgba(246,65,36,0.5)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background = 'rgba(255,255,255,0.06)'
-                      e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
-                    }}
+                    className="w-9 h-9 rounded-lg bg-white/[0.06] border border-white/[0.12] text-white hover:bg-[#F64124]/25 flex items-center justify-center transition-colors focus-ring"
                   >
-                    <X size={16} strokeWidth={2.5} />
+                    <X size={16} strokeWidth={2.2} />
                   </button>
                 </div>
               </div>
 
-              {/* Modal Scrollable Body with Consistent Unified Padding on All Sides */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  flex: 1,
-                  overflowY: 'auto',
-                  overscrollBehavior: 'contain',
-                  padding: 'clamp(0.85rem, 2.5vw, 1.25rem)',
-                  paddingBottom: 'clamp(1.1rem, 3vw, 1.5rem)',
-                  gap: '0.85rem',
-                  boxSizing: 'border-box',
-                }}
-              >
-                {/* Modal Poster Image — perfectly centered with preserved aspect ratio */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '100%',
-                    minHeight: 0,
-                    flexShrink: 0,
-                  }}
-                >
+              {/* Modal Body */}
+              <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-center bg-[#0A0A0A] rounded-xl p-2 border border-white/[0.06]">
                   <img
                     src="/assets/events/global-stage-champions.jpg"
                     alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
-                    style={{
-                      maxHeight: 'clamp(160px, 30vh, 290px)',
-                      width: 'auto',
-                      maxWidth: '100%',
-                      display: 'block',
-                      objectFit: 'contain',
-                      borderRadius: '0.625rem',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
-                      margin: '0 auto',
-                    }}
+                    className="max-h-[46dvh] w-auto max-w-full object-contain rounded-lg"
                   />
                 </div>
 
-                {/* Modal Description — neat left-aligned text with identical padding and spacing */}
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    flexShrink: 0,
-                    textAlign: 'left',
-                    width: '100%',
-                  }}
-                >
-                  <h4
-                    style={{
-                      fontFamily: 'Space Grotesk, sans-serif',
-                      fontSize: 'clamp(0.95rem, 2.4vw, 1.125rem)',
-                      fontWeight: 700,
-                      color: '#FFFFFF',
-                      marginBottom: '0.4rem',
-                      lineHeight: 1.3,
-                    }}
-                  >
+                <div className="text-left">
+                  <h4 className="text-white font-semibold mb-1.5">
                     5th Consecutive Year on the Global Stage!
                   </h4>
-                  <p
-                    style={{
-                      fontFamily: 'Inter, sans-serif',
-                      fontSize: 'clamp(0.8rem, 1.8vw, 0.85rem)',
-                      lineHeight: 1.6,
-                      color: 'rgba(255,255,255,0.72)',
-                      margin: 0,
-                    }}
-                  >
+                  <p className="text-sm leading-relaxed text-white/[0.7]">
                     Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
                   </p>
                 </div>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
+import { EASE_OUT } from '../../components/motion'
 
 export default function AdminModal({
   isOpen,
@@ -29,60 +30,55 @@ export default function AdminModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.18 }}
             className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             onClick={onClose}
             aria-hidden="true"
           />
 
-          {/* Modal Dialog */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className={`relative w-full ${maxWidth} bg-[#141414] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-10 my-8`}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            className={`relative w-full ${maxWidth} max-h-[90dvh] bg-[#141414] border border-white/10 rounded-2xl shadow-2xl overflow-hidden z-10 flex flex-col`}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/8 bg-white/[0.02]">
-              <div>
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-white/[0.08] bg-white/[0.02] flex-shrink-0">
+              <div className="min-w-0">
                 <h3
-                  style={{ fontFamily: 'Space Grotesk, Inter, sans-serif' }}
-                  className="text-lg font-bold text-white tracking-tight"
+                  style={{ fontFamily: 'var(--font-heading)' }}
+                  className="text-base sm:text-lg font-bold text-white tracking-tight truncate"
                 >
                   {title}
                 </h3>
                 {subtitle && (
-                  <p className="text-xs text-white/50 mt-0.5">{subtitle}</p>
+                  <p className="text-xs text-white/55 mt-0.5">{subtitle}</p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-9 h-9 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white flex items-center justify-center transition-colors flex-shrink-0 focus-ring"
                 aria-label="Close dialog"
               >
                 <X size={16} />
               </button>
             </div>
 
-            {/* Body */}
-            <div className="p-6 max-h-[75vh] overflow-y-auto space-y-4">
+            <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 flex-1">
               {children}
             </div>
 
-            {/* Footer */}
             {footer && (
-              <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/8 bg-white/[0.01]">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 px-4 sm:px-6 py-3.5 border-t border-white/[0.08] bg-white/[0.01] flex-shrink-0">
                 {footer}
               </div>
             )}
