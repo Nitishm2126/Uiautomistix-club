@@ -1,5 +1,5 @@
-import { useState, useCallback, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useState, useCallback, useEffect, useRef } from 'react'
+import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
 import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, ExternalLink, X } from 'lucide-react'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
@@ -41,6 +41,221 @@ const GLOBAL_CHAMPIONS = [
   { name: 'Balamurugan .S', year: '2025 – 2026' },
   { name: 'Prithyanka SJ', year: '2026 – 2027', current: true },
 ]
+
+const TIMELINE_STAGGER = 0.08
+
+/**
+ * ChampionsTimeline — Sequential scroll-triggered reveal for the 5 Global Champions.
+ * Uses a single IntersectionObserver (once: true) on the timeline container so all
+ * entries, markers, and connecting line segments cascade cleanly without layout shifts.
+ */
+function ChampionsTimeline() {
+  const timelineRef = useRef(null)
+  const isInView = useInView(timelineRef, { once: true, amount: 0.2 })
+  const shouldReduceMotion = useReducedMotion()
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(max-width: 639px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  const offsetY = shouldReduceMotion ? 0 : isMobile ? 10 : 14
+
+  return (
+    <ol
+      ref={timelineRef}
+      aria-label="Student Developer Champions Timeline"
+      className="flex flex-col"
+    >
+      {GLOBAL_CHAMPIONS.map((champ, idx) => {
+        const isFirst = idx === 0
+        const isLast = idx === GLOBAL_CHAMPIONS.length - 1
+        const showSeparator = idx < GLOBAL_CHAMPIONS.length - 2
+        const entryDelay = shouldReduceMotion
+          ? 0
+          : idx * TIMELINE_STAGGER + (champ.current ? 0.03 : 0)
+        const entryDuration = shouldReduceMotion ? 0.2 : champ.current ? 0.44 : 0.38
+
+        return (
+          <li
+            key={champ.name}
+            className={`relative flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3 min-h-[58px] sm:h-12 ${
+              showSeparator ? 'border-b border-white/[0.07]' : ''
+            }`}
+          >
+            {/* Restrained highlight background for the 5th (current) champion */}
+            {champ.current && (
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-lg bg-[#F64124]/[0.09] border border-[#F64124]/35 pointer-events-none"
+                initial={{ opacity: 0 }}
+                animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+                transition={{
+                  duration: entryDuration,
+                  delay: entryDelay,
+                  ease: EASE_OUT,
+                }}
+              />
+            )}
+
+            {/* Vertical connecting line + circular marker */}
+            <span
+              className="relative w-5 flex-shrink-0 self-stretch flex items-center justify-center"
+              aria-hidden="true"
+            >
+              {!isFirst && (
+                <motion.span
+                  className="absolute top-0 bottom-1/2 left-1/2 w-[1.5px] bg-[#F64124]/45"
+                  style={{ transformOrigin: 'top center' }}
+                  initial={{
+                    transform: shouldReduceMotion
+                      ? 'translateX(-50%) scaleY(1)'
+                      : 'translateX(-50%) scaleY(0)',
+                    opacity: shouldReduceMotion ? 0 : 1,
+                  }}
+                  animate={
+                    isInView
+                      ? { transform: 'translateX(-50%) scaleY(1)', opacity: 1 }
+                      : {
+                          transform: shouldReduceMotion
+                            ? 'translateX(-50%) scaleY(1)'
+                            : 'translateX(-50%) scaleY(0)',
+                          opacity: shouldReduceMotion ? 0 : 1,
+                        }
+                  }
+                  transition={{
+                    duration: shouldReduceMotion ? 0.2 : 0.16,
+                    delay: shouldReduceMotion ? 0 : Math.max(0, entryDelay - 0.03),
+                    ease: EASE_OUT,
+                  }}
+                />
+              )}
+
+              {!isLast && (
+                <motion.span
+                  className="absolute top-1/2 bottom-0 left-1/2 w-[1.5px] bg-[#F64124]/45"
+                  style={{ transformOrigin: 'top center' }}
+                  initial={{
+                    transform: shouldReduceMotion
+                      ? 'translateX(-50%) scaleY(1)'
+                      : 'translateX(-50%) scaleY(0)',
+                    opacity: shouldReduceMotion ? 0 : 1,
+                  }}
+                  animate={
+                    isInView
+                      ? { transform: 'translateX(-50%) scaleY(1)', opacity: 1 }
+                      : {
+                          transform: shouldReduceMotion
+                            ? 'translateX(-50%) scaleY(1)'
+                            : 'translateX(-50%) scaleY(0)',
+                          opacity: shouldReduceMotion ? 0 : 1,
+                        }
+                  }
+                  transition={{
+                    duration: shouldReduceMotion ? 0.2 : 0.16,
+                    delay: shouldReduceMotion ? 0 : entryDelay + 0.04,
+                    ease: EASE_OUT,
+                  }}
+                />
+              )}
+
+              <motion.span
+                className={
+                  champ.current
+                    ? 'relative z-10 w-3 h-3 rounded-full bg-[#F64124] ring-4 ring-[#F64124]/20'
+                    : 'relative z-10 w-2.5 h-2.5 rounded-full bg-[#0B0B0B] border-2 border-[#F64124]'
+                }
+                initial={{
+                  opacity: 0,
+                  transform: shouldReduceMotion ? 'scale(1)' : 'scale(0.65)',
+                }}
+                animate={
+                  isInView
+                    ? { opacity: 1, transform: 'scale(1)' }
+                    : {
+                        opacity: 0,
+                        transform: shouldReduceMotion ? 'scale(1)' : 'scale(0.65)',
+                      }
+                }
+                transition={{
+                  duration: shouldReduceMotion ? 0.2 : champ.current ? 0.42 : 0.35,
+                  delay: entryDelay,
+                  ease: EASE_OUT,
+                }}
+              />
+            </span>
+
+            {/* Year & Name reveal */}
+            <motion.div
+              className="relative z-10 flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-5"
+              initial={{
+                opacity: 0,
+                transform: `translateY(${offsetY}px)`,
+              }}
+              animate={
+                isInView
+                  ? { opacity: 1, transform: 'translateY(0px)' }
+                  : { opacity: 0, transform: `translateY(${offsetY}px)` }
+              }
+              transition={{
+                duration: entryDuration,
+                delay: entryDelay,
+                ease: EASE_OUT,
+              }}
+            >
+              <span
+                className={`text-[11px] sm:text-[0.8125rem] font-medium tabular-nums whitespace-nowrap sm:w-[104px] flex-shrink-0 ${
+                  champ.current ? 'text-[#F64124]' : 'text-white/[0.58]'
+                }`}
+              >
+                {champ.year}
+              </span>
+
+              <span
+                className={`text-[0.9rem] sm:text-[0.95rem] font-semibold truncate ${
+                  champ.current ? 'text-white' : 'text-white/90'
+                }`}
+              >
+                {champ.name}
+              </span>
+            </motion.div>
+
+            {/* CURRENT label on fifth entry */}
+            {champ.current && (
+              <motion.span
+                className="relative z-10 flex-shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-[0.09em] text-[#F64124] bg-[#F64124]/15 border border-[#F64124]/30"
+                initial={{
+                  opacity: 0,
+                  transform: shouldReduceMotion ? 'translateY(0px)' : 'translateY(6px)',
+                }}
+                animate={
+                  isInView
+                    ? { opacity: 1, transform: 'translateY(0px)' }
+                    : {
+                        opacity: 0,
+                        transform: shouldReduceMotion ? 'translateY(0px)' : 'translateY(6px)',
+                      }
+                }
+                transition={{
+                  duration: shouldReduceMotion ? 0.2 : 0.36,
+                  delay: shouldReduceMotion ? 0 : entryDelay + 0.07,
+                  ease: EASE_OUT,
+                }}
+              >
+                CURRENT
+              </motion.span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 export default function AboutSection() {
   const [isPosterModalOpen, setIsPosterModalOpen] = useState(false)
@@ -199,79 +414,7 @@ export default function AboutSection() {
                 </p>
 
                 {/* Champions Timeline */}
-                <ol aria-label="Student Developer Champions Timeline" className="flex flex-col">
-                  {GLOBAL_CHAMPIONS.map((champ, idx) => {
-                    const isFirst = idx === 0
-                    const isLast = idx === GLOBAL_CHAMPIONS.length - 1
-                    const showSeparator = idx < GLOBAL_CHAMPIONS.length - 2
-
-                    return (
-                      <motion.li
-                        key={champ.name}
-                        initial={{ opacity: 0, y: 8 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={VIEWPORT_ONCE}
-                        transition={{
-                          duration: 0.28,
-                          delay: staggerDelay(idx, 0.04, 0.2),
-                          ease: EASE_OUT,
-                        }}
-                        className={`relative flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3 min-h-[58px] sm:h-12 ${
-                          champ.current
-                            ? 'rounded-lg bg-[#F64124]/[0.09] border border-[#F64124]/35'
-                            : showSeparator
-                              ? 'border-b border-white/[0.07]'
-                              : ''
-                        }`}
-                      >
-                        {/* Vertical connecting line + circular marker */}
-                        <span
-                          className="relative w-5 flex-shrink-0 self-stretch flex items-center justify-center"
-                          aria-hidden="true"
-                        >
-                          {!isFirst && (
-                            <span className="absolute top-0 bottom-1/2 left-1/2 -translate-x-1/2 w-[1.5px] bg-[#F64124]/45" />
-                          )}
-                          {!isLast && (
-                            <span className="absolute top-1/2 bottom-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-[#F64124]/45" />
-                          )}
-                          <span
-                            className={
-                              champ.current
-                                ? 'relative z-10 w-3 h-3 rounded-full bg-[#F64124] ring-4 ring-[#F64124]/20'
-                                : 'relative z-10 w-2.5 h-2.5 rounded-full bg-[#0B0B0B] border-2 border-[#F64124]'
-                            }
-                          />
-                        </span>
-
-                        {/* Mobile: Year stacked cleanly over Name; Desktop/Tablet: Year left column + Name right column */}
-                        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-5">
-                          <span
-                            className={`text-[11px] sm:text-[0.8125rem] font-medium tabular-nums whitespace-nowrap sm:w-[104px] flex-shrink-0 ${
-                              champ.current ? 'text-[#F64124]' : 'text-white/[0.58]'
-                            }`}
-                          >
-                            {champ.year}
-                          </span>
-
-                          <span
-                            className={`text-[0.9rem] sm:text-[0.95rem] font-semibold truncate ${
-                              champ.current ? 'text-white' : 'text-white/90'
-                            }`}
-                          >
-                            {champ.name}
-                          </span>
-                        </div>
-
-                        {champ.current && (
-                          <span className="flex-shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-[0.09em] text-[#F64124] bg-[#F64124]/15 border border-[#F64124]/30">
-                            CURRENT
-                          </span>
-                        )}
-                      </motion.li>
-                    )
-                  })}
-                </ol>
+                <ChampionsTimeline />
               </div>
 
               {/* Subtle Vertical Divider (Desktop) / Horizontal Divider (Mobile & Tablet) */}
