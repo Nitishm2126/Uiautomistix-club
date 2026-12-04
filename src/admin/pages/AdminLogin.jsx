@@ -1,152 +1,163 @@
 import { useState } from 'react'
-import { useNavigate, Navigate, Link } from 'react-router-dom'
-import { Cpu, Lock, Mail, Loader2, AlertCircle, ArrowLeft } from 'lucide-react'
-import { signIn } from '../../services/authService'
-import { useAuth } from '../components/AuthProvider'
+import { Navigate, useNavigate, Link } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react'
+import { signIn, signOut } from '../../services/authService'
+import { useAuth } from '../../hooks/useAuth'
+import { isAuthorizedAdmin } from '../../context/authContext'
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const navigate = useNavigate()
-  const { session } = useAuth()
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  if (session) {
+  const navigate = useNavigate()
+  const { session, authorized, loading } = useAuth()
+
+  if (!loading && session && authorized) {
     return <Navigate to="/admin" replace />
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError(null)
-    setIsSubmitting(true)
+    setError('')
 
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (!password) {
+      setError('Please enter your password.')
+      return
+    }
+
+    setSubmitting(true)
     try {
-      const { data, error: authError } = await signIn(email, password)
+      const { data, error: authError } = await signIn(trimmedEmail, password)
       if (authError) {
-        throw new Error(authError.message || 'Invalid email or password')
+        setError(authError.message || 'Invalid email or password.')
+        return
       }
+
+      if (!isAuthorizedAdmin(data?.user)) {
+        await signOut()
+        setError('This account is not authorized to access the admin dashboard.')
+        return
+      }
+
       if (data?.session) {
         navigate('/admin', { replace: true })
       }
     } catch (err) {
-      setError(err.message)
+      setError(err?.message || 'Unable to sign in. Please try again.')
     } finally {
-      setIsSubmitting(false)
+      setSubmitting(false)
     }
   }
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#0A0A0A] px-4 py-8 relative overflow-hidden">
-      <div className="w-full max-w-[400px] relative z-10">
-        {/* Logo Header */}
-        <div className="flex flex-col items-center mb-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center mb-3.5 border border-white/20">
+    <div className="admin-shell min-h-[100dvh] bg-[#0A0A0A] text-white flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm">
+        {/* Branding */}
+        <div className="flex flex-col items-center text-center mb-6">
+          <div className="w-12 h-12 rounded-xl bg-white p-1 flex items-center justify-center mb-3 border border-white/15">
             <img
               src="/assets/logo/logo.png"
-              alt="Sairam UiAutomistix Logo"
+              alt="Sairam UiAutomistix Club Logo"
               className="w-full h-full object-contain"
               onError={(e) => {
                 if (!e.currentTarget.dataset.fallbackTried) {
                   e.currentTarget.dataset.fallbackTried = 'true'
                   e.currentTarget.src = '/assets/logo/logo.jpg'
-                } else {
-                  e.currentTarget.style.display = 'none'
-                  if (e.currentTarget.nextElementSibling) {
-                    e.currentTarget.nextElementSibling.style.display = 'flex'
-                  }
                 }
               }}
             />
-            <span className="hidden items-center justify-center text-white bg-[#F64124] w-full h-full rounded-lg">
-              <Cpu size={24} />
-            </span>
           </div>
-          <h1
-            className="text-2xl font-bold text-white mb-1 tracking-tight"
-            style={{ fontFamily: 'var(--font-heading)' }}
-          >
-            Admin Portal
+          <h1 className="text-xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
+            Sairam UiAutomistix Club
           </h1>
-          <p className="text-white/60 text-sm">
-            Sign in to manage Sairam UiAutomistix Club content
-          </p>
+          <p className="text-sm text-white/55 mt-1">Admin Panel Login</p>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-[#131313] border border-white/[0.09] rounded-2xl p-5 sm:p-7 shadow-xl">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 flex items-start gap-2.5" role="alert">
-                <AlertCircle size={16} className="text-red-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
-                <p className="text-red-300 text-xs font-medium leading-relaxed">
-                  {error}
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-email"
-                className="block text-[11px] font-semibold text-white/60 uppercase tracking-wider"
+        {/* Login Form */}
+        <div className="bg-[#121212] border border-white/[0.09] rounded-xl p-5 sm:p-6">
+          {session && !authorized && (
+            <div className="mb-4 p-3 rounded-lg bg-[#F05A42]/10 border border-[#F05A42]/30 text-xs text-white/90 space-y-2">
+              <p>Signed in account is not authorized for admin access.</p>
+              <button
+                type="button"
+                onClick={() => signOut()}
+                className="text-[#F05A42] font-semibold underline"
               >
-                Email Address
+                Sign out
+              </button>
+            </div>
+          )}
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-4 p-3 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2 text-xs text-red-300"
+            >
+              <AlertCircle size={15} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <div>
+              <label
+                htmlFor="admin-login-email"
+                className="block text-xs font-medium text-white/75 mb-1.5"
+              >
+                Email
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40">
-                  <Mail size={16} aria-hidden="true" />
-                </div>
-                <input
-                  id="admin-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-black/40 border border-white/[0.12] rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F64124] transition-colors"
-                  placeholder="admin@sairam.edu.in"
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
+              <input
+                id="admin-login-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@sairam.edu.in"
+                disabled={submitting}
+                required
+                className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42] disabled:opacity-50"
+              />
             </div>
 
-            <div className="space-y-1.5">
+            <div>
               <label
-                htmlFor="admin-password"
-                className="block text-[11px] font-semibold text-white/60 uppercase tracking-wider"
+                htmlFor="admin-login-password"
+                className="block text-xs font-medium text-white/75 mb-1.5"
               >
                 Password
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-white/40">
-                  <Lock size={16} aria-hidden="true" />
-                </div>
-                <input
-                  id="admin-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-black/40 border border-white/[0.12] rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F64124] transition-colors"
-                  placeholder="••••••••"
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
+              <input
+                id="admin-login-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                disabled={submitting}
+                required
+                className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42] disabled:opacity-50"
+              />
             </div>
 
             <button
               type="submit"
-              disabled={isSubmitting}
-              className="w-full min-h-[44px] bg-[#F64124] hover:bg-[#D43010] active:scale-[0.98] text-white font-semibold rounded-xl py-2.5 text-sm transition-colors flex items-center justify-center gap-2 mt-2 disabled:opacity-60 disabled:cursor-not-allowed focus-ring"
+              disabled={submitting}
+              className="w-full min-h-[42px] rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {isSubmitting ? (
+              {submitting ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                  <span>Authenticating...</span>
+                  <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                  <span>Signing in...</span>
                 </>
               ) : (
-                'Sign In to Dashboard'
+                <span>Login</span>
               )}
             </button>
           </form>
@@ -154,7 +165,7 @@ export default function AdminLogin() {
           <div className="mt-5 pt-4 border-t border-white/[0.08] text-center">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white transition-colors font-medium focus-ring rounded px-2 py-1"
+              className="inline-flex items-center gap-1.5 text-xs text-white/55 hover:text-white transition-colors"
             >
               <ArrowLeft size={13} aria-hidden="true" />
               <span>Back to Public Website</span>

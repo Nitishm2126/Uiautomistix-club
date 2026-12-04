@@ -2,37 +2,19 @@
  * eventsService.js — Sairam UiAutomistix Club
  *
  * Service layer for the `events` table.
- *
- * PHASE 15: Architecture scaffold only.
- *   Functions are defined but NOT connected to any UI component.
- *   The public website continues to use local static data.
- *
- * PHASE 17+: Import and call these functions in the public
- *   website Events section to replace static data.
- *
- * PHASE 16: Admin write functions (insert/update/delete) will
- *   be added after authentication is implemented.
- *
- * RLS NOTE:
- *   The anon role may SELECT all events records.
- *   Admin operations require an authenticated session (Phase 16).
  */
 
 import { supabase } from '../lib/supabase'
 
 /**
- * Fetch all events ordered by year descending (most recent first).
+ * Fetch all events ordered by most recent first.
  *
  * @returns {{ data: object[]|null, error: object|null }}
- *
- * @example
- *   const { data: events, error } = await getAllEvents()
  */
 export async function getAllEvents() {
   const { data, error } = await supabase
     .from('events')
     .select('*')
-    .order('year', { ascending: false })
     .order('created_at', { ascending: false })
 
   return { data, error }

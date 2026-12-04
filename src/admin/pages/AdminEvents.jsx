@@ -1,376 +1,488 @@
-import { useState, useEffect } from 'react'
-import { Calendar, Tag, Search, Plus, Loader2, Sparkles, Filter } from 'lucide-react'
-import AdminPageHeader from '../components/AdminPageHeader'
-import AdminCard from '../components/AdminCard'
-import AdminTable from '../components/AdminTable'
-import AdminActionButton from '../components/AdminActionButton'
-import AdminModal from '../components/AdminModal'
-import AdminFormField from '../components/AdminFormField'
-import AdminEmptyState from '../components/AdminEmptyState'
-import ConfirmDialog from '../components/ConfirmDialog'
-import { useToast } from '../components/ToastContext'
-import { getActivitiesAndEventsData } from '../data/adminData'
-import { getAllEvents, createEvent, updateEvent, deleteEvent } from '../../services/eventsService'
+import { useEffect, useState } from 'react'
+import { Plus, Pencil, Trash2, Loader2, AlertCircle, CheckCircle2, X } from 'lucide-react'
+import {
+  getAllEvents,
+  createEvent,
+  updateEvent,
+  deleteEvent,
+} from '../../services/eventsService'
+
+const EMPTY_FORM = {
+  title: '',
+  description: '',
+  event_date: '',
+  location: '',
+  image_url: '',
+  registration_url: '',
+  status: 'draft',
+}
 
 export default function AdminEvents() {
-  const toast = useToast()
-  const [eventsList, setEventsList] = useState([])
+  const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedYearFilter, setSelectedYearFilter] = useState('ALL')
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
 
-  const [modalOpen, setModalOpen] = useState(false)
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
-  const [selectedItem, setSelectedItem] = useState(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [formData, setFormData] = useState(EMPTY_FORM)
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
 
-  const [formData, setFormData] = useState({
-    title: '',
-    year: '2026',
-    category: 'Workshop',
-    description: '',
-  })
-
-  useEffect(() => {
-    loadEvents()
-  }, [])
-
-  async function loadEvents() {
+  const loadEvents = async () => {
     setLoading(true)
-    const { data, error } = await getAllEvents()
-    if (!error && data && data.length > 0) {
-      setEventsList(data)
+    setError('')
+    const { data, error: fetchError } = await getAllEvents()
+    if (fetchError) {
+      setError(fetchError.message || 'Failed to load events.')
     } else {
-      // Fallback to static catalog data
-      const { activities } = getActivitiesAndEventsData()
-      const formatted = activities.map((item, idx) => ({
-        id: `local-event-${idx}`,
-        title: item.title,
-        year: item.year,
-        category: item.title.toLowerCase().includes('hack')
-          ? 'Hackathon'
-          : item.title.toLowerCase().includes('pitch')
-          ? 'Pitchfest'
-          : item.title.toLowerCase().includes('skill')
-          ? 'Skill-A-Thon'
-          : 'Workshop',
-      }))
-      setEventsList(formatted)
+      setEvents(data || [])
     }
     setLoading(false)
   }
 
-  const handleOpenAdd = () => {
-    setSelectedItem(null)
-    setFormData({
-      title: '',
-      year: '2026',
-      category: 'Workshop',
-      description: '',
-    })
-    setModalOpen(true)
+  useEffect(() => {
+    let active = true
+    async function init() {
+      const { data, error: fetchError } = await getAllEvents()
+      if (!active) return
+      if (fetchError) {
+        setError(fetchError.message || 'Failed to load events.')
+      } else {
+        setEvents(data || [])
+      }
+      setLoading(false)
+    }
+    init()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const openCreateForm = () => {
+    setEditingId(null)
+    setFormData(EMPTY_FORM)
+    setError('')
+    setSuccess('')
+    setFormOpen(true)
   }
 
-  const handleOpenEdit = (item) => {
-    setSelectedItem(item)
+  const openEditForm = (event) => {
+    setEditingId(event.id)
     setFormData({
-      title: item.title || '',
-      year: String(item.year || '2026'),
-      category: item.category || 'Workshop',
-      description: item.description || '',
+      title: event.title || '',
+      description: event.description || '',
+      event_date: event.event_date || '',
+      location: event.location || '',
+      image_url: event.image_url || '',
+      registration_url: event.registration_url || '',
+      status: event.status || 'draft',
     })
-    setModalOpen(true)
+    setError('')
+    setSuccess('')
+    setFormOpen(true)
   }
 
-  const handleSave = async (e) => {
-    if (e) e.preventDefault()
-    setSaving(true)
+  const closeForm = () => {
+    setFormOpen(false)
+    setEditingId(null)
+    setFormData(EMPTY_FORM)
+  }
+
+  const handleSubmit = async (e, overrideStatus) => {
+    e?.preventDefault()
+    setError('')
+    setSuccess('')
+
+    const title = formData.title.trim()
+    if (!title) {
+      setError('Event Title is required.')
+      return
+    }
+
+    const status = overrideStatus || formData.status || 'draft'
+    const parsedYear = formData.event_date
+      ? Number(formData.event_date.slice(0, 4))
+      : new Date().getFullYear()
 
     const payload = {
-      title: formData.title,
-      year: parseInt(formData.year, 10),
-      category: formData.category,
-      description: formData.description,
+      title,
+      description: formData.description.trim() || null,
+      event_date: formData.event_date || null,
+      year: Number.isFinite(parsedYear) ? parsedYear : new Date().getFullYear(),
+      location: formData.location.trim() || null,
+      image_url: formData.image_url.trim() || null,
+      registration_url: formData.registration_url.trim() || null,
+      status,
     }
 
-    if (selectedItem && selectedItem.id && !selectedItem.id.startsWith('local-')) {
-      const { data, error } = await updateEvent(selectedItem.id, payload)
-      if (!error && data) {
-        setEventsList((prev) => prev.map((e) => (e.id === selectedItem.id ? data : e)))
-        toast.success('Event updated successfully!')
-      } else {
-        setEventsList((prev) => prev.map((e) => (e.id === selectedItem.id ? { ...e, ...payload } : e)))
-        toast.success('Event changes saved!')
-      }
-    } else if (selectedItem && selectedItem.id) {
-      // Local fallback edit
-      setEventsList((prev) => prev.map((e) => (e.id === selectedItem.id ? { ...e, ...payload } : e)))
-      toast.success('Event updated successfully!')
-    } else {
-      const { data, error } = await createEvent(payload)
-      if (!error && data) {
-        setEventsList((prev) => [data, ...prev])
-        toast.success('New event added!')
-      } else {
-        const newItem = {
-          id: `local-event-${Date.now()}`,
-          ...payload,
-        }
-        setEventsList((prev) => [newItem, ...prev])
-        toast.success('New event catalogued!')
-      }
-    }
-
-    setModalOpen(false)
-    setSaving(false)
-  }
-
-  const handleDeleteConfirm = async () => {
-    if (!selectedItem) return
     setSaving(true)
-
-    if (!selectedItem.id.startsWith('local-')) {
-      await deleteEvent(selectedItem.id)
+    if (editingId) {
+      const { error: updateError } = await updateEvent(editingId, payload)
+      if (updateError) {
+        setError(updateError.message || 'Failed to update event.')
+        setSaving(false)
+        return
+      }
+      setSuccess('Event updated successfully.')
+    } else {
+      const { error: createError } = await createEvent(payload)
+      if (createError) {
+        setError(createError.message || 'Failed to create event.')
+        setSaving(false)
+        return
+      }
+      setSuccess('Event created successfully.')
     }
 
-    setEventsList((prev) => prev.filter((e) => e.id !== selectedItem.id))
-    toast.success(`Event "${selectedItem.title}" deleted successfully.`)
-    setDeleteDialogOpen(false)
-    setSelectedItem(null)
     setSaving(false)
+    closeForm()
+    await loadEvents()
   }
 
-  // Filtered Events
-  const filteredEvents = eventsList.filter((item) => {
-    const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase())
-    const matchesYear = selectedYearFilter === 'ALL' || String(item.year) === selectedYearFilter
-    return matchesSearch && matchesYear
-  })
+  const handleToggleStatus = async (event) => {
+    setError('')
+    setSuccess('')
+    const nextStatus =
+      (event.status || '').toLowerCase() === 'published' ? 'draft' : 'published'
 
-  const availableYears = ['ALL', '2026', '2025', '2024', '2021']
-
-  if (loading) {
-    return (
-      <div className="p-16 flex flex-col items-center justify-center space-y-3">
-        <Loader2 className="animate-spin text-[#F64124]" size={32} />
-        <span className="text-sm text-white/50">Loading catalogued events...</span>
-      </div>
+    const { error: updateError } = await updateEvent(event.id, { status: nextStatus })
+    if (updateError) {
+      setError(updateError.message || 'Failed to update event status.')
+      return
+    }
+    setEvents((prev) =>
+      prev.map((item) => (item.id === event.id ? { ...item, status: nextStatus } : item))
     )
+    setSuccess(
+      nextStatus === 'published' ? 'Event published.' : 'Event moved to draft.'
+    )
+  }
+
+  const handleDelete = async (id) => {
+    setError('')
+    setSuccess('')
+    const { error: deleteError } = await deleteEvent(id)
+    if (deleteError) {
+      setError(deleteError.message || 'Failed to delete event.')
+      return
+    }
+    setEvents((prev) => prev.filter((item) => item.id !== id))
+    setConfirmDeleteId(null)
+    setSuccess('Event deleted.')
   }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <AdminPageHeader
-        title="Events & Activities"
-        subtitle="Manage historical club milestones, hackathons, workshops, and upcoming automation events."
-        breadcrumb={[
-          { label: 'Dashboard', link: '/admin' },
-          { label: 'Events' },
-        ]}
-        action={
-          <AdminActionButton
-            label="Add Event / Activity"
-            icon="plus"
-            onClick={handleOpenAdd}
-          />
-        }
-      />
-
-      {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-[#141414] border border-white/8 rounded-2xl p-4">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" />
-          <input
-            type="text"
-            placeholder="Search events by title..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-black/40 border border-white/10 focus:border-[#F64124] rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none transition-colors"
-          />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
+            Manage Events
+          </h1>
+          <p className="text-sm text-white/55 mt-1">
+            Add, edit, publish, or remove club events in Supabase.
+          </p>
         </div>
-
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
-          <span className="text-xs text-white/40 font-semibold px-2 flex items-center gap-1">
-            <Filter size={12} />
-            Year:
-          </span>
-          {availableYears.map((yr) => (
-            <button
-              key={yr}
-              type="button"
-              onClick={() => setSelectedYearFilter(yr)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                selectedYearFilter === yr
-                  ? 'bg-[#F64124] text-white shadow-sm'
-                  : 'bg-white/5 text-white/60 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {yr}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={openCreateForm}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors self-start sm:self-auto"
+        >
+          <Plus size={16} aria-hidden="true" />
+          <span>Add Event</span>
+        </button>
       </div>
 
-      {/* Events Table Card */}
-      <AdminCard
-        title="Catalogued Activities & Milestones"
-        subtitle={`Displaying ${filteredEvents.length} of ${eventsList.length} events`}
-        noPadding
-      >
-        {filteredEvents.length > 0 ? (
-          <AdminTable headers={['Year', 'Event Title', 'Category', 'Status', 'Actions']}>
-            {filteredEvents.map((item) => (
-              <tr key={item.id} className="hover:bg-white/[0.02] transition-colors">
-                {/* Year */}
-                <td className="px-6 py-4">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-[#F64124]">
-                    <Calendar size={12} />
-                    {item.year}
-                  </span>
-                </td>
+      {/* Feedback */}
+      {error && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
+        >
+          <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
 
-                {/* Title */}
-                <td className="px-6 py-4">
-                  <div className="font-semibold text-white tracking-tight text-sm">
-                    {item.title}
-                  </div>
-                  <div className="text-xs text-white/40 mt-0.5">
-                    Sairam UiAutomistix Official Event
-                  </div>
-                </td>
+      {success && (
+        <div
+          role="status"
+          className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5 text-sm text-emerald-300"
+        >
+          <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{success}</span>
+        </div>
+      )}
 
-                {/* Category */}
-                <td className="px-6 py-4">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-white/70">
-                    <Tag size={12} className="text-[#F64124]" />
-                    {item.category || 'Workshop'}
-                  </span>
-                </td>
+      {/* Create / Edit Form */}
+      {formOpen && (
+        <div className="bg-[#121212] border border-white/[0.1] rounded-xl p-5">
+          <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-white/[0.08]">
+            <h2 className="text-base font-semibold text-white">
+              {editingId ? 'Edit Event' : 'Add New Event'}
+            </h2>
+            <button
+              type="button"
+              onClick={closeForm}
+              aria-label="Close form"
+              className="w-8 h-8 rounded-lg border border-white/10 text-white/70 hover:text-white flex items-center justify-center"
+            >
+              <X size={15} />
+            </button>
+          </div>
 
-                {/* Visibility */}
-                <td className="px-6 py-4">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                    Published
-                  </span>
-                </td>
+          <form onSubmit={(e) => handleSubmit(e)} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="event-title" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Event Title <span className="text-[#F05A42]">*</span>
+                </label>
+                <input
+                  id="event-title"
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="e.g., UiPath Automation Bootcamp"
+                  required
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                />
+              </div>
 
-                {/* Actions */}
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-2">
-                    <AdminActionButton
-                      icon="edit"
-                      variant="icon"
-                      onClick={() => handleOpenEdit(item)}
-                      aria-label={`Edit ${item.title}`}
-                    />
-                    <AdminActionButton
-                      icon="delete"
-                      variant="icon"
-                      className="hover:text-red-400 hover:border-red-500/30"
-                      onClick={() => {
-                        setSelectedItem(item)
-                        setDeleteDialogOpen(true)
-                      }}
-                      aria-label={`Delete ${item.title}`}
-                    />
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </AdminTable>
-        ) : (
-          <AdminEmptyState
-            icon={Calendar}
-            title="No Events Found"
-            description="No events match your current search or year filter criteria."
-            action={
-              <AdminActionButton
-                label="Reset Filters"
-                variant="secondary"
-                onClick={() => {
-                  setSearchQuery('')
-                  setSelectedYearFilter('ALL')
-                }}
+              <div>
+                <label htmlFor="event-date" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Event Date
+                </label>
+                <input
+                  id="event-date"
+                  type="date"
+                  value={formData.event_date}
+                  onChange={(e) => setFormData({ ...formData, event_date: e.target.value })}
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="event-description" className="block text-xs font-medium text-white/75 mb-1.5">
+                Description
+              </label>
+              <textarea
+                id="event-description"
+                rows={3}
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Event summary and key details"
+                disabled={saving}
+                className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
               />
-            }
-          />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="event-location" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Location
+                </label>
+                <input
+                  id="event-location"
+                  type="text"
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  placeholder="e.g., Alpha Hall, Sairam Engineering College"
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="event-status" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Status
+                </label>
+                <select
+                  id="event-status"
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                >
+                  <option value="draft">Draft</option>
+                  <option value="published">Published</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="event-image-url" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Image URL
+                </label>
+                <input
+                  id="event-image-url"
+                  type="url"
+                  value={formData.image_url}
+                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
+                  placeholder="https://..."
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="event-registration-url" className="block text-xs font-medium text-white/75 mb-1.5">
+                  Registration URL
+                </label>
+                <input
+                  id="event-registration-url"
+                  type="url"
+                  value={formData.registration_url}
+                  onChange={(e) => setFormData({ ...formData, registration_url: e.target.value })}
+                  placeholder="https://forms.gle/..."
+                  disabled={saving}
+                  className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={closeForm}
+                disabled={saving}
+                className="px-4 py-2 rounded-lg border border-white/15 text-sm font-medium text-white/75 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={(e) => handleSubmit(e, 'draft')}
+                disabled={saving}
+                className="px-4 py-2 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-sm font-semibold text-white"
+              >
+                Save as Draft
+              </button>
+              <button
+                type="button"
+                onClick={(e) => handleSubmit(e, 'published')}
+                disabled={saving}
+                className="px-4 py-2 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-sm font-semibold text-white inline-flex items-center gap-2 disabled:opacity-60"
+              >
+                {saving && <Loader2 size={14} className="animate-spin" />}
+                <span>{editingId ? 'Save & Publish' : 'Publish Event'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Events Table */}
+      <div className="bg-[#121212] border border-white/[0.08] rounded-xl overflow-hidden">
+        {loading ? (
+          <div className="py-12 flex items-center justify-center gap-2 text-sm text-white/55">
+            <Loader2 size={18} className="animate-spin text-[#F05A42]" />
+            <span>Loading events...</span>
+          </div>
+        ) : events.length === 0 ? (
+          <div className="py-12 px-4 text-center text-sm text-white/50">
+            No events found in the database. Click &ldquo;Add Event&rdquo; to create one.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-white/[0.08] bg-white/[0.02] text-xs uppercase tracking-wider text-white/50">
+                  <th className="px-4 py-3 font-semibold">Event</th>
+                  <th className="px-4 py-3 font-semibold">Date</th>
+                  <th className="px-4 py-3 font-semibold">Location</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {events.map((event) => {
+                  const isPublished = (event.status || '').toLowerCase() === 'published'
+                  return (
+                    <tr key={event.id} className="hover:bg-white/[0.02]">
+                      <td className="px-4 py-3.5 min-w-[200px]">
+                        <p className="font-semibold text-white">{event.title}</p>
+                        {event.description && (
+                          <p className="text-xs text-white/50 line-clamp-1 mt-0.5">
+                            {event.description}
+                          </p>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-white/70 whitespace-nowrap tabular-nums">
+                        {event.event_date || (event.year ? String(event.year) : '—')}
+                      </td>
+                      <td className="px-4 py-3.5 text-white/70 min-w-[140px]">
+                        {event.location || '—'}
+                      </td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
+                            isPublished
+                              ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                              : 'bg-white/[0.06] text-white/65 border border-white/10'
+                          }`}
+                        >
+                          {event.status || 'draft'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleStatus(event)}
+                            className="px-2.5 py-1 rounded-md border border-white/12 text-xs font-medium text-white/80 hover:border-[#F05A42] hover:text-[#F05A42] transition-colors"
+                          >
+                            {isPublished ? 'Unpublish' : 'Publish'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(event)}
+                            aria-label={`Edit ${event.title}`}
+                            className="p-1.5 rounded-md border border-white/12 text-white/75 hover:text-white hover:bg-white/[0.06]"
+                          >
+                            <Pencil size={14} />
+                          </button>
+                          {confirmDeleteId === event.id ? (
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(event.id)}
+                                className="px-2 py-1 rounded-md bg-red-600 text-white text-xs font-semibold"
+                              >
+                                Confirm
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-2 py-1 rounded-md border border-white/12 text-white/70 text-xs"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(event.id)}
+                              aria-label={`Delete ${event.title}`}
+                              className="p-1.5 rounded-md border border-white/12 text-white/75 hover:text-red-400 hover:border-red-500/40"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
-      </AdminCard>
-
-      {/* Add / Edit Event Modal */}
-      <AdminModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title={selectedItem ? 'Edit Event / Activity' : 'Add New Event'}
-        subtitle="Configure activity details to display in the Activities & Events section."
-      >
-        <form onSubmit={handleSave} className="space-y-4">
-          <AdminFormField
-            label="Event Title"
-            placeholder="e.g., ADVANCED RPA WORKSHOP 2026"
-            value={formData.title}
-            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <AdminFormField
-              label="Year"
-              type="select"
-              options={['2026', '2025', '2024', '2023', '2022', '2021']}
-              value={formData.year}
-              onChange={(e) => setFormData({ ...formData, year: e.target.value })}
-              required
-            />
-
-            <AdminFormField
-              label="Type / Category"
-              type="select"
-              options={['Workshop', 'Hackathon', 'Pitchfest', 'Skill-A-Thon', 'Seminar', 'Competition']}
-              value={formData.category}
-              onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-            />
-          </div>
-
-          <AdminFormField
-            label="Short Description (Optional)"
-            type="textarea"
-            placeholder="Brief overview of key outcomes or participant counts..."
-            value={formData.description}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            rows={3}
-          />
-
-          <div className="pt-3 border-t border-white/8 flex items-center justify-end gap-3">
-            <AdminActionButton
-              label="Cancel"
-              variant="secondary"
-              onClick={() => setModalOpen(false)}
-              disabled={saving}
-            />
-            <AdminActionButton
-              type="submit"
-              label={selectedItem ? 'Save Changes' : 'Add Event'}
-              loading={saving}
-            />
-          </div>
-        </form>
-      </AdminModal>
-
-      {/* Delete Confirmation Dialog */}
-      <ConfirmDialog
-        isOpen={deleteDialogOpen}
-        onClose={() => setDeleteDialogOpen(false)}
-        onConfirm={handleDeleteConfirm}
-        title="Delete Event"
-        message={`Are you sure you want to delete "${selectedItem?.title}"? This action cannot be undone.`}
-        confirmText="Delete Event"
-        loading={saving}
-      />
+      </div>
     </div>
   )
 }

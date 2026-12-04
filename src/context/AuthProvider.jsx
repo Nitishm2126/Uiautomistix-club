@@ -1,11 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react'
-import { getCurrentSession, onAuthStateChange } from '../../services/authService'
-
-const AuthContext = createContext({
-  session: null,
-  user: null,
-  loading: true,
-})
+import { useEffect, useState, useMemo } from 'react'
+import { getCurrentSession, onAuthStateChange } from '../services/authService'
+import { AuthContext, isAuthorizedAdmin } from './authContext'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -19,10 +14,10 @@ export function AuthProvider({ children }) {
       try {
         const { data, error } = await getCurrentSession()
         if (error) throw error
-        
+
         if (mounted) {
-          setSession(data.session)
-          setUser(data.session?.user ?? null)
+          setSession(data?.session ?? null)
+          setUser(data?.session?.user ?? null)
         }
       } catch (error) {
         console.error('Error fetching session:', error.message)
@@ -33,10 +28,12 @@ export function AuthProvider({ children }) {
 
     initializeAuth()
 
-    const { data: { subscription } } = onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = onAuthStateChange((_event, nextSession) => {
       if (mounted) {
-        setSession(session)
-        setUser(session?.user ?? null)
+        setSession(nextSession ?? null)
+        setUser(nextSession?.user ?? null)
         setLoading(false)
       }
     })
@@ -47,19 +44,17 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const value = {
-    session,
-    user,
-    loading,
-  }
+  const authorized = isAuthorizedAdmin(user)
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({
+      session,
+      user,
+      loading,
+      authorized,
+    }),
+    [session, user, loading, authorized]
   )
-}
 
-export function useAuth() {
-  return useContext(AuthContext)
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -1,69 +1,52 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { MotionConfig } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 import PublicWebsite from './pages/PublicWebsite'
-import { AuthProvider, useAuth } from './admin/components/AuthProvider'
 
-const AdminLayout = lazy(() => import('./admin/layouts/AdminLayout'))
-const DashboardHome = lazy(() => import('./admin/pages/DashboardHome'))
-const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
-const AdminEvents = lazy(() => import('./admin/pages/AdminEvents'))
-const AdminMagicTeam = lazy(() => import('./admin/pages/AdminMagicTeam'))
-const AdminScopeTeam = lazy(() => import('./admin/pages/AdminScopeTeam'))
-const AdminJoinUs = lazy(() => import('./admin/pages/AdminJoinUs'))
-const AdminContact = lazy(() => import('./admin/pages/AdminContact'))
+const AdminAuthBoundary = lazy(() => import('./admin/AdminAuthBoundary'))
+const ProtectedAdminRoute = lazy(() =>
+  import('./admin/AdminAuthBoundary').then((m) => ({ default: m.ProtectedAdminRoute }))
+)
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
+const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
+const AdminEvents = lazy(() => import('./admin/pages/AdminEvents'))
+const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
+const AdminRegistrationLink = lazy(() => import('./admin/pages/AdminRegistrationLink'))
 
-function PageFallback() {
+function RouteFallback() {
   return (
     <div className="min-h-[100dvh] bg-[#0A0A0A] flex items-center justify-center">
-      <Loader2 className="w-7 h-7 text-[#F64124] animate-spin" aria-label="Loading" />
+      <Loader2 className="w-7 h-7 text-[#F05A42] animate-spin" aria-label="Loading" />
     </div>
   )
-}
-
-function ProtectedRoute() {
-  const { session, loading } = useAuth()
-
-  if (loading) {
-    return <PageFallback />
-  }
-
-  if (!session) {
-    return <Navigate to="/admin/login" replace />
-  }
-
-  return <Outlet />
 }
 
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <AuthProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route path="/" element={<PublicWebsite />} />
-              <Route path="/admin/login" element={<AdminLogin />} />
+      <BrowserRouter>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<PublicWebsite />} />
 
-              <Route path="/admin" element={<ProtectedRoute />}>
+            <Route element={<AdminAuthBoundary />}>
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<ProtectedAdminRoute />}>
                 <Route element={<AdminLayout />}>
-                  <Route index element={<DashboardHome />} />
-                  <Route path="announcements" element={<AdminAnnouncements />} />
+                  <Route index element={<AdminDashboard />} />
                   <Route path="events" element={<AdminEvents />} />
-                  <Route path="team/magic" element={<AdminMagicTeam />} />
-                  <Route path="team/scope" element={<AdminScopeTeam />} />
-                  <Route path="join-us" element={<AdminJoinUs />} />
-                  <Route path="contact" element={<AdminContact />} />
+                  <Route path="announcements" element={<AdminAnnouncements />} />
+                  <Route path="registration-link" element={<AdminRegistrationLink />} />
                 </Route>
               </Route>
+            </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </AuthProvider>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
     </MotionConfig>
   )
 }
