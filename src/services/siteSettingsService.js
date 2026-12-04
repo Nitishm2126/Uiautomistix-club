@@ -1,90 +1,71 @@
-/**
- * siteSettingsService.js — Sairam UiAutomistix Club
- *
- * Service layer for the `site_settings` table.
- * Supports both key-value (`key: 'registration_url', value`) and
- * single-row (`registration_url`) schemas cleanly.
- */
-
 import { supabase } from '../lib/supabase'
 
-const SETTING_KEY = 'registration_url'
-
+/**
+ * Service layer for the `site_settings` table (`registration_form_url`).
+ */
 export async function getRegistrationLink() {
   const { data, error } = await supabase
     .from('site_settings')
-    .select('*')
-    .limit(20)
+    .select('id, registration_form_url, updated_at')
+    .limit(1)
+    .maybeSingle()
 
   if (error) {
-    return { url: '', error }
+    return { url: '', updatedAt: null, error }
   }
 
-  const rows = data || []
-  const keyRow = rows.find((row) => row.key === SETTING_KEY)
-  if (keyRow) {
-    return { url: keyRow.value || '', error: null }
+  return {
+    url: data?.registration_form_url || '',
+    updatedAt: data?.updated_at || null,
+    error: null,
   }
-
-  const colRow = rows.find((row) => Object.prototype.hasOwnProperty.call(row, 'registration_url'))
-  if (colRow) {
-    return { url: colRow.registration_url || '', error: null }
-  }
-
-  return { url: '', error: null }
 }
 
 export async function saveRegistrationLink(url) {
   const cleanUrl = (url || '').trim()
 
-  const { data: rows, error: fetchError } = await supabase
+  const { data: existing, error: fetchError } = await supabase
     .from('site_settings')
-    .select('*')
-    .limit(20)
+    .select('id')
+    .limit(1)
+    .maybeSingle()
 
   if (fetchError) {
-    return { url: cleanUrl, error: fetchError }
+    return { url: cleanUrl, updatedAt: null, error: fetchError }
   }
 
-  const existing = rows || []
-  const keyRow = existing.find((row) => row.key === SETTING_KEY)
-  if (keyRow) {
+  if (existing?.id) {
     const { data, error } = await supabase
       .from('site_settings')
-      .update({ value: cleanUrl })
-      .eq('id', keyRow.id)
-      .select()
+      .update({
+        registration_form_url: cleanUrl || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', existing.id)
+      .select('id, registration_form_url, updated_at')
       .maybeSingle()
-    return { url: data?.value ?? cleanUrl, error }
+
+    return {
+      url: data?.registration_form_url || '',
+      updatedAt: data?.updated_at || null,
+      error,
+    }
   }
 
-  const colRow = existing.find((row) => Object.prototype.hasOwnProperty.call(row, 'registration_url'))
-  if (colRow) {
-    const { data, error } = await supabase
-      .from('site_settings')
-      .update({ registration_url: cleanUrl })
-      .eq('id', colRow.id)
-      .select()
-      .maybeSingle()
-    return { url: data?.registration_url ?? cleanUrl, error }
-  }
-
-  // Empty table: try key-value insert first, then fall back to registration_url column
-  const { data: kvData, error: kvError } = await supabase
+  const { data, error } = await supabase
     .from('site_settings')
-    .insert([{ key: SETTING_KEY, value: cleanUrl }])
-    .select()
+    .insert([
+      {
+        registration_form_url: cleanUrl || null,
+        updated_at: new Date().toISOString(),
+      },
+    ])
+    .select('id, registration_form_url, updated_at')
     .maybeSingle()
 
-  if (!kvError) {
-    return { url: kvData?.value ?? cleanUrl, error: null }
+  return {
+    url: data?.registration_form_url || '',
+    updatedAt: data?.updated_at || null,
+    error,
   }
-
-  const { data: colData, error: colError } = await supabase
-    .from('site_settings')
-    .insert([{ registration_url: cleanUrl }])
-    .select()
-    .maybeSingle()
-
-  return { url: colData?.registration_url ?? cleanUrl, error: colError }
 }

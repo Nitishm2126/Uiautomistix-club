@@ -1,14 +1,5 @@
-/**
- * announcementsService.js — Sairam UiAutomistix Club
- *
- * Service layer for the `announcements` table.
- */
-
 import { supabase } from '../lib/supabase'
 
-/**
- * Fetch all announcements (for admin management, most recent first).
- */
 export async function getAllAnnouncements() {
   const { data, error } = await supabase
     .from('announcements')
@@ -18,22 +9,28 @@ export async function getAllAnnouncements() {
   return { data, error }
 }
 
-/**
- * Fetch the current active announcement (if any).
- */
+export async function getActiveAnnouncements() {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('*')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+
+  return { data, error }
+}
+
 export async function getActiveAnnouncement() {
   const { data, error } = await supabase
     .from('announcements')
     .select('*')
     .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(1)
     .maybeSingle()
 
   return { data, error }
 }
 
-/**
- * Create a new announcement.
- */
 export async function createAnnouncement(announcement) {
   const { data, error } = await supabase
     .from('announcements')
@@ -44,9 +41,6 @@ export async function createAnnouncement(announcement) {
   return { data, error }
 }
 
-/**
- * Update an existing announcement by ID.
- */
 export async function updateAnnouncement(id, announcement) {
   const { data, error } = await supabase
     .from('announcements')
@@ -58,9 +52,6 @@ export async function updateAnnouncement(id, announcement) {
   return { data, error }
 }
 
-/**
- * Delete an announcement by ID.
- */
 export async function deleteAnnouncement(id) {
   const { error } = await supabase
     .from('announcements')
@@ -70,9 +61,6 @@ export async function deleteAnnouncement(id) {
   return { error }
 }
 
-/**
- * Upsert an announcement (authenticated admins only).
- */
 export async function upsertAnnouncement(announcement) {
   const { data, error } = await supabase
     .from('announcements')

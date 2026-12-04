@@ -1,9 +1,28 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Calendar, Clock, MapPin, ExternalLink, CalendarDays, Bot } from 'lucide-react'
-import { events } from '../data/events'
+import { getPublishedEvents } from '../services/eventsService'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
+
+function formatDisplayDate(value) {
+  if (!value) return ''
+  const parsed = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return value
+  return parsed.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
+function isFutureOrToday(dateStr) {
+  if (!dateStr) return false
+  const parsed = new Date(`${dateStr}T23:59:59`)
+  if (Number.isNaN(parsed.getTime())) return false
+  return parsed.getTime() >= Date.now()
+}
 
 function EmptyEvents() {
   return (
@@ -41,7 +60,7 @@ function PosterPlaceholder() {
 }
 
 function EventCard({ event, index }) {
-  const isUpcoming = event.status === 'upcoming'
+  const isUpcoming = event.isUpcoming
   const hasPoster = Boolean(event.posterUrl)
   const hasRegUrl = Boolean(event.registrationUrl)
 
@@ -49,7 +68,6 @@ function EventCard({ event, index }) {
     <motion.article
       {...revealUp(staggerDelay(index, 0.04))}
       className="surface-card-interactive flex flex-col h-full overflow-hidden"
-      style={{ opacity: isUpcoming ? 1 : 0.8 }}
     >
       <div className="relative overflow-hidden flex-shrink-0">
         {hasPoster ? (
@@ -117,7 +135,7 @@ function EventCard({ event, index }) {
           )}
         </div>
 
-        {isUpcoming && hasRegUrl && (
+        {hasRegUrl && (
           <a
             href={event.registrationUrl}
             target="_blank"
@@ -134,7 +152,41 @@ function EventCard({ event, index }) {
 }
 
 export default function EventsSection() {
-  const hasEvents = events.length > 0
+  const [eventsList, setEventsList] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    async function loadEvents() {
+      const { data, error } = await getPublishedEvents()
+      if (!active) return
+      if (!error && Array.isArray(data)) {
+        const mapped = data.map((row) => {
+          const upcoming = isFutureOrToday(row.event_date)
+          return {
+            id: row.id,
+            title: row.title,
+            description: row.description || '',
+            date: formatDisplayDate(row.event_date),
+            time: '',
+            venue: row.location || '',
+            posterUrl: row.image_url || '',
+            registrationUrl: row.registration_url || '',
+            status: upcoming ? 'Upcoming' : 'Published',
+            isUpcoming: upcoming,
+          }
+        })
+        setEventsList(mapped)
+      }
+      setLoading(false)
+    }
+    loadEvents()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const hasEvents = !loading && eventsList.length > 0
 
   return (
     <section
@@ -152,8 +204,17 @@ export default function EventsSection() {
 
         {hasEvents ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {events.map((event, idx) => (
+            {eventsList.map((event, idx) => (
               <EventCard key={event.id || idx} event={event} index={idx} />
+            ))}
+          </div>
+        ) : loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" aria-busy="true">
+            {[0, 1, 2].map((item) => (
+              <div
+                key={item}
+                className="surface-card h-72 animate-pulse bg-[#121212] border border-white/[0.06]"
+              />
             ))}
           </div>
         ) : (

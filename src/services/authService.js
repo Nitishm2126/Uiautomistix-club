@@ -1,17 +1,6 @@
-/**
- * authService.js — Sairam UiAutomistix Club
- *
- * Service layer for Supabase Authentication.
- */
-
 import { supabase } from '../lib/supabase'
+import { isAuthorizedAdmin } from '../context/authContext'
 
-/**
- * Sign in with email and password.
- * @param {string} email
- * @param {string} password
- * @returns {{ data: object|null, error: object|null }}
- */
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -20,29 +9,51 @@ export async function signIn(email, password) {
   return { data, error }
 }
 
-/**
- * Sign out the current user.
- * @returns {{ error: object|null }}
- */
 export async function signOut() {
   const { error } = await supabase.auth.signOut()
   return { error }
 }
 
-/**
- * Get the current session (useful for initial load).
- * @returns {{ data: object|null, error: object|null }}
- */
 export async function getCurrentSession() {
   const { data, error } = await supabase.auth.getSession()
   return { data, error }
 }
 
-/**
- * Listen for auth state changes (login, logout, token refresh).
- * @param {function} callback
- * @returns {{ data: { subscription: { unsubscribe: function } } }}
- */
 export function onAuthStateChange(callback) {
   return supabase.auth.onAuthStateChange(callback)
+}
+
+/**
+ * Verifies whether the authenticated user exists in `public.admin_users`
+ * (when readable by the authenticated role) and satisfies `isAuthorizedAdmin`.
+ */
+export async function verifyAdminUser(user) {
+  if (!isAuthorizedAdmin(user)) return false
+
+  try {
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('*')
+      .limit(20)
+
+    if (error) {
+      // If `admin_users` is locked down strictly for internal RLS helpers,
+      // fall back to `isAuthorizedAdmin(user)`.
+      return isAuthorizedAdmin(user)
+    }
+
+    const rows = data || []
+    if (rows.length === 0) return false
+
+    const userEmail = (user.email || '').trim().toLowerCase()
+    return rows.some(
+      (row) =>
+        row.id === user.id ||
+        row.user_id === user.id ||
+        row.auth_user_id === user.id ||
+        (row.email && row.email.trim().toLowerCase() === userEmail)
+    )
+  } catch {
+    return isAuthorizedAdmin(user)
+  }
 }

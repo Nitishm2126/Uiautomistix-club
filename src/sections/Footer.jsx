@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { Mail, MapPin, ChevronRight } from 'lucide-react'
 import contactData from '../data/contact'
 
@@ -183,7 +184,14 @@ export default function Footer() {
                 <MapPin size={15} color="#F64124" aria-hidden="true" />
               </div>
               <div className="text-sm text-white/[0.62] leading-relaxed space-y-0.5">
-                <p className="m-0 text-white/85 font-medium">Sri Sairam Engineering College</p>
+                <p className="m-0">
+                  <Link
+                    to="/admin/login"
+                    className="text-white/85 font-medium hover:text-white transition-colors"
+                  >
+                    Sri Sairam Engineering College
+                  </Link>
+                </p>
                 <p className="m-0">Sai Leo Nagar, West Tambaram Poonthandalam Village</p>
                 <p className="m-0">Chennai, Tamil Nadu 600044</p>
               </div>
@@ -193,7 +201,14 @@ export default function Footer() {
 
         <div className="border-t border-white/[0.08] pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50 text-center sm:text-left">
           <p className="m-0">&copy; 2026 Sairam UiAutomistix Club. All rights reserved.</p>
-          <p className="m-0">Sri Sairam Engineering College</p>
+          <p className="m-0">
+            <Link
+              to="/admin/login"
+              className="text-white/50 hover:text-white/75 transition-colors"
+            >
+              Sri Sairam Engineering College
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

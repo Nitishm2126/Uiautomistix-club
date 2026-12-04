@@ -1,6 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Calendar, Megaphone, Link2, ArrowRight, Loader2, AlertCircle } from 'lucide-react'
+import {
+  Calendar,
+  ClipboardList,
+  Megaphone,
+  Users,
+  Link2,
+  ArrowRight,
+  Loader2,
+  AlertCircle,
+} from 'lucide-react'
 import { getAllEvents } from '../../services/eventsService'
 import { getAllAnnouncements } from '../../services/announcementsService'
 
@@ -133,14 +142,25 @@ export default function AdminDashboard() {
       {/* Quick Actions */}
       <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5">
         <h2 className="text-base font-semibold text-white mb-3">Quick Management</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <Link
             to="/admin/events"
             className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
           >
             <span className="flex items-center gap-2">
               <Calendar size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Manage Events
+              Events
+            </span>
+            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/admin/event-registrations"
+            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <ClipboardList size={15} className="text-[#F05A42]" aria-hidden="true" />
+              Event Registrations
             </span>
             <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
           </Link>
@@ -152,6 +172,17 @@ export default function AdminDashboard() {
             <span className="flex items-center gap-2">
               <Megaphone size={15} className="text-[#F05A42]" aria-hidden="true" />
               Announcements
+            </span>
+            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/admin/club-registrations"
+            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <Users size={15} className="text-[#F05A42]" aria-hidden="true" />
+              Club Registrations
             </span>
             <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
           </Link>

@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, Link } from 'react-router-dom'
 import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react'
-import { signIn, signOut } from '../../services/authService'
+import { signIn, signOut, verifyAdminUser } from '../../services/authService'
 import { useAuth } from '../../hooks/useAuth'
-import { isAuthorizedAdmin } from '../../context/authContext'
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('')
@@ -40,7 +39,8 @@ export default function AdminLogin() {
         return
       }
 
-      if (!isAuthorizedAdmin(data?.user)) {
+      const isAdmin = await verifyAdminUser(data?.user)
+      if (!isAdmin) {
         await signOut()
         setError('This account is not authorized to access the admin dashboard.')
         return

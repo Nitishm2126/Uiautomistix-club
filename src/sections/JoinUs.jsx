@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Cpu,
@@ -16,6 +17,7 @@ import {
   ClipboardList,
 } from 'lucide-react'
 import { membershipData } from '../data/membership'
+import { getRegistrationLink } from '../services/siteSettingsService'
 import SectionHeader from '../components/SectionHeader'
 import { revealUp, staggerDelay } from '../components/motion'
 
@@ -97,7 +99,25 @@ export default function JoinUsSection() {
   const { eligibility, benefits, steps, registrationUrl, ctaHeading, ctaSubtext } =
     membershipData
 
-  const hasRegistrationUrl = registrationUrl && registrationUrl.trim() !== ''
+  const [liveRegistrationUrl, setLiveRegistrationUrl] = useState(registrationUrl || '')
+
+  useEffect(() => {
+    let active = true
+    async function loadRegistrationLink() {
+      const { url, error } = await getRegistrationLink()
+      if (!active) return
+      if (!error) {
+        setLiveRegistrationUrl(url || '')
+      }
+    }
+    loadRegistrationLink()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const activeUrl = liveRegistrationUrl.trim()
+  const hasRegistrationUrl = activeUrl !== ''
 
   return (
     <section
@@ -194,7 +214,7 @@ export default function JoinUsSection() {
 
             {hasRegistrationUrl ? (
               <a
-                href={registrationUrl}
+                href={activeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="join-registration-btn"

@@ -12,7 +12,9 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
 const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
 const AdminEvents = lazy(() => import('./admin/pages/AdminEvents'))
+const AdminEventRegistrations = lazy(() => import('./admin/pages/AdminEventRegistrations'))
 const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
+const AdminClubRegistrations = lazy(() => import('./admin/pages/AdminClubRegistrations'))
 const AdminRegistrationLink = lazy(() => import('./admin/pages/AdminRegistrationLink'))
 
 function RouteFallback() {
@@ -37,7 +39,9 @@ function App() {
                 <Route element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="events" element={<AdminEvents />} />
+                  <Route path="event-registrations" element={<AdminEventRegistrations />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
+                  <Route path="club-registrations" element={<AdminClubRegistrations />} />
                   <Route path="registration-link" element={<AdminRegistrationLink />} />
                 </Route>
               </Route>

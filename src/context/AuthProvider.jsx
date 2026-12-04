@@ -1,28 +1,48 @@
 import { useEffect, useState, useMemo } from 'react'
-import { getCurrentSession, onAuthStateChange } from '../services/authService'
-import { AuthContext, isAuthorizedAdmin } from './authContext'
+import { getCurrentSession, onAuthStateChange, verifyAdminUser } from '../services/authService'
+import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [user, setUser] = useState(null)
+  const [authorized, setAuthorized] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let mounted = true
 
+    async function syncUser(nextSession) {
+      const nextUser = nextSession?.user ?? null
+      if (!nextUser) {
+        if (mounted) {
+          setSession(null)
+          setUser(null)
+          setAuthorized(false)
+          setLoading(false)
+        }
+        return
+      }
+
+      const isAdmin = await verifyAdminUser(nextUser)
+      if (mounted) {
+        setSession(nextSession)
+        setUser(nextUser)
+        setAuthorized(isAdmin)
+        setLoading(false)
+      }
+    }
+
     async function initializeAuth() {
       try {
         const { data, error } = await getCurrentSession()
         if (error) throw error
-
-        if (mounted) {
-          setSession(data?.session ?? null)
-          setUser(data?.session?.user ?? null)
-        }
+        await syncUser(data?.session ?? null)
       } catch (error) {
         console.error('Error fetching session:', error.message)
-      } finally {
-        if (mounted) setLoading(false)
+        if (mounted) {
+          setAuthorized(false)
+          setLoading(false)
+        }
       }
     }
 
@@ -31,11 +51,7 @@ export function AuthProvider({ children }) {
     const {
       data: { subscription },
     } = onAuthStateChange((_event, nextSession) => {
-      if (mounted) {
-        setSession(nextSession ?? null)
-        setUser(nextSession?.user ?? null)
-        setLoading(false)
-      }
+      syncUser(nextSession ?? null)
     })
 
     return () => {
@@ -43,8 +59,6 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe()
     }
   }, [])
-
-  const authorized = isAuthorizedAdmin(user)
 
   const value = useMemo(
     () => ({

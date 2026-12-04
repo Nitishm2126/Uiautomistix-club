@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { BellOff, Calendar, Clock, MapPin, ExternalLink, Megaphone } from 'lucide-react'
-import { announcement } from '../data/announcement'
+import { getActiveAnnouncements } from '../services/announcementsService'
 import MediaFrame from '../components/MediaFrame'
 import { revealUp } from '../components/motion'
 
@@ -73,7 +74,7 @@ function AnnouncementCard({ data }) {
           <div>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F64124]/10 border border-[#F64124]/25 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#F64124]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#F64124] status-dot-pulse" aria-hidden="true" />
-              Upcoming Event
+              Active Announcement
             </span>
           </div>
 
@@ -81,11 +82,13 @@ function AnnouncementCard({ data }) {
             <h3 className="text-white font-bold">{data.title}</h3>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <DetailRow icon={Calendar} label="Date" value={data.date} />
-            <DetailRow icon={Clock} label="Time" value={data.time} />
-            <DetailRow icon={MapPin} label="Venue" value={data.venue} />
-          </div>
+          {(data.date || data.time || data.venue) && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <DetailRow icon={Calendar} label="Date" value={data.date} />
+              <DetailRow icon={Clock} label="Time" value={data.time} />
+              <DetailRow icon={MapPin} label="Venue" value={data.venue} />
+            </div>
+          )}
 
           {data.description && (
             <p className="text-sm text-white/[0.68] leading-relaxed border-t border-white/[0.08] pt-3.5">
@@ -114,7 +117,26 @@ function AnnouncementCard({ data }) {
 }
 
 export default function AnnouncementSection() {
-  const isActive = announcement.isActive === true
+  const [activeAnnouncements, setActiveAnnouncements] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    async function loadAnnouncements() {
+      const { data, error } = await getActiveAnnouncements()
+      if (!active) return
+      if (!error && Array.isArray(data)) {
+        setActiveAnnouncements(data.filter((item) => item?.is_active === true))
+      }
+      setLoading(false)
+    }
+    loadAnnouncements()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const hasActive = !loading && activeAnnouncements.length > 0
 
   return (
     <section
@@ -134,8 +156,22 @@ export default function AnnouncementSection() {
           <div className="flex-1 h-px bg-white/[0.08]" aria-hidden="true" />
         </div>
 
-        {isActive ? (
-          <AnnouncementCard data={announcement} />
+        {hasActive ? (
+          <div className="space-y-4">
+            {activeAnnouncements.map((item) => (
+              <AnnouncementCard
+                key={item.id}
+                data={{
+                  id: item.id,
+                  title: item.title,
+                  description: item.description,
+                  isActive: item.is_active,
+                }}
+              />
+            ))}
+          </div>
+        ) : loading ? (
+          <div className="surface-card h-20 animate-pulse bg-[#121212] border border-white/[0.06]" />
         ) : (
           <EmptyAnnouncement />
         )}

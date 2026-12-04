@@ -3,7 +3,9 @@ import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Calendar,
+  ClipboardList,
   Megaphone,
+  Users,
   Link2,
   LogOut,
   Menu,
@@ -15,8 +17,10 @@ import { useAuth } from '../hooks/useAuth'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
-  { label: 'Manage Events', to: '/admin/events', icon: Calendar },
+  { label: 'Events', to: '/admin/events', icon: Calendar },
+  { label: 'Event Registrations', to: '/admin/event-registrations', icon: ClipboardList },
   { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
+  { label: 'Club Registrations', to: '/admin/club-registrations', icon: Users },
   { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
 ]
 
