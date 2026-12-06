@@ -53,22 +53,24 @@ function OfficeBearerCard({ member, index }) {
         {member.name}
       </h4>
 
-      <a
-        href={member.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`${member.name} on LinkedIn`}
-        className="link-pill mt-auto focus-ring"
-      >
-        <LinkedinIcon size={14} color="#38bdf8" />
-        <span>LinkedIn</span>
-        <ExternalLink size={11} className="opacity-60" aria-hidden="true" />
-      </a>
+      {member.linkedin && (
+        <a
+          href={member.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${member.name} on LinkedIn`}
+          className="link-pill mt-auto focus-ring"
+        >
+          <LinkedinIcon size={14} color="#38bdf8" />
+          <span>LinkedIn</span>
+          <ExternalLink size={11} className="opacity-60" aria-hidden="true" />
+        </a>
+      )}
     </motion.article>
   )
 }
 
-export default function OfficeBearers() {
+export default function OfficeBearers({ members = officeBearers }) {
   return (
     <div id="office-bearers" aria-labelledby="office-bearers-heading">
       <motion.div {...revealUp(0)} className="mb-5">
@@ -84,7 +86,7 @@ export default function OfficeBearers() {
       </motion.div>
 
       <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        {officeBearers.map((member, i) => (
+        {members.map((member, i) => (
           <OfficeBearerCard key={member.id} member={member} index={i} />
         ))}
       </div>

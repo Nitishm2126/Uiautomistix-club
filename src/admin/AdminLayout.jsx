@@ -5,6 +5,7 @@ import {
   Calendar,
   ClipboardList,
   Megaphone,
+  UserCog,
   Users,
   Link2,
   LogOut,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { label: 'Events', to: '/admin/events', icon: Calendar },
   { label: 'Event Registrations', to: '/admin/event-registrations', icon: ClipboardList },
   { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
+  { label: 'Manage Team', to: '/admin/team', icon: UserCog },
   { label: 'Club Registrations', to: '/admin/club-registrations', icon: Users },
   { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
 ]

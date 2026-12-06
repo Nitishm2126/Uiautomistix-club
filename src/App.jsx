@@ -14,6 +14,7 @@ const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
 const AdminEvents = lazy(() => import('./admin/pages/AdminEvents'))
 const AdminEventRegistrations = lazy(() => import('./admin/pages/AdminEventRegistrations'))
 const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
+const AdminTeam = lazy(() => import('./admin/pages/AdminTeam'))
 const AdminClubRegistrations = lazy(() => import('./admin/pages/AdminClubRegistrations'))
 const AdminRegistrationLink = lazy(() => import('./admin/pages/AdminRegistrationLink'))
 
@@ -41,6 +42,7 @@ function App() {
                   <Route path="events" element={<AdminEvents />} />
                   <Route path="event-registrations" element={<AdminEventRegistrations />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
+                  <Route path="team" element={<AdminTeam />} />
                   <Route path="club-registrations" element={<AdminClubRegistrations />} />
                   <Route path="registration-link" element={<AdminRegistrationLink />} />
                 </Route>

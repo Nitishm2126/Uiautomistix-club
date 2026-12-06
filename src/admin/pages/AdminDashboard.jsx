@@ -4,6 +4,7 @@ import {
   Calendar,
   ClipboardList,
   Megaphone,
+  UserCog,
   Users,
   Link2,
   ArrowRight,
@@ -12,12 +13,14 @@ import {
 } from 'lucide-react'
 import { getAllEvents } from '../../services/eventsService'
 import { getAllAnnouncements } from '../../services/announcementsService'
+import { getAllTeamMembers } from '../../services/teamService'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
     totalEvents: 0,
     publishedEvents: 0,
     totalAnnouncements: 0,
+    totalTeamMembers: 0,
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -29,9 +32,10 @@ export default function AdminDashboard() {
       setLoading(true)
       setError('')
 
-      const [eventsRes, announcementsRes] = await Promise.all([
+      const [eventsRes, announcementsRes, teamRes] = await Promise.all([
         getAllEvents(),
         getAllAnnouncements(),
+        getAllTeamMembers(),
       ])
 
       if (!active) return
@@ -46,6 +50,7 @@ export default function AdminDashboard() {
 
       const events = eventsRes.data || []
       const announcements = announcementsRes.data || []
+      const teamMembers = teamRes.error ? [] : teamRes.data || []
       const publishedCount = events.filter(
         (ev) => (ev.status || '').toLowerCase() === 'published'
       ).length
@@ -54,6 +59,7 @@ export default function AdminDashboard() {
         totalEvents: events.length,
         publishedEvents: publishedCount,
         totalAnnouncements: announcements.length,
+        totalTeamMembers: teamMembers.length,
       })
       setLoading(false)
     }
@@ -82,6 +88,12 @@ export default function AdminDashboard() {
       value: stats.totalAnnouncements,
       to: '/admin/announcements',
       icon: Megaphone,
+    },
+    {
+      label: 'Team Members',
+      value: stats.totalTeamMembers,
+      to: '/admin/team',
+      icon: UserCog,
     },
   ]
 
@@ -112,7 +124,7 @@ export default function AdminDashboard() {
           <span>Loading overview...</span>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {cards.map((card) => {
             const Icon = card.icon
             return (
@@ -172,6 +184,17 @@ export default function AdminDashboard() {
             <span className="flex items-center gap-2">
               <Megaphone size={15} className="text-[#F05A42]" aria-hidden="true" />
               Announcements
+            </span>
+            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
+          </Link>
+
+          <Link
+            to="/admin/team"
+            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
+          >
+            <span className="flex items-center gap-2">
+              <UserCog size={15} className="text-[#F05A42]" aria-hidden="true" />
+              Manage Team
             </span>
             <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
           </Link>

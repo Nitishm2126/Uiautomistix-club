@@ -1,14 +1,34 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ExternalLink } from 'lucide-react'
+import { officeBearers as staticOfficeBearers } from '../data/officeBearers'
 import {
-  magicExisting,
-  magicProspective,
-  scopeMembers,
+  magicExisting as staticMagicExisting,
+  magicProspective as staticMagicProspective,
+  scopeMembers as staticScopeMembers,
 } from '../data/team'
+import { TEAM_SECTIONS } from '../data/legacyTeamMigration'
+import { getActiveTeamMembers } from '../services/teamService'
 import OfficeBearers from './OfficeBearers'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
+
+function mapMemberRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    section: row.section,
+    category: row.category,
+    designation: row.designation || row.role || '',
+    role: row.role || '',
+    year: row.year || '',
+    department: row.department || row.designation || '',
+    imageUrl: row.image_url || '',
+    linkedin: row.linkedin_url || '',
+    photoPosition: row.photo_position || 'center 20%',
+  }
+}
 
 function LinkedinIcon({ size = 14, color = '#38bdf8' }) {
   return (
@@ -192,6 +212,39 @@ const SCOPE_ACRONYM = [
 ]
 
 export default function TeamSection() {
+  const [liveMembers, setLiveMembers] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    async function loadTeam() {
+      const { data, error } = await getActiveTeamMembers()
+      if (!active) return
+      if (!error && Array.isArray(data) && data.length > 0) {
+        setLiveMembers(data.map(mapMemberRow))
+      }
+    }
+    loadTeam()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const officeBearersList = liveMembers
+    ? liveMembers.filter((m) => m.section === TEAM_SECTIONS.OFFICE_BEARERS)
+    : staticOfficeBearers
+
+  const magicExistingList = liveMembers
+    ? liveMembers.filter((m) => m.section === TEAM_SECTIONS.MAGIC && m.category === 'existing')
+    : staticMagicExisting
+
+  const magicProspectiveList = liveMembers
+    ? liveMembers.filter((m) => m.section === TEAM_SECTIONS.MAGIC && m.category === 'prospective')
+    : staticMagicProspective
+
+  const scopeList = liveMembers
+    ? liveMembers.filter((m) => m.section === TEAM_SECTIONS.SCOPE)
+    : staticScopeMembers
+
   return (
     <section
       id="team"
@@ -206,7 +259,7 @@ export default function TeamSection() {
           headingId="team-heading"
         />
 
-        <OfficeBearers />
+        <OfficeBearers members={officeBearersList} />
 
         <div className="h-px bg-white/[0.08] my-8 sm:my-10" aria-hidden="true" />
 
@@ -216,7 +269,7 @@ export default function TeamSection() {
           <div>
             <SubLabel label="Existing Members" accent />
             <MemberGrid
-              members={magicExisting}
+              members={magicExistingList}
               showYear
               fallbackAvatar="/assets/team/magic-avatar.svg"
             />
@@ -225,7 +278,7 @@ export default function TeamSection() {
           <div>
             <SubLabel label="Prospective Members" />
             <MemberGrid
-              members={magicProspective}
+              members={magicProspectiveList}
               showYear
               fallbackAvatar="/assets/team/magic-avatar.svg"
             />
@@ -236,7 +289,7 @@ export default function TeamSection() {
 
         <GroupHeading title="SCOPE" acronymRows={SCOPE_ACRONYM} />
         <MemberGrid
-          members={scopeMembers}
+          members={scopeList}
           showYear={false}
           fallbackAvatar="/assets/team/scope-avatar.svg"
         />
