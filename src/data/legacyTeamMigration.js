@@ -1,5 +1,5 @@
-import { officeBearers } from './officeBearers'
-import { magicExisting, magicProspective, scopeMembers } from './team'
+import { officeBearers } from './officeBearers.js'
+import { magicExisting, magicProspective, scopeMembers } from './team.js'
 
 export const TEAM_SECTIONS = {
   OFFICE_BEARERS: 'office_bearers',

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Plus,
   Pencil,
@@ -11,6 +11,7 @@ import {
   Image as ImageIcon,
   Download,
   ExternalLink,
+  CloudUpload,
 } from 'lucide-react'
 import {
   getAllEvents,
@@ -18,8 +19,14 @@ import {
   updateEvent,
   deleteEvent,
   migrateLegacyEvents,
+  migrateEventImagesToStorage,
 } from '../../services/eventsService'
-import { uploadEventImage } from '../../services/storageService'
+import {
+  EVENT_IMAGES_BUCKET,
+  uploadEventImage,
+  removeStorageImageByUrl,
+  isSupabaseStorageUrl,
+} from '../../services/storageService'
 import { LEGACY_WEBSITE_EVENTS } from '../../data/legacyEventsMigration'
 
 const EMPTY_FORM = {
@@ -48,7 +55,11 @@ export default function AdminEvents() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadNotice, setUploadNotice] = useState('')
   const [migrating, setMigrating] = useState(false)
+  const [migratingImages, setMigratingImages] = useState(false)
+  const [migrationProgress, setMigrationProgress] = useState(null)
   const [error, setError] = useState('')
   const [modalError, setModalError] = useState('')
   const [success, setSuccess] = useState('')
@@ -56,8 +67,10 @@ export default function AdminEvents() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [formData, setFormData] = useState(EMPTY_FORM)
+  const [originalImageUrl, setOriginalImageUrl] = useState('')
   const [previewObjectUrl, setPreviewObjectUrl] = useState('')
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const stagedUploadsRef = useRef([])
 
   const loadEvents = async () => {
     setLoading(true)
@@ -93,9 +106,17 @@ export default function AdminEvents() {
     if (!formOpen) return undefined
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && !saving && !uploadingImage) {
+        const pendingUrls = stagedUploadsRef.current
+        stagedUploadsRef.current = []
+        pendingUrls.forEach((url) => {
+          removeStorageImageByUrl(url, EVENT_IMAGES_BUCKET)
+        })
         setFormOpen(false)
         setEditingId(null)
         setFormData(EMPTY_FORM)
+        setOriginalImageUrl('')
+        setUploadProgress(0)
+        setUploadNotice('')
         setModalError('')
       }
     }
@@ -120,8 +141,12 @@ export default function AdminEvents() {
 
   const openCreateForm = () => {
     resetPreviewUrl()
+    stagedUploadsRef.current = []
     setEditingId(null)
     setFormData(EMPTY_FORM)
+    setOriginalImageUrl('')
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
     setError('')
     setSuccess('')
@@ -130,7 +155,9 @@ export default function AdminEvents() {
 
   const openEditForm = (event) => {
     resetPreviewUrl()
+    stagedUploadsRef.current = []
     setEditingId(event.id)
+    setOriginalImageUrl(event.image_url || '')
     setFormData({
       title: event.title || '',
       description: event.description || '',
@@ -140,17 +167,27 @@ export default function AdminEvents() {
       registration_url: event.registration_url || '',
       status: (event.status || 'draft').toLowerCase() === 'published' ? 'published' : 'draft',
     })
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
     setError('')
     setSuccess('')
     setFormOpen(true)
   }
 
-  const closeForm = () => {
+  const closeForm = ({ keepSavedUrl = '' } = {}) => {
+    const unusedUrls = stagedUploadsRef.current.filter((url) => url && url !== keepSavedUrl)
+    stagedUploadsRef.current = []
+    unusedUrls.forEach((url) => {
+      removeStorageImageByUrl(url, EVENT_IMAGES_BUCKET)
+    })
     resetPreviewUrl()
     setFormOpen(false)
     setEditingId(null)
     setFormData(EMPTY_FORM)
+    setOriginalImageUrl('')
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
   }
 
@@ -160,16 +197,21 @@ export default function AdminEvents() {
     if (!file) return
 
     setModalError('')
+    setUploadNotice('')
     resetPreviewUrl()
     const tempUrl = URL.createObjectURL(file)
     setPreviewObjectUrl(tempUrl)
 
     setUploadingImage(true)
-    const { url, error: uploadError } = await uploadEventImage(file)
+    setUploadProgress(5)
+    const { url, error: uploadError } = await uploadEventImage(file, {
+      onProgress: (pct) => setUploadProgress(pct),
+    })
     setUploadingImage(false)
 
     if (uploadError) {
       resetPreviewUrl()
+      setUploadProgress(0)
       setModalError(
         uploadError.message ||
           'Image upload failed. Ensure the "event-images" storage bucket and admin policies are configured.'
@@ -177,11 +219,15 @@ export default function AdminEvents() {
       return
     }
 
+    stagedUploadsRef.current = [...stagedUploadsRef.current, url]
     setFormData((prev) => ({ ...prev, image_url: url }))
+    setUploadNotice('Image uploaded to Supabase Storage. Save changes to apply.')
   }
 
   const handleClearImage = () => {
     resetPreviewUrl()
+    setUploadProgress(0)
+    setUploadNotice('')
     setFormData((prev) => ({ ...prev, image_url: '' }))
   }
 
@@ -222,6 +268,9 @@ export default function AdminEvents() {
         setSaving(false)
         return
       }
+      if (originalImageUrl && originalImageUrl !== payload.image_url) {
+        await removeStorageImageByUrl(originalImageUrl, EVENT_IMAGES_BUCKET)
+      }
       setSuccess('Event updated successfully.')
     } else {
       const { error: createError } = await createEvent(payload)
@@ -234,7 +283,7 @@ export default function AdminEvents() {
     }
 
     setSaving(false)
-    closeForm()
+    closeForm({ keepSavedUrl: payload.image_url || '' })
     await loadEvents()
   }
 
@@ -258,10 +307,14 @@ export default function AdminEvents() {
   const handleDelete = async (id) => {
     setError('')
     setSuccess('')
+    const targetEvent = events.find((item) => item.id === id)
     const { error: deleteError } = await deleteEvent(id)
     if (deleteError) {
       setError(deleteError.message || 'Failed to delete event.')
       return
+    }
+    if (targetEvent?.image_url) {
+      await removeStorageImageByUrl(targetEvent.image_url, EVENT_IMAGES_BUCKET)
     }
     setEvents((prev) => prev.filter((item) => item.id !== id))
     setConfirmDeleteId(null)
@@ -290,11 +343,37 @@ export default function AdminEvents() {
     }
   }
 
+  const handleMigrateEventImages = async () => {
+    setError('')
+    setSuccess('')
+    setMigratingImages(true)
+    setMigrationProgress({ current: 0, total: localEventImagesCount, title: '' })
+    const result = await migrateEventImagesToStorage((prog) => setMigrationProgress(prog))
+    setMigratingImages(false)
+    setMigrationProgress(null)
+
+    if (result.errors.length > 0) {
+      setError(`Event image migration encountered errors: ${result.errors.join(' | ')}`)
+    }
+    if (result.migrated > 0) {
+      setSuccess(
+        `Migrated ${result.migrated} of ${result.total} event image${result.total === 1 ? '' : 's'} to Supabase Storage ("event-images").`
+      )
+      await loadEvents()
+    } else if (result.errors.length === 0) {
+      setSuccess('All existing event images already use Supabase Storage.')
+    }
+  }
+
   const existingTitles = new Set(
     events.map((item) => `${(item.title || '').trim().toLowerCase()}::${item.event_date || ''}`)
   )
   const missingLegacyCount = LEGACY_WEBSITE_EVENTS.filter(
     (item) => !existingTitles.has(`${item.title.trim().toLowerCase()}::${item.event_date}`)
+  ).length
+
+  const localEventImagesCount = events.filter(
+    (ev) => ev.image_url && !isSupabaseStorageUrl(ev.image_url, EVENT_IMAGES_BUCKET) && ev.image_url.startsWith('/assets/events/')
   ).length
 
   const activePreviewUrl = previewObjectUrl || formData.image_url
@@ -313,6 +392,26 @@ export default function AdminEvents() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {localEventImagesCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMigrateEventImages}
+              disabled={migratingImages}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-[#F05A42]/45 hover:bg-[#F05A42]/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+            >
+              {migratingImages ? (
+                <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
+              ) : (
+                <CloudUpload size={15} className="text-[#F05A42]" aria-hidden="true" />
+              )}
+              <span>
+                {migratingImages && migrationProgress
+                  ? `Migrating ${migrationProgress.current}/${migrationProgress.total}...`
+                  : `Migrate Images to Storage (${localEventImagesCount})`}
+              </span>
+            </button>
+          )}
+
           {missingLegacyCount > 0 && (
             <button
               type="button"
@@ -755,7 +854,7 @@ export default function AdminEvents() {
                           <input
                             id="event-image-file"
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                             onChange={handleImageFileChange}
                             className="sr-only"
                           />
@@ -772,6 +871,29 @@ export default function AdminEvents() {
                           </button>
                         )}
                       </div>
+
+                      {uploadingImage && (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] text-white/65">
+                            <span>Uploading to Supabase Storage...</span>
+                            <span className="tabular-nums">{uploadProgress}%</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                            <div
+                              className="h-full bg-[#F05A42] transition-all duration-200"
+                              style={{ width: `${uploadProgress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {uploadNotice && !uploadingImage && (
+                        <p className="text-[11px] text-emerald-300">{uploadNotice}</p>
+                      )}
+
+                      <p className="text-[11px] text-white/45">
+                        Accepted: JPG, JPEG, PNG, WebP (max 5 MB).
+                      </p>
 
                       <input
                         id="event-image-url"

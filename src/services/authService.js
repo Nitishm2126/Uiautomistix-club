@@ -25,34 +25,25 @@ export function onAuthStateChange(callback) {
 
 /**
  * Verifies whether the authenticated user exists in `public.admin_users`
- * (when readable by the authenticated role) and satisfies `isAuthorizedAdmin`.
+ * (`user_id = auth.uid()`) and satisfies `isAuthorizedAdmin`.
  */
 export async function verifyAdminUser(user) {
-  if (!isAuthorizedAdmin(user)) return false
+  if (!isAuthorizedAdmin(user) || !user?.id) return false
 
   try {
     const { data, error } = await supabase
       .from('admin_users')
-      .select('*')
-      .limit(20)
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle()
 
     if (error) {
-      // If `admin_users` is locked down strictly for internal RLS helpers,
-      // fall back to `isAuthorizedAdmin(user)`.
+      // If `admin_users` table grants/policies have not yet been opened for self-read,
+      // fall back to `isAuthorizedAdmin(user)` while RLS still enforces table writes.
       return isAuthorizedAdmin(user)
     }
 
-    const rows = data || []
-    if (rows.length === 0) return false
-
-    const userEmail = (user.email || '').trim().toLowerCase()
-    return rows.some(
-      (row) =>
-        row.id === user.id ||
-        row.user_id === user.id ||
-        row.auth_user_id === user.id ||
-        (row.email && row.email.trim().toLowerCase() === userEmail)
-    )
+    return data?.user_id === user.id
   } catch {
     return isAuthorizedAdmin(user)
   }

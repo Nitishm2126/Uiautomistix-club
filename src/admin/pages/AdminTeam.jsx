@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Plus,
   Pencil,
@@ -13,6 +13,7 @@ import {
   ExternalLink,
   ArrowUp,
   ArrowDown,
+  CloudUpload,
 } from 'lucide-react'
 import {
   getAllTeamMembers,
@@ -20,8 +21,14 @@ import {
   updateTeamMember,
   deleteTeamMember,
   migrateLegacyTeamMembers,
+  migrateTeamImagesToStorage,
 } from '../../services/teamService'
-import { uploadTeamPhoto } from '../../services/storageService'
+import {
+  TEAM_PHOTOS_BUCKET,
+  uploadTeamPhoto,
+  removeStorageImageByUrl,
+  isSupabaseStorageUrl,
+} from '../../services/storageService'
 import {
   TEAM_SECTIONS,
   OFFICE_BEARER_DESIGNATIONS,
@@ -71,7 +78,11 @@ export default function AdminTeam() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadNotice, setUploadNotice] = useState('')
   const [migrating, setMigrating] = useState(false)
+  const [migratingImages, setMigratingImages] = useState(false)
+  const [migrationProgress, setMigrationProgress] = useState(null)
   const [reorderingId, setReorderingId] = useState(null)
 
   const [error, setError] = useState('')
@@ -81,8 +92,10 @@ export default function AdminTeam() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [formData, setFormData] = useState(() => getDefaultForm(TEAM_SECTIONS.OFFICE_BEARERS, 1))
+  const [originalImageUrl, setOriginalImageUrl] = useState('')
   const [previewObjectUrl, setPreviewObjectUrl] = useState('')
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+  const stagedUploadsRef = useRef([])
 
   const loadMembers = async () => {
     setLoading(true)
@@ -126,8 +139,16 @@ export default function AdminTeam() {
     if (!formOpen) return undefined
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && !saving && !uploadingPhoto) {
+        const pendingUrls = stagedUploadsRef.current
+        stagedUploadsRef.current = []
+        pendingUrls.forEach((url) => {
+          removeStorageImageByUrl(url, TEAM_PHOTOS_BUCKET)
+        })
         setFormOpen(false)
         setEditingId(null)
+        setOriginalImageUrl('')
+        setUploadProgress(0)
+        setUploadNotice('')
         setModalError('')
       }
     }
@@ -162,6 +183,7 @@ export default function AdminTeam() {
 
   const openCreateForm = () => {
     resetPreviewUrl()
+    stagedUploadsRef.current = []
     const defaultCategory =
       activeTab === TEAM_SECTIONS.MAGIC
         ? magicCategoryFilter === 'prospective'
@@ -172,7 +194,10 @@ export default function AdminTeam() {
     const initial = getDefaultForm(activeTab, nextOrder)
     if (defaultCategory) initial.category = defaultCategory
     setEditingId(null)
+    setOriginalImageUrl('')
     setFormData(initial)
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
     setError('')
     setSuccess('')
@@ -181,7 +206,9 @@ export default function AdminTeam() {
 
   const openEditForm = (member) => {
     resetPreviewUrl()
+    stagedUploadsRef.current = []
     setEditingId(member.id)
+    setOriginalImageUrl(member.image_url || '')
     setFormData({
       name: member.name || '',
       section: member.section || activeTab,
@@ -197,16 +224,26 @@ export default function AdminTeam() {
         : 0,
       is_active: member.is_active !== false,
     })
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
     setError('')
     setSuccess('')
     setFormOpen(true)
   }
 
-  const closeForm = () => {
+  const closeForm = ({ keepSavedUrl = '' } = {}) => {
+    const unusedUrls = stagedUploadsRef.current.filter((url) => url && url !== keepSavedUrl)
+    stagedUploadsRef.current = []
+    unusedUrls.forEach((url) => {
+      removeStorageImageByUrl(url, TEAM_PHOTOS_BUCKET)
+    })
     resetPreviewUrl()
     setFormOpen(false)
     setEditingId(null)
+    setOriginalImageUrl('')
+    setUploadProgress(0)
+    setUploadNotice('')
     setModalError('')
   }
 
@@ -216,16 +253,21 @@ export default function AdminTeam() {
     if (!file) return
 
     setModalError('')
+    setUploadNotice('')
     resetPreviewUrl()
     const tempUrl = URL.createObjectURL(file)
     setPreviewObjectUrl(tempUrl)
 
     setUploadingPhoto(true)
-    const { url, error: uploadError } = await uploadTeamPhoto(file, formData.section)
+    setUploadProgress(5)
+    const { url, error: uploadError } = await uploadTeamPhoto(file, formData.section, {
+      onProgress: (pct) => setUploadProgress(pct),
+    })
     setUploadingPhoto(false)
 
     if (uploadError) {
       resetPreviewUrl()
+      setUploadProgress(0)
       setModalError(
         uploadError.message ||
           'Photo upload failed. Ensure the "team-photos" storage bucket and admin policies exist.'
@@ -233,11 +275,15 @@ export default function AdminTeam() {
       return
     }
 
+    stagedUploadsRef.current = [...stagedUploadsRef.current, url]
     setFormData((prev) => ({ ...prev, image_url: url }))
+    setUploadNotice('Photo uploaded to Supabase Storage. Save changes to apply.')
   }
 
   const handleClearPhoto = () => {
     resetPreviewUrl()
+    setUploadProgress(0)
+    setUploadNotice('')
     setFormData((prev) => ({ ...prev, image_url: '' }))
   }
 
@@ -311,6 +357,9 @@ export default function AdminTeam() {
         setSaving(false)
         return
       }
+      if (originalImageUrl && originalImageUrl !== payload.image_url) {
+        await removeStorageImageByUrl(originalImageUrl, TEAM_PHOTOS_BUCKET)
+      }
       setSuccess('Team member updated successfully.')
     } else {
       const { error: createError } = await createTeamMember(payload)
@@ -323,7 +372,7 @@ export default function AdminTeam() {
     }
 
     setSaving(false)
-    closeForm()
+    closeForm({ keepSavedUrl: payload.image_url || '' })
     await loadMembers()
   }
 
@@ -345,10 +394,14 @@ export default function AdminTeam() {
   const handleDelete = async (id) => {
     setError('')
     setSuccess('')
+    const targetMember = members.find((item) => item.id === id)
     const { error: deleteError } = await deleteTeamMember(id)
     if (deleteError) {
       setError(deleteError.message || 'Failed to delete member.')
       return
+    }
+    if (targetMember?.image_url) {
+      await removeStorageImageByUrl(targetMember.image_url, TEAM_PHOTOS_BUCKET)
     }
     setMembers((prev) => prev.filter((item) => item.id !== id))
     setConfirmDeleteId(null)
@@ -409,9 +462,35 @@ export default function AdminTeam() {
     }
   }
 
+  const handleMigrateTeamImages = async () => {
+    setError('')
+    setSuccess('')
+    setMigratingImages(true)
+    setMigrationProgress({ current: 0, total: localTeamPhotosCount, name: '' })
+    const result = await migrateTeamImagesToStorage((prog) => setMigrationProgress(prog))
+    setMigratingImages(false)
+    setMigrationProgress(null)
+
+    if (result.errors.length > 0) {
+      setError(`Photo migration encountered errors: ${result.errors.join(' | ')}`)
+    }
+    if (result.migrated > 0) {
+      setSuccess(
+        `Migrated ${result.migrated} of ${result.total} team photo${result.total === 1 ? '' : 's'} to Supabase Storage ("team-photos").`
+      )
+      await loadMembers()
+    } else if (result.errors.length === 0) {
+      setSuccess('All existing team photos already use Supabase Storage.')
+    }
+  }
+
   const existingKeys = new Set(members.map(buildMemberKey))
   const missingLegacyCount = LEGACY_TEAM_MEMBERS.filter(
     (item) => !existingKeys.has(buildMemberKey(item))
+  ).length
+
+  const localTeamPhotosCount = members.filter(
+    (m) => m.image_url && !isSupabaseStorageUrl(m.image_url, TEAM_PHOTOS_BUCKET) && m.image_url.startsWith('/assets/team/')
   ).length
 
   const filteredMembers = members.filter((item) => {
@@ -446,6 +525,26 @@ export default function AdminTeam() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {localTeamPhotosCount > 0 && (
+            <button
+              type="button"
+              onClick={handleMigrateTeamImages}
+              disabled={migratingImages}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-[#F05A42]/45 hover:bg-[#F05A42]/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+            >
+              {migratingImages ? (
+                <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
+              ) : (
+                <CloudUpload size={15} className="text-[#F05A42]" aria-hidden="true" />
+              )}
+              <span>
+                {migratingImages && migrationProgress
+                  ? `Migrating ${migrationProgress.current}/${migrationProgress.total}...`
+                  : `Migrate Photos to Storage (${localTeamPhotosCount})`}
+              </span>
+            </button>
+          )}
+
           {missingLegacyCount > 0 && (
             <button
               type="button"
@@ -1262,7 +1361,7 @@ export default function AdminTeam() {
                           <input
                             id="member-photo-file"
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                             onChange={handlePhotoFileChange}
                             className="sr-only"
                           />
@@ -1279,6 +1378,29 @@ export default function AdminTeam() {
                           </button>
                         )}
                       </div>
+
+                      {uploadingPhoto && (
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[11px] text-white/65">
+                            <span>Uploading to Supabase Storage...</span>
+                            <span className="tabular-nums">{uploadProgress}%</span>
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                            <div
+                              className="h-full bg-[#F05A42] transition-all duration-200"
+                              style={{ width: `${uploadProgress}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {uploadNotice && !uploadingPhoto && (
+                        <p className="text-[11px] text-emerald-300">{uploadNotice}</p>
+                      )}
+
+                      <p className="text-[11px] text-white/45">
+                        Accepted: JPG, JPEG, PNG, WebP (max 5 MB).
+                      </p>
 
                       <input
                         id="member-photo-url"

@@ -1,5 +1,10 @@
 import { supabase } from '../lib/supabase'
 import { LEGACY_WEBSITE_EVENTS } from '../data/legacyEventsMigration'
+import {
+  EVENT_IMAGES_BUCKET,
+  isSupabaseStorageUrl,
+  migrateLocalAssetToStorage,
+} from './storageService'
 
 export async function getAllEvents() {
   const { data, error } = await supabase
@@ -101,5 +106,67 @@ export async function migrateLegacyEvents() {
     insertedCount: (inserted || []).length,
     skippedCount: LEGACY_WEBSITE_EVENTS.length - (inserted || []).length,
     error: null,
+  }
+}
+
+/**
+ * Uploads any local `/assets/events/...` posters in `events` to the `event-images`
+ * Supabase Storage bucket, verifies public URLs, and updates `events.image_url` in Supabase.
+ */
+export async function migrateEventImagesToStorage(onProgress) {
+  const { data: rows, error: fetchError } = await getAllEvents()
+  if (fetchError) {
+    return { total: 0, migrated: 0, skipped: 0, errors: [fetchError.message] }
+  }
+
+  const pending = (rows || []).filter(
+    (row) => row.image_url && !isSupabaseStorageUrl(row.image_url, EVENT_IMAGES_BUCKET)
+  )
+
+  if (pending.length === 0) {
+    return { total: rows?.length || 0, migrated: 0, skipped: rows?.length || 0, errors: [] }
+  }
+
+  let migrated = 0
+  const errors = []
+
+  for (let i = 0; i < pending.length; i += 1) {
+    const eventRow = pending[i]
+    onProgress?.({ current: i + 1, total: pending.length, title: eventRow.title })
+
+    const rawUrl = eventRow.image_url.trim()
+    if (!rawUrl.startsWith('/assets/events/')) {
+      continue
+    }
+
+    const fileName = decodeURIComponent(rawUrl.replace(/^\/assets\/events\//, ''))
+      .replace(/\\/g, '/')
+      .replace(/^\/+/, '')
+
+    const { url: publicUrl, error: uploadError } = await migrateLocalAssetToStorage({
+      localUrl: rawUrl,
+      bucket: EVENT_IMAGES_BUCKET,
+      objectPath: `events/${fileName}`,
+    })
+
+    if (uploadError) {
+      errors.push(`${eventRow.title}: ${uploadError.message}`)
+      continue
+    }
+
+    const { error: updateError } = await updateEvent(eventRow.id, { image_url: publicUrl })
+    if (updateError) {
+      errors.push(`${eventRow.title} (DB update): ${updateError.message}`)
+      continue
+    }
+
+    migrated += 1
+  }
+
+  return {
+    total: pending.length,
+    migrated,
+    skipped: (rows?.length || 0) - pending.length,
+    errors,
   }
 }

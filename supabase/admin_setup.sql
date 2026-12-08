@@ -24,7 +24,7 @@ create policy "Admins can upload event images"
     bucket_id = 'event-images'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -36,7 +36,14 @@ create policy "Admins can update event images"
     bucket_id = 'event-images'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
+    )
+  )
+  with check (
+    bucket_id = 'event-images'
+    and exists (
+      select 1 from public.admin_users au
+      where au.user_id = auth.uid()
     )
   );
 
@@ -48,7 +55,7 @@ create policy "Admins can delete event images"
     bucket_id = 'event-images'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 

@@ -1,5 +1,10 @@
 import { supabase } from '../lib/supabase'
 import { LEGACY_TEAM_MEMBERS } from '../data/legacyTeamMigration'
+import {
+  TEAM_PHOTOS_BUCKET,
+  isSupabaseStorageUrl,
+  migrateLocalAssetToStorage,
+} from './storageService'
 
 function buildMemberKey(member) {
   return `${(member.section || '').trim().toLowerCase()}::${(member.category || '')
@@ -97,5 +102,68 @@ export async function migrateLegacyTeamMembers() {
     insertedCount: inserted?.length ?? toInsert.length,
     skippedCount: LEGACY_TEAM_MEMBERS.length - toInsert.length,
     error: null,
+  }
+}
+
+/**
+ * Uploads any local `/assets/team/...` photos in `team_members` to the `team-photos`
+ * Supabase Storage bucket (preserving folder structure & filenames), verifies public URLs,
+ * and updates `team_members.image_url` in Supabase.
+ */
+export async function migrateTeamImagesToStorage(onProgress) {
+  const { data: rows, error: fetchError } = await getAllTeamMembers()
+  if (fetchError) {
+    return { total: 0, migrated: 0, skipped: 0, errors: [fetchError.message] }
+  }
+
+  const pending = (rows || []).filter(
+    (row) => row.image_url && !isSupabaseStorageUrl(row.image_url, TEAM_PHOTOS_BUCKET)
+  )
+
+  if (pending.length === 0) {
+    return { total: rows?.length || 0, migrated: 0, skipped: rows?.length || 0, errors: [] }
+  }
+
+  let migrated = 0
+  const errors = []
+
+  for (let i = 0; i < pending.length; i += 1) {
+    const member = pending[i]
+    onProgress?.({ current: i + 1, total: pending.length, name: member.name })
+
+    const rawUrl = member.image_url.trim()
+    if (!rawUrl.startsWith('/assets/team/')) {
+      continue
+    }
+
+    const relativePath = decodeURIComponent(rawUrl.replace(/^\/assets\/team\//, ''))
+      .replace(/\\/g, '/')
+      .replace(/^\/+/, '')
+
+    const { url: publicUrl, error: uploadError } = await migrateLocalAssetToStorage({
+      localUrl: rawUrl,
+      bucket: TEAM_PHOTOS_BUCKET,
+      objectPath: relativePath,
+    })
+
+    if (uploadError) {
+      errors.push(`${member.name}: ${uploadError.message}`)
+      continue
+    }
+
+    const { error: updateError } = await updateTeamMember(member.id, { image_url: publicUrl })
+    if (updateError) {
+      errors.push(`${member.name} (DB update): ${updateError.message}`)
+      continue
+    }
+
+    migrated += 1
+  }
+
+  return {
+    total: pending.length,
+    migrated,
+    skipped: (rows?.length || 0) - pending.length,
+    errors,
   }
 }

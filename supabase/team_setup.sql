@@ -40,6 +40,7 @@ create index if not exists team_members_active_idx
 create or replace function public.set_team_members_updated_at()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
   new.updated_at = now();
@@ -53,7 +54,27 @@ create trigger trg_team_members_updated_at
   for each row
   execute function public.set_team_members_updated_at();
 
--- 2. Row Level Security (public reads active members only; authorized admins manage all)
+-- 2. Row Level Security & Role Grants
+-- Allow authenticated users to read ONLY their own public.admin_users row
+-- (required for team_members / storage.objects RLS checks without exposing to anon)
+revoke all on table public.admin_users from anon, public;
+grant usage on schema public to authenticated;
+grant select on table public.admin_users to authenticated;
+
+alter table public.admin_users enable row level security;
+
+drop policy if exists "Admins can read own admin_users record" on public.admin_users;
+create policy "Admins can read own admin_users record"
+  on public.admin_users
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- public reads active team members only; authorized admins manage all
+grant usage on schema public to anon, authenticated;
+grant select on table public.team_members to anon, authenticated;
+grant insert, update, delete on table public.team_members to authenticated;
+
 alter table public.team_members enable row level security;
 
 drop policy if exists "Public can read active team members" on public.team_members;
@@ -71,7 +92,7 @@ create policy "Admins can read all team members"
   using (
     exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -83,7 +104,7 @@ create policy "Admins can insert team members"
   with check (
     exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -95,13 +116,13 @@ create policy "Admins can update team members"
   using (
     exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   )
   with check (
     exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -113,7 +134,7 @@ create policy "Admins can delete team members"
   using (
     exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -138,7 +159,7 @@ create policy "Admins can upload team photos"
     bucket_id = 'team-photos'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
@@ -151,7 +172,14 @@ create policy "Admins can update team photos"
     bucket_id = 'team-photos'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
+    )
+  )
+  with check (
+    bucket_id = 'team-photos'
+    and exists (
+      select 1 from public.admin_users au
+      where au.user_id = auth.uid()
     )
   );
 
@@ -164,7 +192,7 @@ create policy "Admins can delete team photos"
     bucket_id = 'team-photos'
     and exists (
       select 1 from public.admin_users au
-      where au.id = auth.uid()
+      where au.user_id = auth.uid()
     )
   );
 
