@@ -516,10 +516,8 @@ export default function AdminTeam() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-            Manage Team
-          </h1>
-          <p className="text-sm text-white/55 mt-1">
+          <h1>Manage Team</h1>
+          <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
             Manage Office Bearers, MAGIC, and SCOPE members shown on the public website.
           </p>
         </div>
@@ -530,7 +528,7 @@ export default function AdminTeam() {
               type="button"
               onClick={handleMigrateTeamImages}
               disabled={migratingImages}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-[#F05A42]/45 hover:bg-[#F05A42]/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+              className="px-3.5 py-2.5 text-sm admin-btn-secondary border-[var(--admin-accent-border)] disabled:opacity-60"
             >
               {migratingImages ? (
                 <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
@@ -550,7 +548,7 @@ export default function AdminTeam() {
               type="button"
               onClick={handleMigrateLegacy}
               disabled={migrating}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-white/15 hover:border-[#F05A42]/50 text-white text-sm font-medium transition-colors disabled:opacity-60"
+              className="px-3.5 py-2.5 text-sm admin-btn-secondary disabled:opacity-60"
             >
               {migrating ? (
                 <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
@@ -564,7 +562,7 @@ export default function AdminTeam() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors"
+            className="px-4 py-2.5 text-sm admin-btn-primary"
           >
             <Plus size={16} aria-hidden="true" />
             <span>Add Member</span>
@@ -577,7 +575,7 @@ export default function AdminTeam() {
         <div
           role="tablist"
           aria-label="Team sections"
-          className="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-[#121212] border border-white/[0.08]"
+          className="admin-card inline-flex flex-wrap items-center gap-1 p-1 rounded-xl"
         >
           {SECTION_TABS.map((tab) => {
             const active = activeTab === tab.id
@@ -591,16 +589,18 @@ export default function AdminTeam() {
                   setActiveTab(tab.id)
                   setConfirmDeleteId(null)
                 }}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
                   active
                     ? 'bg-[#F05A42] text-white'
-                    : 'text-white/65 hover:text-white hover:bg-white/[0.06]'
+                    : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)]'
                 }`}
               >
                 <span>{tab.label}</span>
                 <span
                   className={`text-xs px-1.5 py-0.5 rounded-full tabular-nums ${
-                    active ? 'bg-black/25 text-white' : 'bg-white/[0.07] text-white/65'
+                    active
+                      ? 'bg-black/25 text-white'
+                      : 'bg-[var(--admin-surface-subtle)] text-[var(--admin-text-secondary)]'
                   }`}
                 >
                   {sectionCounts[tab.id] || 0}
@@ -611,7 +611,7 @@ export default function AdminTeam() {
         </div>
 
         {activeTab === TEAM_SECTIONS.MAGIC && (
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-[#121212] border border-white/[0.08]">
+          <div className="admin-card inline-flex items-center gap-1 p-1 rounded-xl">
             {[
               { value: 'all', label: 'All' },
               { value: 'existing', label: 'Existing' },
@@ -621,10 +621,10 @@ export default function AdminTeam() {
                 key={filter.value}
                 type="button"
                 onClick={() => setMagicCategoryFilter(filter.value)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
                   magicCategoryFilter === filter.value
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/60 hover:text-white'
+                    ? 'bg-[var(--admin-accent-soft)] text-[#F05A42] font-semibold'
+                    : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]'
                 }`}
               >
                 {filter.label}
@@ -636,42 +636,36 @@ export default function AdminTeam() {
 
       {/* Feedback Alerts */}
       {error && (
-        <div
-          role="alert"
-          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
-        >
+        <div role="alert" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error">
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5 text-sm text-emerald-300"
-        >
+        <div role="status" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-success">
           <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{success}</span>
         </div>
       )}
 
       {/* Members List */}
-      <div className="bg-[#121212] border border-white/[0.08] rounded-xl overflow-hidden">
+      <div className="admin-card overflow-hidden">
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-white/55">
+          <div className="py-12 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
             <Loader2 size={18} className="animate-spin text-[#F05A42]" />
             <span>Loading team members...</span>
           </div>
         ) : filteredMembers.length === 0 ? (
           <div className="py-12 px-6 text-center space-y-3">
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-[var(--admin-text-secondary)]">
               No members found in this section yet.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors"
+                className="px-4 py-2 text-sm admin-btn-primary"
               >
                 <Plus size={15} aria-hidden="true" />
                 <span>Add Member</span>
@@ -681,7 +675,7 @@ export default function AdminTeam() {
                   type="button"
                   onClick={handleMigrateLegacy}
                   disabled={migrating}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-sm admin-btn-secondary disabled:opacity-60"
                 >
                   <Download size={15} className="text-[#F05A42]" aria-hidden="true" />
                   <span>Import Website Team</span>
@@ -695,7 +689,7 @@ export default function AdminTeam() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-white/50">
+                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] text-[11px] uppercase tracking-wider text-[var(--admin-text-muted)]">
                     <th className="py-3 px-4 font-semibold">Order</th>
                     <th className="py-3 px-4 font-semibold">Member</th>
                     <th className="py-3 px-4 font-semibold">
@@ -714,7 +708,7 @@ export default function AdminTeam() {
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] text-sm">
+                <tbody className="divide-y divide-[var(--admin-divider)] text-sm">
                   {filteredMembers.map((member, index) => {
                     const roleOrDesignation =
                       activeTab === TEAM_SECTIONS.OFFICE_BEARERS
@@ -722,17 +716,17 @@ export default function AdminTeam() {
                         : member.role || '—'
 
                     return (
-                      <tr key={member.id} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={member.id} className="hover:bg-[var(--admin-surface-hover)]/55 transition-colors duration-150">
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
-                            <span className="w-6 text-xs font-semibold tabular-nums text-white/70">
+                            <span className="w-6 text-xs font-semibold tabular-nums text-[var(--admin-text-secondary)]">
                               {member.display_order ?? 0}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleMoveOrder(filteredMembers, index, -1)}
                               disabled={index === 0 || reorderingId === member.id}
-                              className="p-1 rounded text-white/55 hover:text-white hover:bg-white/[0.08] disabled:opacity-25"
+                              className="p-1 rounded text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] disabled:opacity-25"
                               aria-label={`Move ${member.name} up`}
                             >
                               <ArrowUp size={13} />
@@ -744,7 +738,7 @@ export default function AdminTeam() {
                                 index === filteredMembers.length - 1 ||
                                 reorderingId === member.id
                               }
-                              className="p-1 rounded text-white/55 hover:text-white hover:bg-white/[0.08] disabled:opacity-25"
+                              className="p-1 rounded text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] disabled:opacity-25"
                               aria-label={`Move ${member.name} down`}
                             >
                               <ArrowDown size={13} />
@@ -758,19 +752,19 @@ export default function AdminTeam() {
                               <img
                                 src={member.image_url}
                                 alt={member.name}
-                                className="w-10 h-10 rounded-full object-cover border border-[#F05A42]/35 flex-shrink-0 bg-[#0A0A0A]"
+                                className="w-10 h-10 rounded-full object-cover border border-[#F05A42]/35 flex-shrink-0 bg-[var(--admin-surface-subtle)]"
                               />
                             ) : (
-                              <div className="w-10 h-10 rounded-full border border-white/15 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
-                                <User size={15} className="text-white/35" aria-hidden="true" />
+                              <div className="w-10 h-10 rounded-full border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] flex items-center justify-center flex-shrink-0">
+                                <User size={15} className="text-[var(--admin-text-muted)]" aria-hidden="true" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="font-semibold text-white truncate max-w-[200px]">
+                              <p className="font-semibold text-[var(--admin-text)] truncate max-w-[200px]">
                                 {member.name}
                               </p>
                               {activeTab === TEAM_SECTIONS.MAGIC && member.department && (
-                                <p className="text-xs text-white/50 truncate">
+                                <p className="text-xs text-[var(--admin-text-muted)] truncate">
                                   {member.department}
                                 </p>
                               )}
@@ -779,14 +773,14 @@ export default function AdminTeam() {
                         </td>
 
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold text-[#F05A42] bg-[#F05A42]/10 border border-[#F05A42]/25">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold admin-badge-accent">
                             {roleOrDesignation}
                           </span>
                         </td>
 
                         {activeTab === TEAM_SECTIONS.MAGIC && (
-                          <td className="py-3.5 px-4 text-xs text-white/75 whitespace-nowrap">
-                            <span className="capitalize font-medium text-white/90">
+                          <td className="py-3.5 px-4 text-xs text-[var(--admin-text-secondary)] whitespace-nowrap">
+                            <span className="capitalize font-medium text-[var(--admin-text)]">
                               {member.category || 'existing'}
                             </span>
                             {member.year ? ` · ${member.year}` : ''}
@@ -794,7 +788,7 @@ export default function AdminTeam() {
                         )}
 
                         {activeTab === TEAM_SECTIONS.SCOPE && (
-                          <td className="py-3.5 px-4 text-xs text-white/75 max-w-[220px] truncate">
+                          <td className="py-3.5 px-4 text-xs text-[var(--admin-text-secondary)] max-w-[220px] truncate">
                             {member.department || member.designation || '—'}
                           </td>
                         )}
@@ -806,13 +800,13 @@ export default function AdminTeam() {
                                 href={member.linkedin_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-sky-400 hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--admin-info-link)] hover:underline"
                               >
                                 <span>Profile</span>
                                 <ExternalLink size={12} aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="text-xs text-white/40">Not set</span>
+                              <span className="text-xs text-[var(--admin-text-muted)]">Not set</span>
                             )}
                           </td>
                         )}
@@ -821,10 +815,8 @@ export default function AdminTeam() {
                           <button
                             type="button"
                             onClick={() => handleToggleActive(member)}
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors ${
-                              member.is_active
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                                : 'bg-white/[0.06] text-white/60 border-white/15 hover:bg-white/10'
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors duration-150 ${
+                              member.is_active ? 'admin-badge-success' : 'admin-badge-neutral'
                             }`}
                           >
                             {member.is_active ? 'Active' : 'Inactive'}
@@ -836,7 +828,7 @@ export default function AdminTeam() {
                             <button
                               type="button"
                               onClick={() => openEditForm(member)}
-                              className="p-2 rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors"
+                              className="p-2 rounded-lg text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] transition-colors duration-150"
                               aria-label={`Edit ${member.name}`}
                             >
                               <Pencil size={15} />
@@ -847,14 +839,14 @@ export default function AdminTeam() {
                                 <button
                                   type="button"
                                   onClick={() => handleDelete(member.id)}
-                                  className="px-2.5 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600"
+                                  className="px-2.5 py-1 rounded text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
                                 >
                                   Delete
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="px-2 py-1 rounded text-xs text-white/70 hover:text-white"
+                                  className="px-2 py-1 rounded text-xs text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"
                                 >
                                   Cancel
                                 </button>
@@ -863,7 +855,7 @@ export default function AdminTeam() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(member.id)}
-                                className="p-2 rounded-lg text-white/65 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                                className="p-2 rounded-lg text-[var(--admin-text-secondary)] hover:text-red-500 hover:bg-red-500/10 transition-colors duration-150"
                                 aria-label={`Delete ${member.name}`}
                               >
                                 <Trash2 size={15} />
@@ -879,7 +871,7 @@ export default function AdminTeam() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-white/[0.06]">
+            <div className="md:hidden divide-y divide-[var(--admin-divider)]">
               {filteredMembers.map((member, index) => {
                 const roleOrDesignation =
                   activeTab === TEAM_SECTIONS.OFFICE_BEARERS
@@ -894,24 +886,24 @@ export default function AdminTeam() {
                           <img
                             src={member.image_url}
                             alt={member.name}
-                            className="w-11 h-11 rounded-full object-cover border border-[#F05A42]/35 flex-shrink-0 bg-[#0A0A0A]"
+                            className="w-11 h-11 rounded-full object-cover border border-[#F05A42]/35 flex-shrink-0 bg-[var(--admin-surface-subtle)]"
                           />
                         ) : (
-                          <div className="w-11 h-11 rounded-full border border-white/15 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
-                            <User size={16} className="text-white/35" aria-hidden="true" />
+                          <div className="w-11 h-11 rounded-full border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] flex items-center justify-center flex-shrink-0">
+                            <User size={16} className="text-[var(--admin-text-muted)]" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-white truncate">{member.name}</h3>
+                          <h3 className="text-sm font-semibold text-[var(--admin-text)] truncate">{member.name}</h3>
                           <p className="text-xs text-[#F05A42] font-medium mt-0.5">
                             {roleOrDesignation}
-                            <span className="text-white/45 font-normal">
+                            <span className="text-[var(--admin-text-muted)] font-normal">
                               {' '}
                               · Order #{member.display_order ?? 0}
                             </span>
                           </p>
                           {activeTab === TEAM_SECTIONS.MAGIC && (
-                            <p className="text-xs text-white/55 capitalize mt-0.5">
+                            <p className="text-xs text-[var(--admin-text-secondary)] capitalize mt-0.5">
                               {member.category || 'existing'}
                               {member.year ? ` · ${member.year}` : ''}
                               {member.department ? ` · ${member.department}` : ''}
@@ -919,7 +911,7 @@ export default function AdminTeam() {
                           )}
                           {activeTab === TEAM_SECTIONS.SCOPE &&
                             (member.department || member.designation) && (
-                              <p className="text-xs text-white/55 mt-0.5">
+                              <p className="text-xs text-[var(--admin-text-secondary)] mt-0.5">
                                 {member.department || member.designation}
                               </p>
                             )}
@@ -929,10 +921,8 @@ export default function AdminTeam() {
                       <button
                         type="button"
                         onClick={() => handleToggleActive(member)}
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border flex-shrink-0 ${
-                          member.is_active
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                            : 'bg-white/[0.06] text-white/60 border-white/15'
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ${
+                          member.is_active ? 'admin-badge-success' : 'admin-badge-neutral'
                         }`}
                       >
                         {member.is_active ? 'Active' : 'Inactive'}
@@ -945,7 +935,7 @@ export default function AdminTeam() {
                           type="button"
                           onClick={() => handleMoveOrder(filteredMembers, index, -1)}
                           disabled={index === 0 || reorderingId === member.id}
-                          className="p-1.5 rounded-lg bg-white/[0.05] text-white/65 disabled:opacity-25"
+                          className="p-1.5 rounded-lg bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] text-[var(--admin-text-secondary)] disabled:opacity-25"
                           aria-label={`Move ${member.name} up`}
                         >
                           <ArrowUp size={13} />
@@ -956,7 +946,7 @@ export default function AdminTeam() {
                           disabled={
                             index === filteredMembers.length - 1 || reorderingId === member.id
                           }
-                          className="p-1.5 rounded-lg bg-white/[0.05] text-white/65 disabled:opacity-25"
+                          className="p-1.5 rounded-lg bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] text-[var(--admin-text-secondary)] disabled:opacity-25"
                           aria-label={`Move ${member.name} down`}
                         >
                           <ArrowDown size={13} />
@@ -966,7 +956,7 @@ export default function AdminTeam() {
                             href={member.linkedin_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 ml-1 text-xs font-medium text-sky-400 hover:underline"
+                            className="inline-flex items-center gap-1 ml-1 text-xs font-medium text-[var(--admin-info-link)] hover:underline"
                           >
                             <span>LinkedIn</span>
                             <ExternalLink size={11} aria-hidden="true" />
@@ -978,7 +968,7 @@ export default function AdminTeam() {
                         <button
                           type="button"
                           onClick={() => openEditForm(member)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-white/[0.06] hover:bg-white/10"
+                          className="px-3 py-1.5 text-xs admin-btn-secondary"
                         >
                           <Pencil size={13} />
                           <span>Edit</span>
@@ -989,14 +979,14 @@ export default function AdminTeam() {
                             <button
                               type="button"
                               onClick={() => handleDelete(member.id)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white"
+                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1.5 text-xs text-white/60"
+                              className="px-2 py-1.5 text-xs text-[var(--admin-text-secondary)]"
                             >
                               Cancel
                             </button>
@@ -1005,7 +995,7 @@ export default function AdminTeam() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(member.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-300 bg-red-500/10 hover:bg-red-500/20"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium admin-alert-error"
                           >
                             <Trash2 size={13} />
                             <span>Delete</span>
@@ -1024,7 +1014,7 @@ export default function AdminTeam() {
       {/* Add / Edit Member Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="team-modal-title"
@@ -1034,20 +1024,16 @@ export default function AdminTeam() {
             }
           }}
         >
-          <div className="w-full max-w-xl bg-[#121212] border border-white/[0.12] rounded-2xl shadow-2xl overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
-              <h2
-                id="team-modal-title"
-                className="text-lg font-semibold text-white"
-                style={{ fontFamily: 'var(--font-heading)' }}
-              >
+          <div className="w-full max-w-xl admin-modal-panel overflow-hidden my-auto">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--admin-border)]">
+              <h2 id="team-modal-title">
                 {editingId ? 'Edit Team Member' : 'Add Team Member'}
               </h2>
               <button
                 type="button"
                 onClick={closeForm}
                 disabled={saving || uploadingPhoto}
-                className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.08] disabled:opacity-50"
+                className="p-1.5 rounded-lg text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] disabled:opacity-50"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -1056,10 +1042,7 @@ export default function AdminTeam() {
 
             <form onSubmit={handleSubmit} className="p-5 space-y-4 max-h-[82dvh] overflow-y-auto">
               {modalError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2 text-xs text-red-300"
-                >
+                <div role="alert" className="p-3 flex items-start gap-2 text-xs admin-alert-error">
                   <AlertCircle size={15} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{modalError}</span>
                 </div>
@@ -1068,7 +1051,7 @@ export default function AdminTeam() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Team Section */}
                 <div>
-                  <label htmlFor="member-section" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="member-section" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Team Section *
                   </label>
                   <select
@@ -1097,7 +1080,7 @@ export default function AdminTeam() {
                           nextSec === TEAM_SECTIONS.MAGIC ? prev.category || 'existing' : '',
                       }))
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   >
                     <option value={TEAM_SECTIONS.OFFICE_BEARERS}>Office Bearers</option>
                     <option value={TEAM_SECTIONS.MAGIC}>MAGIC Team</option>
@@ -1107,7 +1090,7 @@ export default function AdminTeam() {
 
                 {/* Display Order */}
                 <div>
-                  <label htmlFor="member-order" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="member-order" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Display Order
                   </label>
                   <input
@@ -1118,13 +1101,13 @@ export default function AdminTeam() {
                     onChange={(e) =>
                       setFormData((prev) => ({ ...prev, display_order: e.target.value }))
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 {/* Full Name */}
                 <div className="sm:col-span-2">
-                  <label htmlFor="member-name" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="member-name" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Full Name *
                   </label>
                   <input
@@ -1138,7 +1121,7 @@ export default function AdminTeam() {
                         ? 'e.g., Dr. S. Bairavel'
                         : 'e.g., Bala Murugan'
                     }
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
@@ -1147,7 +1130,7 @@ export default function AdminTeam() {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="member-designation"
-                      className="block text-xs font-medium text-white/75 mb-1.5"
+                      className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                     >
                       Designation *
                     </label>
@@ -1161,7 +1144,7 @@ export default function AdminTeam() {
                         setFormData((prev) => ({ ...prev, designation: e.target.value }))
                       }
                       placeholder="Select or enter designation"
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                      className="admin-input px-3.5 py-2.5 text-sm"
                     />
                     <datalist id="office-bearer-designations">
                       {OFFICE_BEARER_DESIGNATIONS.map((item) => (
@@ -1177,7 +1160,7 @@ export default function AdminTeam() {
                     <div>
                       <label
                         htmlFor="member-category"
-                        className="block text-xs font-medium text-white/75 mb-1.5"
+                        className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                       >
                         Category *
                       </label>
@@ -1187,7 +1170,7 @@ export default function AdminTeam() {
                         onChange={(e) =>
                           setFormData((prev) => ({ ...prev, category: e.target.value }))
                         }
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       >
                         {MAGIC_CATEGORIES.map((cat) => (
                           <option key={cat.value} value={cat.value}>
@@ -1200,7 +1183,7 @@ export default function AdminTeam() {
                     <div>
                       <label
                         htmlFor="member-magic-role"
-                        className="block text-xs font-medium text-white/75 mb-1.5"
+                        className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                       >
                         MAGIC Role *
                       </label>
@@ -1208,7 +1191,7 @@ export default function AdminTeam() {
                         id="member-magic-role"
                         value={formData.role}
                         onChange={(e) => setFormData((prev) => ({ ...prev, role: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       >
                         {MAGIC_ROLES.map((role) => (
                           <option key={role} value={role}>
@@ -1219,7 +1202,7 @@ export default function AdminTeam() {
                     </div>
 
                     <div>
-                      <label htmlFor="member-year" className="block text-xs font-medium text-white/75 mb-1.5">
+                      <label htmlFor="member-year" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                         Year
                       </label>
                       <input
@@ -1228,12 +1211,12 @@ export default function AdminTeam() {
                         value={formData.year}
                         onChange={(e) => setFormData((prev) => ({ ...prev, year: e.target.value }))}
                         placeholder="e.g., 3rd Year or 2nd Year"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="member-dept" className="block text-xs font-medium text-white/75 mb-1.5">
+                      <label htmlFor="member-dept" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                         Department
                       </label>
                       <input
@@ -1244,7 +1227,7 @@ export default function AdminTeam() {
                           setFormData((prev) => ({ ...prev, department: e.target.value }))
                         }
                         placeholder="e.g., CSE, IT, ECE, AIML, IoT"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       />
                     </div>
                   </>
@@ -1256,7 +1239,7 @@ export default function AdminTeam() {
                     <div>
                       <label
                         htmlFor="member-scope-role"
-                        className="block text-xs font-medium text-white/75 mb-1.5"
+                        className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                       >
                         SCOPE Role *
                       </label>
@@ -1264,7 +1247,7 @@ export default function AdminTeam() {
                         id="member-scope-role"
                         value={formData.role}
                         onChange={(e) => setFormData((prev) => ({ ...prev, role: e.target.value }))}
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       >
                         {SCOPE_ROLES.map((role) => (
                           <option key={role} value={role}>
@@ -1277,7 +1260,7 @@ export default function AdminTeam() {
                     <div>
                       <label
                         htmlFor="member-scope-dept"
-                        className="block text-xs font-medium text-white/75 mb-1.5"
+                        className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                       >
                         Department / Designation
                       </label>
@@ -1293,7 +1276,7 @@ export default function AdminTeam() {
                           }))
                         }
                         placeholder="e.g., Professor / IoT"
-                        className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3.5 py-2.5 text-sm"
                       />
                     </div>
                   </>
@@ -1304,7 +1287,7 @@ export default function AdminTeam() {
                   <div className="sm:col-span-2">
                     <label
                       htmlFor="member-linkedin"
-                      className="block text-xs font-medium text-white/75 mb-1.5"
+                      className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
                     >
                       LinkedIn URL
                     </label>
@@ -1316,17 +1299,17 @@ export default function AdminTeam() {
                         setFormData((prev) => ({ ...prev, linkedin_url: e.target.value }))
                       }
                       placeholder="https://www.linkedin.com/in/..."
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                      className="admin-input px-3.5 py-2.5 text-sm"
                     />
                   </div>
                 )}
 
                 {/* Profile Photo Upload + Preview */}
                 <div className="sm:col-span-2 space-y-2.5">
-                  <span className="block text-xs font-medium text-white/75">Profile Photo</span>
+                  <span className="block text-xs font-medium text-[var(--admin-text-secondary)]">Profile Photo</span>
 
                   <div className="flex flex-col sm:flex-row gap-3.5 items-center sm:items-start">
-                    <div className="w-20 h-20 rounded-full border-2 border-[#F05A42]/35 bg-[#0A0A0A] overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <div className="w-20 h-20 rounded-full border-2 border-[#F05A42]/35 bg-[var(--admin-surface-subtle)] overflow-hidden flex items-center justify-center flex-shrink-0">
                       {activePreviewUrl ? (
                         <img
                           src={activePreviewUrl}
@@ -1334,7 +1317,7 @@ export default function AdminTeam() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <User size={24} className="text-white/35" aria-hidden="true" />
+                        <User size={24} className="text-[var(--admin-text-muted)]" aria-hidden="true" />
                       )}
                     </div>
 
@@ -1342,7 +1325,7 @@ export default function AdminTeam() {
                       <div className="flex flex-wrap items-center gap-2">
                         <label
                           htmlFor="member-photo-file"
-                          className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/15 text-xs font-medium text-white cursor-pointer transition-colors ${
+                          className={`px-3 py-2 text-xs admin-btn-secondary cursor-pointer ${
                             uploadingPhoto ? 'opacity-60 pointer-events-none' : ''
                           }`}
                         >
@@ -1372,7 +1355,7 @@ export default function AdminTeam() {
                             type="button"
                             onClick={handleClearPhoto}
                             disabled={uploadingPhoto}
-                            className="px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-red-500/15 text-xs text-white/70 hover:text-red-300 border border-white/10 transition-colors"
+                            className="px-3 py-2 rounded-lg text-xs admin-btn-secondary hover:text-red-500"
                           >
                             Remove Photo
                           </button>
@@ -1381,11 +1364,11 @@ export default function AdminTeam() {
 
                       {uploadingPhoto && (
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[11px] text-white/65">
+                          <div className="flex items-center justify-between text-[11px] text-[var(--admin-text-secondary)]">
                             <span>Uploading to Supabase Storage...</span>
                             <span className="tabular-nums">{uploadProgress}%</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[var(--admin-border-strong)] overflow-hidden">
                             <div
                               className="h-full bg-[#F05A42] transition-all duration-200"
                               style={{ width: `${uploadProgress}%` }}
@@ -1395,10 +1378,10 @@ export default function AdminTeam() {
                       )}
 
                       {uploadNotice && !uploadingPhoto && (
-                        <p className="text-[11px] text-emerald-300">{uploadNotice}</p>
+                        <p className="text-[11px] text-[var(--admin-success-text)]">{uploadNotice}</p>
                       )}
 
-                      <p className="text-[11px] text-white/45">
+                      <p className="text-[11px] text-[var(--admin-text-muted)]">
                         Accepted: JPG, JPEG, PNG, WebP (max 5 MB).
                       </p>
 
@@ -1411,7 +1394,7 @@ export default function AdminTeam() {
                         }
                         placeholder="Supabase Storage URL or /assets/team/... path"
                         aria-label="Profile Photo URL"
-                        className="w-full px-3 py-2 rounded-lg bg-[#0A0A0A] border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3 py-2 text-xs"
                       />
                     </div>
                   </div>
@@ -1428,25 +1411,25 @@ export default function AdminTeam() {
                     }
                     className="w-4 h-4 accent-[#F05A42] rounded cursor-pointer"
                   />
-                  <label htmlFor="member-active" className="text-sm text-white/85 cursor-pointer">
+                  <label htmlFor="member-active" className="text-sm text-[var(--admin-text)] cursor-pointer">
                     Active (visible on the public Team page)
                   </label>
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--admin-border)]">
                 <button
                   type="button"
                   onClick={closeForm}
                   disabled={saving || uploadingPhoto}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white/75 hover:text-white bg-white/[0.06] hover:bg-white/10 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-sm admin-btn-secondary disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadingPhoto}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#F05A42] hover:bg-[#D84932] text-white transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-sm admin-btn-primary disabled:opacity-60"
                 >
                   {saving && <Loader2 size={15} className="animate-spin" />}
                   <span>{editingId ? 'Save Changes' : 'Save Member'}</span>

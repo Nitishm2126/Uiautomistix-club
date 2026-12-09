@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -12,9 +12,12 @@ import {
   Menu,
   X,
   ExternalLink,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { signOut } from '../services/authService'
 import { useAuth } from '../hooks/useAuth'
+import { useAdminTheme } from './theme/useAdminTheme'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
@@ -26,17 +29,20 @@ const NAV_ITEMS = [
   { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
 ]
 
-function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile }) {
+function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile, theme, onToggleTheme }) {
+  const isLight = theme === 'light'
+  const avatarInitial = (userEmail || 'A').trim().charAt(0).toUpperCase()
+
   return (
     <div className="flex flex-col h-full">
       {/* Brand Header */}
-      <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-white/[0.08] flex-shrink-0">
+      <div className="flex items-center justify-between gap-2 px-4 h-16 border-b border-[var(--admin-border)] flex-shrink-0">
         <Link
           to="/admin"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 min-w-0"
+          className="flex items-center gap-2.5 min-w-0 rounded-lg py-1"
         >
-          <div className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center flex-shrink-0 overflow-hidden">
+          <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center flex-shrink-0 overflow-hidden border border-[var(--admin-border-strong)] shadow-xs">
             <img
               src="/assets/logo/logo.png"
               alt="Sairam UiAutomistix Club"
@@ -50,11 +56,11 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile }) {
             />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-white truncate leading-tight" style={{ fontFamily: 'var(--font-heading)' }}>
+            <p className="text-sm font-semibold text-[var(--admin-text)] truncate leading-tight">
               UiAutomistix
             </p>
-            <p className="text-[11px] text-white/50 truncate leading-tight">
-              Admin Panel
+            <p className="text-[11px] font-medium text-[var(--admin-text-muted)] truncate leading-tight">
+              Admin Console
             </p>
           </div>
         </Link>
@@ -64,7 +70,7 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile }) {
             type="button"
             onClick={onCloseMobile}
             aria-label="Close sidebar"
-            className="lg:hidden w-8 h-8 rounded-lg border border-white/10 text-white/70 hover:text-white flex items-center justify-center"
+            className="lg:hidden w-8 h-8 rounded-lg border border-[var(--admin-border-strong)] text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] flex items-center justify-center transition-colors duration-150"
           >
             <X size={16} />
           </button>
@@ -72,7 +78,11 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile }) {
       </div>
 
       {/* Navigation Links */}
-      <nav aria-label="Admin navigation" className="flex-1 p-3 space-y-1 overflow-y-auto">
+      <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--admin-text-muted)]">
+          Management
+        </p>
+
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           return (
@@ -82,39 +92,98 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile }) {
               end={item.end}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                `group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-all duration-150 border ${
                   isActive
-                    ? 'bg-[#F05A42]/15 text-[#F05A42] border border-[#F05A42]/35'
-                    : 'text-white/70 hover:text-white hover:bg-white/[0.04] border border-transparent'
+                    ? 'bg-[var(--admin-accent-soft)] text-[#F05A42] border-[var(--admin-accent-border)] font-semibold'
+                    : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] border-transparent font-medium'
                 }`
               }
             >
-              <Icon size={16} strokeWidth={1.9} aria-hidden="true" />
-              <span className="truncate">{item.label}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    size={16}
+                    strokeWidth={isActive ? 2.1 : 1.85}
+                    className={
+                      isActive
+                        ? 'text-[#F05A42] flex-shrink-0'
+                        : 'text-[var(--admin-text-muted)] group-hover:text-[var(--admin-text)] transition-colors duration-150 flex-shrink-0'
+                    }
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </>
+              )}
             </NavLink>
           )
         })}
 
-        <button
-          type="button"
-          onClick={onLogout}
-          className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-white/70 hover:text-[#F05A42] hover:bg-[#F05A42]/10 border border-transparent transition-colors text-left mt-2"
-        >
-          <LogOut size={16} strokeWidth={1.9} aria-hidden="true" />
-          <span>Logout</span>
-        </button>
+        <div className="pt-2 mt-2 border-t border-[var(--admin-divider)]">
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[var(--admin-text-secondary)] hover:text-[#F05A42] hover:bg-[var(--admin-accent-soft)] border border-transparent transition-colors duration-150 text-left"
+          >
+            <LogOut size={16} strokeWidth={1.85} aria-hidden="true" />
+            <span>Logout</span>
+          </button>
+        </div>
       </nav>
 
-      {/* Footer */}
-      <div className="p-3 border-t border-white/[0.08] space-y-2 flex-shrink-0">
+      {/* Footer Controls & Identity */}
+      <div className="p-3 border-t border-[var(--admin-border)] space-y-2 flex-shrink-0">
+        {/* Theme Switcher */}
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${isLight ? 'dark' : 'light'} theme`}
+          aria-pressed={isLight}
+          className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium bg-[var(--admin-surface-subtle)] hover:bg-[var(--admin-surface-hover)] border border-[var(--admin-border)] text-[var(--admin-text)] transition-colors duration-150"
+        >
+          <span className="flex items-center gap-2 min-w-0">
+            {isLight ? (
+              <Sun size={14} className="text-[#F05A42] flex-shrink-0" aria-hidden="true" />
+            ) : (
+              <Moon size={14} className="text-[#F05A42] flex-shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">{isLight ? 'Light Theme' : 'Dark Theme'}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-4 w-7 flex-shrink-0 items-center rounded-full transition-colors duration-200 ${
+              isLight ? 'bg-[#F05A42]' : 'bg-white/20'
+            }`}
+          >
+            <span
+              className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                isLight ? 'translate-x-3.5' : 'translate-x-0.5'
+              }`}
+            />
+          </span>
+        </button>
+
         {userEmail && (
-          <p className="px-2 text-xs text-white/45 truncate" title={userEmail}>
-            {userEmail}
-          </p>
+          <div
+            className="flex items-center gap-2 px-2.5 py-2 rounded-lg bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)]"
+            title={userEmail}
+          >
+            <span className="w-6 h-6 rounded-full bg-[var(--admin-accent-soft)] border border-[var(--admin-accent-border)] text-[#F05A42] text-[11px] font-semibold flex items-center justify-center flex-shrink-0">
+              {avatarInitial}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-[var(--admin-text)] truncate leading-tight">
+                {userEmail}
+              </p>
+              <p className="text-[10px] text-[var(--admin-text-muted)] leading-tight">
+                Administrator
+              </p>
+            </div>
+          </div>
         )}
+
         <Link
           to="/"
-          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-white/65 hover:text-white bg-white/[0.03] border border-white/[0.08] transition-colors"
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] bg-[var(--admin-surface-subtle)] hover:bg-[var(--admin-surface-hover)] border border-[var(--admin-border)] transition-colors duration-150"
         >
           <span>View Public Website</span>
           <ExternalLink size={13} aria-hidden="true" />
@@ -128,27 +197,43 @@ export default function AdminLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { theme, toggleTheme } = useAdminTheme()
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
 
   const handleLogout = async () => {
     await signOut()
     navigate('/admin/login', { replace: true })
   }
 
+  const isLight = theme === 'light'
+
   return (
-    <div className="admin-shell min-h-[100dvh] bg-[#0A0A0A] text-white flex">
+    <div className="admin-shell min-h-[100dvh] flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 flex-shrink-0 bg-[#0E0E0E] border-r border-white/[0.08] sticky top-0 h-[100dvh]">
+      <aside className="hidden lg:block w-64 flex-shrink-0 bg-[var(--admin-sidebar)] border-r border-[var(--admin-border)] sticky top-0 h-[100dvh] transition-colors duration-200">
         <SidebarBody
           onNavigate={() => {}}
           onLogout={handleLogout}
           userEmail={user?.email}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       </aside>
 
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/75 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-[2px] lg:hidden transition-opacity duration-200"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
         />
@@ -156,7 +241,7 @@ export default function AdminLayout() {
 
       {/* Mobile Sidebar Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#0E0E0E] border-r border-white/[0.08] transition-transform duration-200 lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[var(--admin-sidebar)] border-r border-[var(--admin-border)] transition-transform duration-200 ease-out lg:hidden ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         aria-label="Mobile admin sidebar"
@@ -166,32 +251,50 @@ export default function AdminLayout() {
           onLogout={handleLogout}
           userEmail={user?.email}
           onCloseMobile={() => setMobileOpen(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       </aside>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Mobile Topbar */}
-        <header className="lg:hidden h-14 px-4 border-b border-white/[0.08] bg-[#0E0E0E] flex items-center justify-between gap-3 sticky top-0 z-30">
+        <header className="lg:hidden h-14 px-4 border-b border-[var(--admin-border)] bg-[var(--admin-sidebar)] flex items-center justify-between gap-2 sticky top-0 z-30 transition-colors duration-200">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open sidebar"
-            className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.04] text-white flex items-center justify-center"
+            className="w-9 h-9 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] flex items-center justify-center transition-colors duration-150"
           >
             <Menu size={17} />
           </button>
-          <span className="text-sm font-semibold text-white truncate" style={{ fontFamily: 'var(--font-heading)' }}>
+
+          <span className="text-sm font-semibold text-[var(--admin-text)] truncate">
             UiAutomistix Admin
           </span>
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Logout"
-            className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.04] text-white/80 hover:text-[#F05A42] flex items-center justify-center"
-          >
-            <LogOut size={16} />
-          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${isLight ? 'dark' : 'light'} theme`}
+              className="w-9 h-9 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] flex items-center justify-center transition-colors duration-150"
+            >
+              {isLight ? (
+                <Sun size={16} className="text-[#F05A42]" />
+              ) : (
+                <Moon size={16} className="text-[#F05A42]" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Logout"
+              className="w-9 h-9 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] text-[var(--admin-text-secondary)] hover:text-[#F05A42] flex items-center justify-center transition-colors duration-150"
+            >
+              <LogOut size={16} />
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">

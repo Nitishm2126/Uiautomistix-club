@@ -116,10 +116,8 @@ export default function AdminClubRegistrations() {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-          Club Registrations
-        </h1>
-        <p className="text-sm text-white/55 mt-1">
+        <h1>Club Registrations</h1>
+        <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
           Manage general student club membership enrollment connected to the public &ldquo;How to
           Join&rdquo; section.
         </p>
@@ -127,16 +125,14 @@ export default function AdminClubRegistrations() {
 
       {/* Status Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5 space-y-2">
-          <span className="text-xs font-medium uppercase tracking-wider text-white/55">
+        <div className="admin-card p-5 space-y-2.5">
+          <span className="text-xs font-medium uppercase tracking-wider text-[var(--admin-text-muted)]">
             Membership Intake Status
           </span>
           <div className="flex items-center justify-between gap-2">
             <span
-              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
-                isOpen
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                  : 'bg-white/[0.06] text-white/70 border-white/15'
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                isOpen ? 'admin-badge-success' : 'admin-badge-neutral'
               }`}
             >
               {loading ? 'Checking...' : isOpen ? 'Open (Active Link)' : 'Paused / Unavailable'}
@@ -153,15 +149,17 @@ export default function AdminClubRegistrations() {
               </a>
             )}
           </div>
-          <p className="text-xs text-white/45">Last updated: {formatUpdatedAt(updatedAt)}</p>
+          <p className="text-xs text-[var(--admin-text-muted)]">
+            Last updated: {formatUpdatedAt(updatedAt)}
+          </p>
         </div>
 
-        <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5 flex flex-col justify-between gap-3">
+        <div className="admin-card p-5 flex flex-col justify-between gap-3">
           <div className="space-y-1">
-            <span className="text-xs font-medium uppercase tracking-wider text-white/55">
+            <span className="text-xs font-medium uppercase tracking-wider text-[var(--admin-text-muted)]">
               Quick Link Configuration
             </span>
-            <p className="text-xs text-white/60 leading-relaxed">
+            <p className="text-xs text-[var(--admin-text-secondary)] leading-relaxed">
               Changes sync immediately with the Join the Club CTA button and the Registration Link
               settings module.
             </p>
@@ -176,46 +174,46 @@ export default function AdminClubRegistrations() {
         </div>
       </div>
 
-      {/* Clear data-source notice (no fake member rows) */}
-      <div className="p-4 rounded-xl bg-[#121212] border border-white/[0.08] flex items-start gap-3 text-xs text-white/70">
+      {/* Clear data-source notice */}
+      <div className="admin-card p-4 flex items-start gap-3 text-xs text-[var(--admin-text-secondary)]">
         <Info size={16} className="text-[#F05A42] flex-shrink-0 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed">
           General club membership applications are submitted through the configured external form
-          URL stored in <code className="text-white/85">site_settings.registration_form_url</code>.
-          No synthetic applicant records are generated here.
+          URL stored in{' '}
+          <code className="text-[var(--admin-text)] font-medium">
+            site_settings.registration_form_url
+          </code>
+          . No synthetic applicant records are generated here.
         </p>
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
-        >
+        <div role="alert" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error">
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5 text-sm text-emerald-300"
-        >
+        <div role="status" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-success">
           <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{success}</span>
         </div>
       )}
 
-      <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5 sm:p-6">
+      <div className="admin-card p-5 sm:p-6">
         {loading ? (
-          <div className="py-8 flex items-center justify-center gap-2 text-sm text-white/55">
+          <div className="py-8 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
             <Loader2 size={18} className="animate-spin text-[#F05A42]" />
             <span>Loading club registration configuration...</span>
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label htmlFor="club-reg-url" className="block text-xs font-medium text-white/75 mb-1.5">
+              <label
+                htmlFor="club-reg-url"
+                className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
+              >
                 Club Membership Form URL
               </label>
               <input
@@ -224,9 +222,9 @@ export default function AdminClubRegistrations() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://forms.gle/..."
-                className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                className="admin-input px-3.5 py-2.5 text-sm"
               />
-              <p className="text-xs text-white/45 mt-1.5">
+              <p className="text-xs text-[var(--admin-text-muted)] mt-1.5">
                 Leave empty or click Pause Registrations to temporarily disable the public &ldquo;Join
                 the Club&rdquo; button.
               </p>
@@ -236,7 +234,7 @@ export default function AdminClubRegistrations() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors disabled:opacity-60"
+                className="px-4 py-2.5 text-sm admin-btn-primary disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={15} className="animate-spin" />
@@ -251,7 +249,7 @@ export default function AdminClubRegistrations() {
                   type="button"
                   onClick={handlePauseRegistrations}
                   disabled={saving}
-                  className="px-4 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/15 text-white/80 text-sm font-medium transition-colors disabled:opacity-50"
+                  className="px-4 py-2.5 text-sm admin-btn-secondary disabled:opacity-50"
                 >
                   Pause Registrations
                 </button>

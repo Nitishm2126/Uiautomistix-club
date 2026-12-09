@@ -67,44 +67,37 @@ export default function AdminRegistrationLink() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-          Registration Link
-        </h1>
-        <p className="text-sm text-white/55 mt-1">
-          Manage the club registration form URL stored in the Supabase <code className="text-white/80">site_settings</code> table.
+        <h1>Registration Link</h1>
+        <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
+          Manage the club registration form URL stored in the Supabase{' '}
+          <code className="text-[var(--admin-text)] font-medium">site_settings</code> table.
         </p>
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
-        >
+        <div role="alert" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error">
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5 text-sm text-emerald-300"
-        >
+        <div role="status" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-success">
           <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{success}</span>
         </div>
       )}
 
-      <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5 sm:p-6">
+      <div className="admin-card p-5 sm:p-6">
         {loading ? (
-          <div className="py-8 flex items-center justify-center gap-2 text-sm text-white/55">
+          <div className="py-8 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
             <Loader2 size={18} className="animate-spin text-[#F05A42]" />
             <span>Loading current registration URL...</span>
           </div>
         ) : (
           <form onSubmit={handleSave} className="space-y-5">
-            <div className="p-3.5 rounded-lg bg-[#0A0A0A] border border-white/[0.07]">
-              <p className="text-xs font-medium text-white/50 uppercase tracking-wider mb-1">
+            <div className="admin-well p-3.5">
+              <p className="text-xs font-medium text-[var(--admin-text-muted)] uppercase tracking-wider mb-1">
                 Current Saved URL
               </p>
               {currentUrl ? (
@@ -112,13 +105,13 @@ export default function AdminRegistrationLink() {
                   href={currentUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm text-[#F05A42] hover:underline break-all"
+                  className="inline-flex items-center gap-1.5 text-sm text-[#F05A42] font-medium hover:underline break-all"
                 >
                   <span>{currentUrl}</span>
                   <ExternalLink size={13} className="flex-shrink-0" aria-hidden="true" />
                 </a>
               ) : (
-                <p className="text-sm text-white/45 italic">
+                <p className="text-sm text-[var(--admin-text-muted)] italic">
                   No registration URL configured yet.
                 </p>
               )}
@@ -127,7 +120,7 @@ export default function AdminRegistrationLink() {
             <div>
               <label
                 htmlFor="registration-url-input"
-                className="block text-xs font-medium text-white/75 mb-1.5"
+                className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5"
               >
                 Registration Form URL
               </label>
@@ -138,9 +131,9 @@ export default function AdminRegistrationLink() {
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://forms.gle/your-form-id"
                 disabled={saving}
-                className="w-full rounded-lg bg-[#0A0A0A] border border-white/[0.14] px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                className="admin-input px-3.5 py-2.5 text-sm disabled:opacity-50"
               />
-              <p className="text-xs text-white/45 mt-1.5">
+              <p className="text-xs text-[var(--admin-text-muted)] mt-1.5">
                 Leave blank and save if you want to clear the registration link.
               </p>
             </div>
@@ -149,7 +142,7 @@ export default function AdminRegistrationLink() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-sm font-semibold text-white transition-colors disabled:opacity-60"
+                className="px-4 py-2.5 text-sm admin-btn-primary disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={15} className="animate-spin" aria-hidden="true" />

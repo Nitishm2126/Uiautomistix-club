@@ -3,10 +3,11 @@ import { Navigate, Outlet } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import { AuthProvider } from '../context/AuthProvider'
 import { useAuth } from '../hooks/useAuth'
+import { AdminThemeProvider } from './theme/AdminThemeContext'
 
 export function AdminFallback() {
   return (
-    <div className="min-h-[100dvh] bg-[#0A0A0A] flex items-center justify-center">
+    <div className="admin-shell min-h-[100dvh] flex items-center justify-center">
       <Loader2 className="w-7 h-7 text-[#F05A42] animate-spin" aria-label="Loading" />
     </div>
   )
@@ -28,10 +29,12 @@ export function ProtectedAdminRoute() {
 
 export default function AdminAuthBoundary() {
   return (
-    <AuthProvider>
-      <Suspense fallback={<AdminFallback />}>
-        <Outlet />
-      </Suspense>
-    </AuthProvider>
+    <AdminThemeProvider>
+      <AuthProvider>
+        <Suspense fallback={<AdminFallback />}>
+          <Outlet />
+        </Suspense>
+      </AuthProvider>
+    </AdminThemeProvider>
   )
 }

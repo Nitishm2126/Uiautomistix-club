@@ -383,10 +383,8 @@ export default function AdminEvents() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-            Events
-          </h1>
-          <p className="text-sm text-white/55 mt-1">
+          <h1>Events</h1>
+          <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
             Add, edit, publish, or remove club events displayed on the public website.
           </p>
         </div>
@@ -397,7 +395,7 @@ export default function AdminEvents() {
               type="button"
               onClick={handleMigrateEventImages}
               disabled={migratingImages}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-[#F05A42]/45 hover:bg-[#F05A42]/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+              className="px-3.5 py-2.5 text-sm admin-btn-secondary border-[var(--admin-accent-border)] disabled:opacity-60"
             >
               {migratingImages ? (
                 <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
@@ -417,7 +415,7 @@ export default function AdminEvents() {
               type="button"
               onClick={handleMigrateLegacy}
               disabled={migrating}
-              className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#121212] border border-white/15 hover:border-[#F05A42]/50 text-white text-sm font-medium transition-colors disabled:opacity-60"
+              className="px-3.5 py-2.5 text-sm admin-btn-secondary disabled:opacity-60"
             >
               {migrating ? (
                 <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
@@ -431,7 +429,7 @@ export default function AdminEvents() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors"
+            className="px-4 py-2.5 text-sm admin-btn-primary"
           >
             <Plus size={16} aria-hidden="true" />
             <span>Add Event</span>
@@ -441,42 +439,36 @@ export default function AdminEvents() {
 
       {/* Feedback Alerts */}
       {error && (
-        <div
-          role="alert"
-          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
-        >
+        <div role="alert" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error">
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
       {success && (
-        <div
-          role="status"
-          className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 flex items-start gap-2.5 text-sm text-emerald-300"
-        >
+        <div role="status" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-success">
           <CheckCircle2 size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{success}</span>
         </div>
       )}
 
       {/* Events List */}
-      <div className="bg-[#121212] border border-white/[0.08] rounded-xl overflow-hidden">
+      <div className="admin-card overflow-hidden">
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-white/55">
+          <div className="py-12 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
             <Loader2 size={18} className="animate-spin text-[#F05A42]" />
             <span>Loading events...</span>
           </div>
         ) : events.length === 0 ? (
           <div className="py-12 px-6 text-center space-y-3">
-            <p className="text-sm text-white/60">
+            <p className="text-sm text-[var(--admin-text-secondary)]">
               No events found yet. Add a new event or import the existing club website events.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F05A42] hover:bg-[#D84932] text-white text-sm font-semibold transition-colors"
+                className="px-4 py-2 text-sm admin-btn-primary"
               >
                 <Plus size={15} aria-hidden="true" />
                 <span>Add Event</span>
@@ -485,7 +477,7 @@ export default function AdminEvents() {
                 type="button"
                 onClick={handleMigrateLegacy}
                 disabled={migrating}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.06] hover:bg-white/10 text-white text-sm font-medium transition-colors disabled:opacity-60"
+                className="px-4 py-2 text-sm admin-btn-secondary disabled:opacity-60"
               >
                 <Download size={15} className="text-[#F05A42]" aria-hidden="true" />
                 <span>Import Existing Website Events</span>
@@ -498,7 +490,7 @@ export default function AdminEvents() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-white/50">
+                  <tr className="border-b border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] text-[11px] uppercase tracking-wider text-[var(--admin-text-muted)]">
                     <th className="py-3 px-4 font-semibold">Event</th>
                     <th className="py-3 px-4 font-semibold whitespace-nowrap">Date</th>
                     <th className="py-3 px-4 font-semibold">Location</th>
@@ -507,40 +499,40 @@ export default function AdminEvents() {
                     <th className="py-3 px-4 font-semibold text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] text-sm">
+                <tbody className="divide-y divide-[var(--admin-divider)] text-sm">
                   {events.map((event) => {
                     const isPublished = (event.status || '').toLowerCase() === 'published'
                     return (
-                      <tr key={event.id} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={event.id} className="hover:bg-[var(--admin-surface-hover)]/55 transition-colors duration-150">
                         <td className="py-3.5 px-4">
                           <div className="flex items-center gap-3 min-w-0">
                             {event.image_url ? (
                               <img
                                 src={event.image_url}
                                 alt={event.title}
-                                className="w-11 h-11 rounded-md object-cover border border-white/10 flex-shrink-0 bg-[#0A0A0A]"
+                                className="w-11 h-11 rounded-md object-cover border border-[var(--admin-border)] flex-shrink-0 bg-[var(--admin-surface-subtle)]"
                               />
                             ) : (
-                              <div className="w-11 h-11 rounded-md border border-white/10 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
-                                <ImageIcon size={15} className="text-white/30" aria-hidden="true" />
+                              <div className="w-11 h-11 rounded-md border border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] flex items-center justify-center flex-shrink-0">
+                                <ImageIcon size={15} className="text-[var(--admin-text-muted)]" aria-hidden="true" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="font-semibold text-white truncate max-w-[260px]">
+                              <p className="font-semibold text-[var(--admin-text)] truncate max-w-[260px]">
                                 {event.title}
                               </p>
                               {event.description && (
-                                <p className="text-xs text-white/50 truncate max-w-[260px] mt-0.5">
+                                <p className="text-xs text-[var(--admin-text-muted)] truncate max-w-[260px] mt-0.5">
                                   {event.description}
                                 </p>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-white/75 whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-[var(--admin-text-secondary)] whitespace-nowrap">
                           {formatEventDate(event.event_date)}
                         </td>
-                        <td className="py-3.5 px-4 text-white/70 max-w-[200px] truncate">
+                        <td className="py-3.5 px-4 text-[var(--admin-text-secondary)] max-w-[200px] truncate">
                           {event.location || '—'}
                         </td>
                         <td className="py-3.5 px-4">
@@ -555,17 +547,15 @@ export default function AdminEvents() {
                               <ExternalLink size={12} aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="text-xs text-white/40">Not set</span>
+                            <span className="text-xs text-[var(--admin-text-muted)]">Not set</span>
                           )}
                         </td>
                         <td className="py-3.5 px-4">
                           <button
                             type="button"
                             onClick={() => handleToggleStatus(event)}
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border transition-colors ${
-                              isPublished
-                                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                                : 'bg-white/[0.06] text-white/70 border-white/15 hover:bg-white/10'
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors duration-150 ${
+                              isPublished ? 'admin-badge-success' : 'admin-badge-neutral'
                             }`}
                             title="Click to toggle Draft / Published"
                           >
@@ -577,7 +567,7 @@ export default function AdminEvents() {
                             <button
                               type="button"
                               onClick={() => openEditForm(event)}
-                              className="p-2 rounded-lg text-white/65 hover:text-white hover:bg-white/[0.08] transition-colors"
+                              className="p-2 rounded-lg text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] transition-colors duration-150"
                               aria-label={`Edit ${event.title}`}
                             >
                               <Pencil size={15} />
@@ -588,14 +578,14 @@ export default function AdminEvents() {
                                 <button
                                   type="button"
                                   onClick={() => handleDelete(event.id)}
-                                  className="px-2.5 py-1 rounded text-xs font-semibold bg-red-500 text-white hover:bg-red-600"
+                                  className="px-2.5 py-1 rounded text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
                                 >
                                   Delete
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="px-2 py-1 rounded text-xs text-white/70 hover:text-white"
+                                  className="px-2 py-1 rounded text-xs text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]"
                                 >
                                   Cancel
                                 </button>
@@ -604,7 +594,7 @@ export default function AdminEvents() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(event.id)}
-                                className="p-2 rounded-lg text-white/65 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                                className="p-2 rounded-lg text-[var(--admin-text-secondary)] hover:text-red-500 hover:bg-red-500/10 transition-colors duration-150"
                                 aria-label={`Delete ${event.title}`}
                               >
                                 <Trash2 size={15} />
@@ -620,7 +610,7 @@ export default function AdminEvents() {
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-white/[0.06]">
+            <div className="md:hidden divide-y divide-[var(--admin-divider)]">
               {events.map((event) => {
                 const isPublished = (event.status || '').toLowerCase() === 'published'
                 return (
@@ -631,16 +621,16 @@ export default function AdminEvents() {
                           <img
                             src={event.image_url}
                             alt={event.title}
-                            className="w-12 h-12 rounded-md object-cover border border-white/10 flex-shrink-0 bg-[#0A0A0A]"
+                            className="w-12 h-12 rounded-md object-cover border border-[var(--admin-border)] flex-shrink-0 bg-[var(--admin-surface-subtle)]"
                           />
                         ) : (
-                          <div className="w-12 h-12 rounded-md border border-white/10 bg-[#0A0A0A] flex items-center justify-center flex-shrink-0">
-                            <ImageIcon size={16} className="text-white/30" aria-hidden="true" />
+                          <div className="w-12 h-12 rounded-md border border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] flex items-center justify-center flex-shrink-0">
+                            <ImageIcon size={16} className="text-[var(--admin-text-muted)]" aria-hidden="true" />
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-white">{event.title}</h3>
-                          <p className="text-xs text-white/55 mt-0.5">
+                          <h3 className="text-sm font-semibold text-[var(--admin-text)]">{event.title}</h3>
+                          <p className="text-xs text-[var(--admin-text-muted)] mt-0.5">
                             {formatEventDate(event.event_date)}
                             {event.location ? ` · ${event.location}` : ''}
                           </p>
@@ -649,10 +639,8 @@ export default function AdminEvents() {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(event)}
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border flex-shrink-0 ${
-                          isPublished
-                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                            : 'bg-white/[0.06] text-white/70 border-white/15'
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ${
+                          isPublished ? 'admin-badge-success' : 'admin-badge-neutral'
                         }`}
                       >
                         {isPublished ? 'Published' : 'Draft'}
@@ -660,7 +648,7 @@ export default function AdminEvents() {
                     </div>
 
                     {event.description && (
-                      <p className="text-xs text-white/60 line-clamp-2">{event.description}</p>
+                      <p className="text-xs text-[var(--admin-text-secondary)] line-clamp-2">{event.description}</p>
                     )}
 
                     <div className="flex items-center justify-between gap-2 pt-1">
@@ -682,7 +670,7 @@ export default function AdminEvents() {
                         <button
                           type="button"
                           onClick={() => openEditForm(event)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white bg-white/[0.06] hover:bg-white/10"
+                          className="px-3 py-1.5 text-xs admin-btn-secondary"
                         >
                           <Pencil size={13} />
                           <span>Edit</span>
@@ -692,14 +680,14 @@ export default function AdminEvents() {
                             <button
                               type="button"
                               onClick={() => handleDelete(event.id)}
-                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-500 text-white"
+                              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white"
                             >
                               Confirm
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="px-2 py-1.5 text-xs text-white/60"
+                              className="px-2 py-1.5 text-xs text-[var(--admin-text-secondary)]"
                             >
                               Cancel
                             </button>
@@ -708,7 +696,7 @@ export default function AdminEvents() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(event.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-red-300 bg-red-500/10 hover:bg-red-500/20"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium admin-alert-error"
                           >
                             <Trash2 size={13} />
                             <span>Delete</span>
@@ -727,7 +715,7 @@ export default function AdminEvents() {
       {/* Add / Edit Event Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-labelledby="event-modal-title"
@@ -737,20 +725,16 @@ export default function AdminEvents() {
             }
           }}
         >
-          <div className="w-full max-w-2xl bg-[#121212] border border-white/[0.12] rounded-2xl shadow-2xl overflow-hidden my-auto">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
-              <h2
-                id="event-modal-title"
-                className="text-lg font-semibold text-white"
-                style={{ fontFamily: 'var(--font-heading)' }}
-              >
+          <div className="w-full max-w-2xl admin-modal-panel overflow-hidden my-auto">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--admin-border)]">
+              <h2 id="event-modal-title">
                 {editingId ? 'Edit Event' : 'Add Event'}
               </h2>
               <button
                 type="button"
                 onClick={closeForm}
                 disabled={saving || uploadingImage}
-                className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/[0.08] disabled:opacity-50"
+                className="p-1.5 rounded-lg text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] disabled:opacity-50"
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -759,10 +743,7 @@ export default function AdminEvents() {
 
             <form onSubmit={(e) => handleSubmit(e)} className="p-5 space-y-4 max-h-[80dvh] overflow-y-auto">
               {modalError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2 text-xs text-red-300"
-                >
+                <div role="alert" className="p-3 flex items-start gap-2 text-xs admin-alert-error">
                   <AlertCircle size={15} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{modalError}</span>
                 </div>
@@ -770,7 +751,7 @@ export default function AdminEvents() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <label htmlFor="event-title" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-title" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Event Title *
                   </label>
                   <input
@@ -780,12 +761,12 @@ export default function AdminEvents() {
                     value={formData.title}
                     onChange={(e) => setFormData((prev) => ({ ...prev, title: e.target.value }))}
                     placeholder="e.g., UiPath Automation Workshop"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="event-date" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-date" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Event Date
                   </label>
                   <input
@@ -793,12 +774,12 @@ export default function AdminEvents() {
                     type="date"
                     value={formData.event_date}
                     onChange={(e) => setFormData((prev) => ({ ...prev, event_date: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="event-location" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-location" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Location
                   </label>
                   <input
@@ -807,16 +788,16 @@ export default function AdminEvents() {
                     value={formData.location}
                     onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
                     placeholder="e.g., Sri Sairam Engineering College"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 {/* Event Image Upload + Preview */}
                 <div className="sm:col-span-2 space-y-2.5">
-                  <span className="block text-xs font-medium text-white/75">Event Image</span>
+                  <span className="block text-xs font-medium text-[var(--admin-text-secondary)]">Event Image</span>
 
                   <div className="flex flex-col sm:flex-row gap-3 items-start">
-                    <div className="w-full sm:w-36 h-24 rounded-lg border border-white/15 bg-[#0A0A0A] overflow-hidden flex items-center justify-center flex-shrink-0">
+                    <div className="w-full sm:w-36 h-24 rounded-lg border border-[var(--admin-border-strong)] bg-[var(--admin-surface-subtle)] overflow-hidden flex items-center justify-center flex-shrink-0">
                       {activePreviewUrl ? (
                         <img
                           src={activePreviewUrl}
@@ -824,7 +805,7 @@ export default function AdminEvents() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="flex flex-col items-center gap-1 text-white/35 text-[11px]">
+                        <div className="flex flex-col items-center gap-1 text-[var(--admin-text-muted)] text-[11px]">
                           <ImageIcon size={18} aria-hidden="true" />
                           <span>No image</span>
                         </div>
@@ -835,7 +816,7 @@ export default function AdminEvents() {
                       <div className="flex flex-wrap items-center gap-2">
                         <label
                           htmlFor="event-image-file"
-                          className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/15 text-xs font-medium text-white cursor-pointer transition-colors ${
+                          className={`px-3 py-2 text-xs admin-btn-secondary cursor-pointer ${
                             uploadingImage ? 'opacity-60 pointer-events-none' : ''
                           }`}
                         >
@@ -865,7 +846,7 @@ export default function AdminEvents() {
                             type="button"
                             onClick={handleClearImage}
                             disabled={uploadingImage}
-                            className="px-3 py-2 rounded-lg bg-white/[0.04] hover:bg-red-500/15 text-xs text-white/70 hover:text-red-300 border border-white/10 transition-colors"
+                            className="px-3 py-2 rounded-lg text-xs admin-btn-secondary hover:text-red-500"
                           >
                             Remove Image
                           </button>
@@ -874,11 +855,11 @@ export default function AdminEvents() {
 
                       {uploadingImage && (
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[11px] text-white/65">
+                          <div className="flex items-center justify-between text-[11px] text-[var(--admin-text-secondary)]">
                             <span>Uploading to Supabase Storage...</span>
                             <span className="tabular-nums">{uploadProgress}%</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-1.5 w-full rounded-full bg-[var(--admin-border-strong)] overflow-hidden">
                             <div
                               className="h-full bg-[#F05A42] transition-all duration-200"
                               style={{ width: `${uploadProgress}%` }}
@@ -888,10 +869,10 @@ export default function AdminEvents() {
                       )}
 
                       {uploadNotice && !uploadingImage && (
-                        <p className="text-[11px] text-emerald-300">{uploadNotice}</p>
+                        <p className="text-[11px] text-[var(--admin-success-text)]">{uploadNotice}</p>
                       )}
 
-                      <p className="text-[11px] text-white/45">
+                      <p className="text-[11px] text-[var(--admin-text-muted)]">
                         Accepted: JPG, JPEG, PNG, WebP (max 5 MB).
                       </p>
 
@@ -902,14 +883,14 @@ export default function AdminEvents() {
                         onChange={(e) => setFormData((prev) => ({ ...prev, image_url: e.target.value }))}
                         placeholder="Uploaded Storage URL or /assets/events/... path"
                         aria-label="Event Image URL"
-                        className="w-full px-3 py-2 rounded-lg bg-[#0A0A0A] border border-white/15 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                        className="admin-input px-3 py-2 text-xs"
                       />
                     </div>
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label htmlFor="event-reg-url" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-reg-url" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Registration URL
                   </label>
                   <input
@@ -920,19 +901,19 @@ export default function AdminEvents() {
                       setFormData((prev) => ({ ...prev, registration_url: e.target.value }))
                     }
                     placeholder="https://forms.gle/..."
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="event-status" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-status" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Status
                   </label>
                   <select
                     id="event-status"
                     value={formData.status}
                     onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value }))}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   >
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
@@ -940,7 +921,7 @@ export default function AdminEvents() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label htmlFor="event-desc" className="block text-xs font-medium text-white/75 mb-1.5">
+                  <label htmlFor="event-desc" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
                     Description
                   </label>
                   <textarea
@@ -949,17 +930,17 @@ export default function AdminEvents() {
                     value={formData.description}
                     onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                     placeholder="Event overview and key highlights..."
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#F05A42]"
+                    className="admin-input px-3.5 py-2.5 text-sm"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[var(--admin-border)]">
                 <button
                   type="button"
                   onClick={closeForm}
                   disabled={saving || uploadingImage}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-white/75 hover:text-white bg-white/[0.06] hover:bg-white/10 transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-sm admin-btn-secondary disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -967,14 +948,14 @@ export default function AdminEvents() {
                   type="button"
                   disabled={saving || uploadingImage}
                   onClick={() => handleSubmit(null, 'draft')}
-                  className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-white/[0.08] hover:bg-white/15 border border-white/15 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-sm admin-btn-secondary disabled:opacity-60"
                 >
                   Save as Draft
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadingImage}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-[#F05A42] hover:bg-[#D84932] text-white transition-colors disabled:opacity-60"
+                  className="px-4 py-2 text-sm admin-btn-primary disabled:opacity-60"
                 >
                   {saving && <Loader2 size={15} className="animate-spin" />}
                   <span>{editingId ? 'Save Changes' : 'Save Event'}</span>

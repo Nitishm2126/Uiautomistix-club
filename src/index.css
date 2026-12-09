@@ -418,6 +418,7 @@
   }
 
   .surface-card-interactive,
+  .admin-card-interactive,
   .btn-brand,
   .btn-ghost,
   .link-pill {
@@ -426,6 +427,7 @@
 
   .surface-card-interactive:hover,
   .surface-card-interactive:active,
+  .admin-card-interactive:hover,
   .btn-brand:active,
   .btn-ghost:active,
   .link-pill:active {
@@ -433,15 +435,227 @@
   }
 }
 
-/* Scoped admin typography scale so marketing fluid H1/H2 do not oversize admin UI */
+/* ============================================================
+   ADMIN SAAS DESIGN SYSTEM — Dark (default) & Light Themes
+   Scoped strictly to .admin-shell; public site stays untouched.
+   ============================================================ */
+.admin-shell {
+  --admin-bg:              #09090B;
+  --admin-sidebar:         #0F0F13;
+  --admin-surface:         #141418;
+  --admin-surface-subtle:  #0C0C10;
+  --admin-surface-hover:   #1C1C22;
+  --admin-border:          rgba(255, 255, 255, 0.085);
+  --admin-border-strong:   rgba(255, 255, 255, 0.15);
+  --admin-divider:         rgba(255, 255, 255, 0.065);
+  --admin-text:            #F4F4F5;
+  --admin-text-secondary:  #A1A1AA;
+  --admin-text-muted:      #71717A;
+  --admin-accent:          #F05A42;
+  --admin-accent-hover:    #DB4831;
+  --admin-accent-soft:     rgba(240, 90, 66, 0.14);
+  --admin-accent-border:   rgba(240, 90, 66, 0.34);
+  --admin-success-bg:      rgba(16, 185, 129, 0.13);
+  --admin-success-border:  rgba(16, 185, 129, 0.28);
+  --admin-success-text:    #6EE7B7;
+  --admin-danger-bg:       rgba(239, 68, 68, 0.12);
+  --admin-danger-border:   rgba(239, 68, 68, 0.28);
+  --admin-danger-text:     #FCA5A5;
+  --admin-info-link:       #38BDF8;
+  --admin-shadow-sm:       0 1px 2px rgba(0, 0, 0, 0.4);
+  --admin-shadow-md:       0 14px 34px rgba(0, 0, 0, 0.52);
+
+  background-color: var(--admin-bg);
+  color: var(--admin-text);
+  font-family: var(--font-body);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html[data-admin-theme="light"] .admin-shell {
+  --admin-bg:              #F4F5F7;
+  --admin-sidebar:         #FFFFFF;
+  --admin-surface:         #FFFFFF;
+  --admin-surface-subtle:  #F8F9FB;
+  --admin-surface-hover:   #EFF1F5;
+  --admin-border:          rgba(15, 23, 42, 0.09);
+  --admin-border-strong:   rgba(15, 23, 42, 0.16);
+  --admin-divider:         rgba(15, 23, 42, 0.07);
+  --admin-text:            #111827;
+  --admin-text-secondary:  #4B5563;
+  --admin-text-muted:      #6B7280;
+  --admin-accent:          #F05A42;
+  --admin-accent-hover:    #D9462E;
+  --admin-accent-soft:     rgba(240, 90, 66, 0.10);
+  --admin-accent-border:   rgba(240, 90, 66, 0.30);
+  --admin-success-bg:      rgba(16, 185, 129, 0.10);
+  --admin-success-border:  rgba(16, 185, 129, 0.30);
+  --admin-success-text:    #047857;
+  --admin-danger-bg:       rgba(239, 68, 68, 0.08);
+  --admin-danger-border:   rgba(239, 68, 68, 0.25);
+  --admin-danger-text:     #B91C1C;
+  --admin-info-link:       #0284C7;
+  --admin-shadow-sm:       0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --admin-shadow-md:       0 14px 34px rgba(15, 23, 42, 0.14);
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  font-family: var(--font-body);
+  color: var(--admin-text);
+}
+
 .admin-shell h1 {
   font-size: 1.5rem;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .admin-shell h2 {
-  font-size: 1.125rem;
-  line-height: 1.3;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.admin-shell h3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
   letter-spacing: -0.01em;
+}
+
+.admin-shell :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+.admin-card {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.admin-card-interactive {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--admin-shadow-sm);
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-card-interactive:hover {
+    border-color: var(--admin-accent-border);
+    transform: translateY(-1px);
+    box-shadow: var(--admin-shadow-md);
+  }
+}
+
+.admin-well {
+  background-color: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.625rem;
+}
+
+.admin-input {
+  width: 100%;
+  background-color: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 0.5rem;
+  color: var(--admin-text);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.admin-input::placeholder {
+  color: var(--admin-text-muted);
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+}
+
+.admin-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--admin-accent);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: background-color 160ms ease, transform 120ms ease, opacity 160ms ease;
+}
+
+.admin-btn-primary:hover:not(:disabled) {
+  background-color: var(--admin-accent-hover);
+}
+
+.admin-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.admin-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border-strong);
+  color: var(--admin-text);
+  font-weight: 500;
+  border-radius: 0.5rem;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.admin-btn-secondary:hover:not(:disabled) {
+  background-color: var(--admin-surface-hover);
+  border-color: var(--admin-accent-border);
+}
+
+.admin-alert-error {
+  background-color: var(--admin-danger-bg);
+  border: 1px solid var(--admin-danger-border);
+  color: var(--admin-danger-text);
+  border-radius: 0.625rem;
+}
+
+.admin-alert-success {
+  background-color: var(--admin-success-bg);
+  border: 1px solid var(--admin-success-border);
+  color: var(--admin-success-text);
+  border-radius: 0.625rem;
+}
+
+.admin-badge-success {
+  background-color: var(--admin-success-bg);
+  border: 1px solid var(--admin-success-border);
+  color: var(--admin-success-text);
+}
+
+.admin-badge-neutral {
+  background-color: var(--admin-surface-subtle);
+  border: 1px solid var(--admin-border-strong);
+  color: var(--admin-text-secondary);
+}
+
+.admin-badge-accent {
+  background-color: var(--admin-accent-soft);
+  border: 1px solid var(--admin-accent-border);
+  color: var(--admin-accent);
+}
+
+.admin-modal-panel {
+  background-color: var(--admin-surface);
+  border: 1px solid var(--admin-border-strong);
+  border-radius: 1rem;
+  box-shadow: var(--admin-shadow-md);
 }

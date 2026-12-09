@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Calendar,
+  CheckCircle2,
   ClipboardList,
   Megaphone,
   UserCog,
@@ -14,6 +15,45 @@ import {
 import { getAllEvents } from '../../services/eventsService'
 import { getAllAnnouncements } from '../../services/announcementsService'
 import { getAllTeamMembers } from '../../services/teamService'
+
+const QUICK_SHORTCUTS = [
+  {
+    label: 'Events',
+    description: 'Create, edit, publish, and manage posters',
+    to: '/admin/events',
+    icon: Calendar,
+  },
+  {
+    label: 'Event Registrations',
+    description: 'Configure per-event registration form links',
+    to: '/admin/event-registrations',
+    icon: ClipboardList,
+  },
+  {
+    label: 'Announcements',
+    description: 'Publish and toggle homepage notices',
+    to: '/admin/announcements',
+    icon: Megaphone,
+  },
+  {
+    label: 'Manage Team',
+    description: 'Update Office Bearers, MAGIC, and SCOPE',
+    to: '/admin/team',
+    icon: UserCog,
+  },
+  {
+    label: 'Club Registrations',
+    description: 'Review and control club membership intake',
+    to: '/admin/club-registrations',
+    icon: Users,
+  },
+  {
+    label: 'Registration Link',
+    description: 'Update the public Join Us form destination',
+    to: '/admin/registration-link',
+    icon: Link2,
+  },
+]
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -74,24 +114,28 @@ export default function AdminDashboard() {
     {
       label: 'Total Events',
       value: stats.totalEvents,
+      hint: 'All recorded club events',
       to: '/admin/events',
       icon: Calendar,
     },
     {
       label: 'Published Events',
       value: stats.publishedEvents,
+      hint: 'Visible on public website',
       to: '/admin/events',
-      icon: Calendar,
+      icon: CheckCircle2,
     },
     {
       label: 'Total Announcements',
       value: stats.totalAnnouncements,
+      hint: 'Active & inactive notices',
       to: '/admin/announcements',
       icon: Megaphone,
     },
     {
       label: 'Team Members',
       value: stats.totalTeamMembers,
+      hint: 'Office, MAGIC & SCOPE',
       to: '/admin/team',
       icon: UserCog,
     },
@@ -99,29 +143,34 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-          Dashboard
-        </h1>
-        <p className="text-sm text-white/55 mt-1">
-          Overview of events, announcements, and registration settings.
-        </p>
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-1">
+        <div>
+          <h1>Dashboard</h1>
+          <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
+            Overview of events, announcements, team directory, and registration settings.
+          </p>
+        </div>
       </div>
 
       {error && (
         <div
           role="alert"
-          className="p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-sm text-red-300"
+          className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error"
         >
           <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
+      {/* Statistics Cards */}
       {loading ? (
-        <div className="py-12 flex items-center justify-center gap-2 text-sm text-white/55">
-          <Loader2 size={18} className="animate-spin text-[#F05A42]" />
-          <span>Loading overview...</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-busy="true">
+          {[0, 1, 2, 3].map((slot) => (
+            <div key={slot} className="admin-card p-5 h-[124px] flex items-center justify-center">
+              <Loader2 size={18} className="animate-spin text-[#F05A42]/70" />
+            </div>
+          ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -131,97 +180,72 @@ export default function AdminDashboard() {
               <Link
                 key={card.label}
                 to={card.to}
-                className="block bg-[#121212] border border-white/[0.08] hover:border-[#F05A42]/45 rounded-xl p-5 transition-colors"
+                className="group admin-card-interactive p-5 flex flex-col justify-between min-h-[124px]"
               >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-medium text-white/60 uppercase tracking-wider">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-xs font-medium text-[var(--admin-text-secondary)] tracking-wide">
                     {card.label}
                   </span>
-                  <Icon size={16} className="text-[#F05A42]" aria-hidden="true" />
+                  <span className="w-8 h-8 rounded-lg bg-[var(--admin-accent-soft)] border border-[var(--admin-accent-border)] flex items-center justify-center flex-shrink-0">
+                    <Icon size={15} className="text-[#F05A42]" strokeWidth={2} aria-hidden="true" />
+                  </span>
                 </div>
-                <p
-                  className="text-3xl font-bold text-white tabular-nums"
-                  style={{ fontFamily: 'var(--font-heading)' }}
-                >
-                  {card.value}
-                </p>
+
+                <div className="mt-3">
+                  <p className="text-[1.875rem] font-bold leading-none text-[var(--admin-text)] tabular-nums tracking-tight">
+                    {card.value}
+                  </p>
+                  <p className="text-[11px] text-[var(--admin-text-muted)] mt-2 truncate">
+                    {card.hint}
+                  </p>
+                </div>
               </Link>
             )
           })}
         </div>
       )}
 
-      {/* Quick Actions */}
-      <div className="bg-[#121212] border border-white/[0.08] rounded-xl p-5">
-        <h2 className="text-base font-semibold text-white mb-3">Quick Management</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <Link
-            to="/admin/events"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <Calendar size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Events
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
-
-          <Link
-            to="/admin/event-registrations"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <ClipboardList size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Event Registrations
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
-
-          <Link
-            to="/admin/announcements"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <Megaphone size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Announcements
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
-
-          <Link
-            to="/admin/team"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <UserCog size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Manage Team
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
-
-          <Link
-            to="/admin/club-registrations"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <Users size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Club Registrations
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
-
-          <Link
-            to="/admin/registration-link"
-            className="flex items-center justify-between gap-2 px-4 py-3 rounded-lg bg-[#0A0A0A] border border-white/[0.08] hover:border-[#F05A42]/45 text-sm font-medium text-white transition-colors"
-          >
-            <span className="flex items-center gap-2">
-              <Link2 size={15} className="text-[#F05A42]" aria-hidden="true" />
-              Registration Link
-            </span>
-            <ArrowRight size={14} className="text-white/45" aria-hidden="true" />
-          </Link>
+      {/* Quick Management Section */}
+      <section aria-labelledby="quick-management-heading" className="admin-card p-5 sm:p-6">
+        <div className="mb-4">
+          <h2 id="quick-management-heading">Quick Management</h2>
+          <p className="text-xs text-[var(--admin-text-muted)] mt-0.5">
+            Direct shortcuts to manage club content and public integrations.
+          </p>
         </div>
-      </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {QUICK_SHORTCUTS.map((shortcut) => {
+            const Icon = shortcut.icon
+            return (
+              <Link
+                key={shortcut.to}
+                to={shortcut.to}
+                className="group flex items-center justify-between gap-3 p-3.5 rounded-lg bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] hover:border-[var(--admin-accent-border)] hover:bg-[var(--admin-surface-hover)] transition-all duration-150"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="w-8 h-8 rounded-lg bg-[var(--admin-accent-soft)] border border-[var(--admin-accent-border)] flex items-center justify-center flex-shrink-0">
+                    <Icon size={15} className="text-[#F05A42]" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-[var(--admin-text)] truncate">
+                      {shortcut.label}
+                    </p>
+                    <p className="text-[11px] text-[var(--admin-text-muted)] truncate mt-0.5">
+                      {shortcut.description}
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight
+                  size={15}
+                  className="text-[var(--admin-text-muted)] group-hover:text-[#F05A42] group-hover:translate-x-0.5 transition-all duration-150 flex-shrink-0"
+                  aria-hidden="true"
+                />
+              </Link>
+            )
+          })}
+        </div>
+      </section>
     </div>
   )
 }

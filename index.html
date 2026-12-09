@@ -8,6 +8,14 @@
     <meta name="theme-color" content="#0A0A0A" />
     <meta name="color-scheme" content="dark" />
     <title>UiAutomistix Sairam</title>
+    <script>
+      try {
+        var t = localStorage.getItem('uiautomistix-admin-theme');
+        document.documentElement.dataset.adminTheme = t === 'light' ? 'light' : 'dark';
+      } catch (e) {
+        document.documentElement.dataset.adminTheme = 'dark';
+      }
+    </script>
     <!-- Google Fonts: Space Grotesk (headings) + Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
