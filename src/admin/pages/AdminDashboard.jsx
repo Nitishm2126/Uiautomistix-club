@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Calendar,
+  Sparkles,
   CheckCircle2,
   ClipboardList,
   Megaphone,
@@ -17,6 +18,12 @@ import { getAllAnnouncements } from '../../services/announcementsService'
 import { getAllTeamMembers } from '../../services/teamService'
 
 const QUICK_SHORTCUTS = [
+  {
+    label: 'Activities',
+    description: 'Manage timeline milestones, years & galleries',
+    to: '/admin/activities',
+    icon: Sparkles,
+  },
   {
     label: 'Events',
     description: 'Create, edit, publish, and manage posters',

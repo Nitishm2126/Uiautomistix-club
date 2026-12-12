@@ -1,22 +1,38 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Cpu, Sparkles, Award, Play, Rocket, X, Calendar, MapPin, ChevronLeft, ChevronRight } from 'lucide-react'
-import { activities } from '../data/activities'
+import {
+  Cpu,
+  Sparkles,
+  Award,
+  Play,
+  Rocket,
+  X,
+  Calendar,
+  MapPin,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  AlertCircle,
+} from 'lucide-react'
+import { activities as staticActivities } from '../data/activities'
+import { getPublishedActivities } from '../services/activitiesService'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
 import { EASE_OUT, revealUp, staggerDelay } from '../components/motion'
 
-const groupedActivities = activities.reduce((acc, activity) => {
-  const { year } = activity
-  if (!acc[year]) acc[year] = []
-  acc[year].push(activity)
-  return acc
-}, {})
+const ICON_MAP = {
+  award: Award,
+  sparkles: Sparkles,
+  cpu: Cpu,
+  rocket: Rocket,
+  play: Play,
+}
 
-const sortedYears = Object.keys(groupedActivities).sort((a, b) => Number(a) - Number(b))
-
-const getIconForActivity = (title) => {
-  const lowerTitle = title.toLowerCase()
+const getIconForActivity = (activity) => {
+  if (activity?.icon && ICON_MAP[activity.icon]) {
+    return ICON_MAP[activity.icon]
+  }
+  const lowerTitle = (activity?.title || '').toLowerCase()
   if (lowerTitle.includes('hack')) return Award
   if (lowerTitle.includes('verse') || lowerTitle.includes('summit')) return Sparkles
   if (lowerTitle.includes('pitch') || lowerTitle.includes('autonomix')) return Cpu
@@ -25,6 +41,13 @@ const getIconForActivity = (title) => {
   if (lowerTitle.includes('inauguration') || lowerTitle.includes('launchpad')) return Rocket
   if (lowerTitle.includes('ctrl') || lowerTitle.includes('agent')) return Cpu
   return Play
+}
+
+function formatFallbackDate(value) {
+  if (!value) return ''
+  const parsed = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return value
+  return parsed.toLocaleDateString('en-GB')
 }
 
 const EVENT_DETAILS = {
@@ -337,8 +360,38 @@ const getEventDetail = (title) => {
   return null
 }
 
+const resolveActivityDetail = (activity) => {
+  if (!activity) return null
+  if (activity.fromSupabase) {
+    const posters = Array.isArray(activity.image_urls) ? activity.image_urls.filter(Boolean) : []
+    const segments =
+      Array.isArray(activity.description_segments) && activity.description_segments.length > 0
+        ? activity.description_segments
+        : activity.description
+        ? [{ text: activity.description }]
+        : []
+    const dateText = activity.date_label || formatFallbackDate(activity.activity_date)
+    const hasContent =
+      posters.length > 0 ||
+      segments.length > 0 ||
+      Boolean(dateText) ||
+      Boolean(activity.venue) ||
+      Boolean(activity.external_url)
+    if (!hasContent) return null
+    return {
+      title: activity.detail_title || activity.title,
+      posters,
+      date: dateText,
+      venue: activity.venue || '',
+      description: segments,
+      externalUrl: activity.external_url || '',
+    }
+  }
+  return getEventDetail(activity.title)
+}
+
 function EventPopup({ activity, onClose }) {
-  const detail = getEventDetail(activity?.title)
+  const detail = resolveActivityDetail(activity)
   const images = detail?.posters?.length
     ? detail.posters
     : detail?.posterUrl
@@ -511,17 +564,33 @@ function EventPopup({ activity, onClose }) {
             )}
           </div>
 
-          <p className="text-sm sm:text-[0.9375rem] leading-[1.7] text-white/[0.74] whitespace-pre-line">
-            {detail.description.map((segment, i) =>
-              segment.bold ? (
-                <strong key={i} className="text-white/95 font-semibold">
-                  {segment.text}
-                </strong>
-              ) : (
-                <span key={i}>{segment.text}</span>
-              )
-            )}
-          </p>
+          {detail.description?.length > 0 && (
+            <p className="text-sm sm:text-[0.9375rem] leading-[1.7] text-white/[0.74] whitespace-pre-line">
+              {detail.description.map((segment, i) =>
+                segment.bold ? (
+                  <strong key={i} className="text-white/95 font-semibold">
+                    {segment.text}
+                  </strong>
+                ) : (
+                  <span key={i}>{segment.text}</span>
+                )
+              )}
+            </p>
+          )}
+
+          {detail.externalUrl && (
+            <div className="mt-4 pt-3.5 border-t border-white/[0.08]">
+              <a
+                href={detail.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-pill focus-ring inline-flex"
+              >
+                <span>View Reference</span>
+                <ExternalLink size={12} aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       </motion.div>
     </motion.div>
@@ -530,8 +599,59 @@ function EventPopup({ activity, onClose }) {
 
 export default function ActivitiesSection() {
   const [selectedActivity, setSelectedActivity] = useState(null)
+  const [activityItems, setActivityItems] = useState([])
+  const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'fallback' | 'error'
+  const [errorMessage, setErrorMessage] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
-  const hasDetail = (title) => Boolean(getEventDetail(title))
+  useEffect(() => {
+    let active = true
+    async function loadActivities() {
+      setStatus('loading')
+      setErrorMessage('')
+
+      const { data, error } = await getPublishedActivities()
+      if (!active) return
+
+      if (error) {
+        if (error.code === 'PGRST205') {
+          setActivityItems(staticActivities)
+          setStatus('fallback')
+          return
+        }
+        setErrorMessage(error.message || 'Unable to load activities right now.')
+        setStatus('error')
+        return
+      }
+
+      setActivityItems(
+        (data || []).map((row) => ({
+          ...row,
+          fromSupabase: true,
+        }))
+      )
+      setStatus('ready')
+    }
+
+    loadActivities()
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
+
+  const { groupedActivities, sortedYears } = useMemo(() => {
+    const grouped = activityItems.reduce((acc, activity) => {
+      const { year } = activity
+      if (!acc[year]) acc[year] = []
+      acc[year].push(activity)
+      return acc
+    }, {})
+
+    const years = Object.keys(grouped).sort((a, b) => Number(a) - Number(b))
+    return { groupedActivities: grouped, sortedYears: years }
+  }, [activityItems])
+
+  const hasDetail = (activity) => Boolean(resolveActivityDetail(activity))
 
   return (
     <section
@@ -547,108 +667,149 @@ export default function ActivitiesSection() {
           headingId="activities-heading"
         />
 
-        <div className="relative">
-          {/* Desktop timeline rail */}
+        {status === 'loading' ? (
+          <div className="space-y-4" aria-busy="true">
+            {[0, 1, 2].map((slot) => (
+              <div
+                key={slot}
+                className="surface-card h-16 animate-pulse bg-[#121212] border border-white/[0.06]"
+              />
+            ))}
+          </div>
+        ) : status === 'error' ? (
           <div
-            className="hidden sm:block absolute left-[88px] md:left-[104px] top-3 bottom-3 w-px bg-white/[0.1]"
-            aria-hidden="true"
-          />
+            role="alert"
+            className="surface-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-red-500/25"
+          >
+            <div className="flex items-start gap-3">
+              <AlertCircle size={18} className="text-[#F64124] flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-semibold text-white">Unable to load activities</p>
+                <p className="text-xs text-white/60 mt-0.5">{errorMessage}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="btn-ghost text-xs px-4 py-2 min-h-[36px] self-start sm:self-auto"
+            >
+              Retry
+            </button>
+          </div>
+        ) : sortedYears.length === 0 ? (
+          <div className="surface-card p-6 text-center">
+            <p className="text-sm font-medium text-white/75">
+              No activities to display at the moment.
+            </p>
+            <p className="text-xs text-white/50 mt-1">
+              Check back soon for club milestones and updates.
+            </p>
+          </div>
+        ) : (
+          <div className="relative">
+            {/* Desktop timeline rail */}
+            <div
+              className="hidden sm:block absolute left-[88px] md:left-[104px] top-3 bottom-3 w-px bg-white/[0.1]"
+              aria-hidden="true"
+            />
 
-          <div className="flex flex-col gap-6 sm:gap-8">
-            {sortedYears.map((year) => {
-              const yearItems = groupedActivities[year]
+            <div className="flex flex-col gap-6 sm:gap-8">
+              {sortedYears.map((year) => {
+                const yearItems = groupedActivities[year]
 
-              return (
-                <div
-                  key={year}
-                  className="flex flex-col sm:flex-row relative gap-3 sm:gap-7"
-                >
-                  {/* Year column */}
-                  <div className="flex sm:flex-col items-center sm:items-end justify-start sm:w-[76px] md:w-[92px] flex-shrink-0 relative z-10 gap-2.5">
-                    <div
-                      className="hidden sm:block absolute right-[-17px] top-[9px] w-2.5 h-2.5 rounded-full bg-[#0A0A0A] border-2 border-[#F64124]"
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="sm:hidden w-2 h-2 rounded-full bg-[#F64124] flex-shrink-0"
-                      aria-hidden="true"
-                    />
-                    <h3
-                      className="text-white font-bold tabular-nums"
-                      style={{ fontSize: 'clamp(1.25rem, 2.2vw, 1.5rem)', lineHeight: 1 }}
-                    >
-                      {year}
-                    </h3>
-                    <div className="sm:hidden flex-1 h-px bg-white/[0.08]" aria-hidden="true" />
-                  </div>
+                return (
+                  <div
+                    key={year}
+                    className="flex flex-col sm:flex-row relative gap-3 sm:gap-7"
+                  >
+                    {/* Year column */}
+                    <div className="flex sm:flex-col items-center sm:items-end justify-start sm:w-[76px] md:w-[92px] flex-shrink-0 relative z-10 gap-2.5">
+                      <div
+                        className="hidden sm:block absolute right-[-17px] top-[9px] w-2.5 h-2.5 rounded-full bg-[#0A0A0A] border-2 border-[#F64124]"
+                        aria-hidden="true"
+                      />
+                      <span
+                        className="sm:hidden w-2 h-2 rounded-full bg-[#F64124] flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                      <h3
+                        className="text-white font-bold tabular-nums"
+                        style={{ fontSize: 'clamp(1.25rem, 2.2vw, 1.5rem)', lineHeight: 1 }}
+                      >
+                        {year}
+                      </h3>
+                      <div className="sm:hidden flex-1 h-px bg-white/[0.08]" aria-hidden="true" />
+                    </div>
 
-                  {/* Activity cards */}
-                  <div className="flex-1 flex flex-col gap-2.5 sm:gap-3 sm:pl-4 min-w-0">
-                    {yearItems.map((activity, itemIdx) => {
-                      const Icon = getIconForActivity(activity.title)
-                      const clickable = hasDetail(activity.title)
+                    {/* Activity cards */}
+                    <div className="flex-1 flex flex-col gap-2.5 sm:gap-3 sm:pl-4 min-w-0">
+                      {yearItems.map((activity, itemIdx) => {
+                        const Icon = getIconForActivity(activity)
+                        const clickable = hasDetail(activity)
+                        const itemKey = activity.id || `${year}-${activity.title}`
 
-                      const cardInner = (
-                        <div className="flex items-center gap-3 sm:gap-4 w-full min-w-0">
-                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0">
-                            <Icon size={17} color="#F64124" strokeWidth={1.85} aria-hidden="true" />
-                          </div>
-
-                          <div className="flex-1 min-w-0 text-left">
-                            <span className="block text-[11px] font-medium uppercase tracking-[0.06em] text-white/45">
-                              {year} Activity
-                            </span>
-                            <h4 className="text-[0.9375rem] sm:text-base font-semibold text-white leading-snug mt-0.5 break-words">
-                              {activity.title}
-                            </h4>
-                          </div>
-
-                          {clickable && (
-                            <div className="flex items-center gap-1 flex-shrink-0 text-xs font-medium text-[#F64124]">
-                              <span className="hidden sm:inline">Details</span>
-                              <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+                        const cardInner = (
+                          <div className="flex items-center gap-3 sm:gap-4 w-full min-w-0">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center flex-shrink-0">
+                              <Icon size={17} color="#F64124" strokeWidth={1.85} aria-hidden="true" />
                             </div>
-                          )}
-                        </div>
-                      )
 
-                      if (clickable) {
+                            <div className="flex-1 min-w-0 text-left">
+                              <span className="block text-[11px] font-medium uppercase tracking-[0.06em] text-white/45">
+                                {year} Activity
+                              </span>
+                              <h4 className="text-[0.9375rem] sm:text-base font-semibold text-white leading-snug mt-0.5 break-words">
+                                {activity.title}
+                              </h4>
+                            </div>
+
+                            {clickable && (
+                              <div className="flex items-center gap-1 flex-shrink-0 text-xs font-medium text-[#F64124]">
+                                <span className="hidden sm:inline">Details</span>
+                                <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+                              </div>
+                            )}
+                          </div>
+                        )
+
+                        if (clickable) {
+                          return (
+                            <motion.button
+                              key={itemKey}
+                              type="button"
+                              {...revealUp(staggerDelay(itemIdx, 0.03))}
+                              onClick={() => setSelectedActivity(activity)}
+                              aria-label={`View details for ${activity.title}`}
+                              className="surface-card-interactive w-full text-left p-3.5 sm:px-5 sm:py-4 focus-ring"
+                            >
+                              {cardInner}
+                            </motion.button>
+                          )
+                        }
+
                         return (
-                          <motion.button
-                            key={activity.title}
-                            type="button"
+                          <motion.div
+                            key={itemKey}
                             {...revealUp(staggerDelay(itemIdx, 0.03))}
-                            onClick={() => setSelectedActivity(activity)}
-                            aria-label={`View details for ${activity.title}`}
-                            className="surface-card-interactive w-full text-left p-3.5 sm:px-5 sm:py-4 focus-ring"
+                            className="surface-card w-full p-3.5 sm:px-5 sm:py-4"
                           >
                             {cardInner}
-                          </motion.button>
+                          </motion.div>
                         )
-                      }
-
-                      return (
-                        <motion.div
-                          key={activity.title}
-                          {...revealUp(staggerDelay(itemIdx, 0.03))}
-                          className="surface-card w-full p-3.5 sm:px-5 sm:py-4"
-                        >
-                          {cardInner}
-                        </motion.div>
-                      )
-                    })}
+                      })}
+                    </div>
                   </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <AnimatePresence>
         {selectedActivity && (
           <EventPopup
-            key={selectedActivity.title}
+            key={selectedActivity.id || selectedActivity.title}
             activity={selectedActivity}
             onClose={() => setSelectedActivity(null)}
           />

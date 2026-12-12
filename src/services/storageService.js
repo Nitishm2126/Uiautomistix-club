@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase'
 
 export const EVENT_IMAGES_BUCKET = 'event-images'
 export const TEAM_PHOTOS_BUCKET = 'team-photos'
+export const ACTIVITY_IMAGES_BUCKET = 'activity-images'
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -167,6 +168,19 @@ export async function uploadTeamPhoto(file, section = 'general', options = {}) {
     folder: normalizedSection,
     file,
     defaultBaseName: 'avatar',
+    onProgress: options.onProgress,
+  })
+}
+
+/**
+ * Upload an activity poster/image to Supabase Storage (`activity-images` bucket).
+ */
+export async function uploadActivityImage(file, options = {}) {
+  return uploadImageToBucket({
+    bucket: ACTIVITY_IMAGES_BUCKET,
+    folder: 'activities',
+    file,
+    defaultBaseName: 'activity',
     onProgress: options.onProgress,
   })
 }

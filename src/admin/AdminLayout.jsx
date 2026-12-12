@@ -3,6 +3,7 @@ import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
   Calendar,
+  Sparkles,
   ClipboardList,
   Megaphone,
   UserCog,
@@ -21,6 +22,7 @@ import { useAdminTheme } from './theme/useAdminTheme'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
+  { label: 'Activities', to: '/admin/activities', icon: Sparkles },
   { label: 'Events', to: '/admin/events', icon: Calendar },
   { label: 'Event Registrations', to: '/admin/event-registrations', icon: ClipboardList },
   { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
