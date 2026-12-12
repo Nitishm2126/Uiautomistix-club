@@ -457,7 +457,7 @@ function EventPopup({ activity, onClose }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 8 }}
         transition={{ duration: 0.22, ease: EASE_OUT }}
-        className="relative w-full max-w-[740px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+        className="relative w-full max-w-[820px] max-h-[92dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Fixed Header — Year, Counter & Close Button */}
@@ -482,17 +482,17 @@ function EventPopup({ activity, onClose }) {
           </button>
         </div>
 
-        {/* Stable Image Viewer Stage (never shifts height across slides) */}
+        {/* Full-poster Image Viewer Stage (object-fit: contain preserves complete poster without cropping) */}
         {images.length > 0 && (
           <div className="flex-shrink-0 flex flex-col bg-[#090909] border-b border-white/[0.08] select-none">
-            <div className="w-full h-[clamp(200px,36dvh,360px)] p-3 sm:p-4 flex items-center justify-center">
+            <div className="w-full h-[clamp(240px,48dvh,500px)] p-2 sm:p-3 flex items-center justify-center">
               <MediaFrame
                 src={images[currentImageIdx]}
                 alt={`Poster ${currentImageIdx + 1} for ${activity.title}`}
                 fit="contain"
                 loading="eager"
                 className="w-full h-full"
-                imgClassName="rounded-md"
+                imgClassName="rounded-md !w-full !h-full"
               />
             </div>
 

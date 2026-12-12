@@ -15,6 +15,7 @@ import {
   ExternalLink,
   Sun,
   Moon,
+  Trophy,
 } from 'lucide-react'
 import { signOut } from '../services/authService'
 import { useAuth } from '../hooks/useAuth'
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { label: 'Event Registrations', to: '/admin/event-registrations', icon: ClipboardList },
   { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
   { label: 'Manage Team', to: '/admin/team', icon: UserCog },
+  { label: 'Global Recognition', to: '/admin/global-recognition', icon: Trophy },
   { label: 'Club Registrations', to: '/admin/club-registrations', icon: Users },
   { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
 ]

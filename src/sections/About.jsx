@@ -1,9 +1,26 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { Eye, Target, CheckCircle2, Bot, Layers, Zap, Trophy, ExternalLink, X } from 'lucide-react'
+import {
+  Eye,
+  Target,
+  CheckCircle2,
+  Bot,
+  Layers,
+  Zap,
+  Trophy,
+  ExternalLink,
+  X,
+  Loader2,
+  Image as ImageIcon,
+} from 'lucide-react'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
 import { EASE_OUT, VIEWPORT_ONCE, revealUp, staggerDelay } from '../components/motion'
+import { getPublicRecognition } from '../services/recognitionService'
+import {
+  DEFAULT_RECOGNITION_SETTINGS,
+  LEGACY_RECOGNITION_ENTRIES,
+} from '../data/legacyRecognitionMigration'
 
 const VISION_TEXT =
   'To empower students to explore and master automation technologies through UiPath, fostering innovative thinking and practical problem-solving in real-world processes. We aim to create a community where automation drives efficiency, creativity, and positive impact across industries and society.'
@@ -34,22 +51,14 @@ const OBJECTIVES = [
   'To support the development of innovative automation projects addressing business and societal challenges.',
 ]
 
-const GLOBAL_CHAMPIONS = [
-  { name: 'Shanthini .D', year: '2022 – 2023' },
-  { name: 'Hemanth .M', year: '2023 – 2024' },
-  { name: 'Aishvarya .R', year: '2024 – 2025' },
-  { name: 'Balamurugan .S', year: '2025 – 2026' },
-  { name: 'Prithyanka SJ', year: '2026 – 2027', current: true },
-]
-
 const TIMELINE_STAGGER = 0.08
 
 /**
- * ChampionsTimeline — Sequential scroll-triggered reveal for the 5 Global Champions.
+ * ChampionsTimeline — Sequential scroll-triggered reveal for the Global Champions.
  * Uses a single IntersectionObserver (once: true) on the timeline container so all
  * entries, markers, and connecting line segments cascade cleanly without layout shifts.
  */
-function ChampionsTimeline() {
+function ChampionsTimeline({ champions = [] }) {
   const timelineRef = useRef(null)
   const isInView = useInView(timelineRef, { once: true, amount: 0.2 })
   const shouldReduceMotion = useReducedMotion()
@@ -66,16 +75,25 @@ function ChampionsTimeline() {
 
   const offsetY = shouldReduceMotion ? 0 : isMobile ? 10 : 14
 
+  if (champions.length === 0) {
+    return (
+      <p className="text-sm text-white/50 py-3">
+        No champion entries available yet.
+      </p>
+    )
+  }
+
   return (
     <ol
       ref={timelineRef}
       aria-label="Student Developer Champions Timeline"
       className="flex flex-col"
     >
-      {GLOBAL_CHAMPIONS.map((champ, idx) => {
+      {champions.map((champ, idx) => {
         const isFirst = idx === 0
-        const isLast = idx === GLOBAL_CHAMPIONS.length - 1
-        const showSeparator = idx < GLOBAL_CHAMPIONS.length - 2
+        const isLast = idx === champions.length - 1
+        const nextChamp = champions[idx + 1]
+        const showSeparator = idx < champions.length - 1 && !champ.current && !nextChamp?.current
         const entryDelay = shouldReduceMotion
           ? 0
           : idx * TIMELINE_STAGGER + (champ.current ? 0.03 : 0)
@@ -83,7 +101,7 @@ function ChampionsTimeline() {
 
         return (
           <li
-            key={champ.name}
+            key={champ.id || `${champ.year}-${champ.name}`}
             className={`relative flex items-center gap-2.5 sm:gap-3 px-2.5 sm:px-3 min-h-[58px] sm:h-12 ${
               showSeparator ? 'border-b border-white/[0.07]' : ''
             }`}
@@ -259,6 +277,50 @@ function ChampionsTimeline() {
 
 export default function AboutSection() {
   const [isPosterModalOpen, setIsPosterModalOpen] = useState(false)
+  const [recognitionLoading, setRecognitionLoading] = useState(true)
+  const [recognitionStatus, setRecognitionStatus] = useState('loading')
+  const [recognitionSettings, setRecognitionSettings] = useState(DEFAULT_RECOGNITION_SETTINGS)
+  const [recognitionEntries, setRecognitionEntries] = useState(LEGACY_RECOGNITION_ENTRIES)
+
+  useEffect(() => {
+    let active = true
+
+    async function fetchRecognition() {
+      setRecognitionLoading(true)
+      const res = await getPublicRecognition()
+      if (!active) return
+
+      setRecognitionStatus(res.status)
+      if (res.status === 'published' || res.status === 'fallback') {
+        setRecognitionSettings(res.settings || DEFAULT_RECOGNITION_SETTINGS)
+        setRecognitionEntries(res.entries || [])
+      } else {
+        setRecognitionSettings(null)
+        setRecognitionEntries([])
+      }
+      setRecognitionLoading(false)
+    }
+
+    fetchRecognition()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const mappedChampions = (recognitionEntries || []).map((item) => ({
+    id: item.id,
+    name: item.student_name,
+    year: item.academic_year,
+    current: Boolean(item.is_current),
+  }))
+
+  const activeHeading = recognitionSettings?.heading || DEFAULT_RECOGNITION_SETTINGS.heading
+  const activeEyebrow =
+    (recognitionSettings?.eyebrow || DEFAULT_RECOGNITION_SETTINGS.eyebrow).toUpperCase()
+  const activeDescription =
+    recognitionSettings?.description ?? DEFAULT_RECOGNITION_SETTINGS.description
+  const activePosterUrl = recognitionSettings?.poster_url || ''
+  const showGlobalRecognition = recognitionStatus !== 'unpublished'
 
   const handleKeyDown = useCallback((e) => {
     if (e.key === 'Escape') setIsPosterModalOpen(false)
@@ -381,77 +443,100 @@ export default function AboutSection() {
           </div>
 
           {/* ── 5TH CONSECUTIVE YEAR ON THE GLOBAL STAGE ── */}
-          <motion.article
-            {...revealUp(0.06)}
-            aria-labelledby="global-recognition-heading"
-            className="relative overflow-hidden rounded-2xl border border-[#F64124]/30 p-4 sm:p-8 lg:p-10"
-            style={{
-              background:
-                'radial-gradient(ellipse 75% 65% at 12% 10%, rgba(246, 65, 36, 0.08) 0%, transparent 65%), #0B0B0B',
-            }}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1px_minmax(300px,380px)] xl:grid-cols-[minmax(0,1fr)_1px_400px] gap-7 lg:gap-9 xl:gap-11 items-center">
-              {/* Left Column: Eyebrow, Heading, Description & Champions Timeline */}
-              <div className="min-w-0">
-                <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#F64124] mb-2.5">
-                  GLOBAL RECOGNITION
-                </p>
+          {showGlobalRecognition && (
+            <motion.article
+              {...revealUp(0.06)}
+              aria-labelledby="global-recognition-heading"
+              className="relative overflow-hidden rounded-2xl border border-[#F64124]/30 p-4 sm:p-8 lg:p-10"
+              style={{
+                background:
+                  'radial-gradient(ellipse 75% 65% at 12% 10%, rgba(246, 65, 36, 0.08) 0%, transparent 65%), #0B0B0B',
+              }}
+            >
+              {recognitionLoading ? (
+                <div className="min-h-[280px] flex flex-col items-center justify-center gap-3 text-white/60">
+                  <Loader2 size={24} className="animate-spin text-[#F64124]" aria-hidden="true" />
+                  <span className="text-xs tracking-wide uppercase">
+                    Loading Global Recognition...
+                  </span>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1px_minmax(300px,380px)] xl:grid-cols-[minmax(0,1fr)_1px_400px] gap-7 lg:gap-9 xl:gap-11 items-center">
+                  {/* Left Column: Eyebrow, Heading, Description & Champions Timeline */}
+                  <div className="min-w-0">
+                    <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-[#F64124] mb-2.5">
+                      {activeEyebrow}
+                    </p>
 
-                <h3
-                  id="global-recognition-heading"
-                  className="text-white font-bold mb-3.5"
-                  style={{
-                    fontSize: 'clamp(1.45rem, 2.8vw, 2.15rem)',
-                    lineHeight: 1.18,
-                    letterSpacing: '-0.025em',
-                  }}
-                >
-                  5th Consecutive Year on the Global Stage!
-                </h3>
+                    <h3
+                      id="global-recognition-heading"
+                      className="text-white font-bold mb-3.5"
+                      style={{
+                        fontSize: 'clamp(1.45rem, 2.8vw, 2.15rem)',
+                        lineHeight: 1.18,
+                        letterSpacing: '-0.025em',
+                      }}
+                    >
+                      {activeHeading}
+                    </h3>
 
-                <p className="text-sm sm:text-[0.95rem] leading-[1.7] text-white/[0.72] mb-6 max-w-[58ch]">
-                  Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
-                </p>
+                    {activeDescription && (
+                      <p className="text-sm sm:text-[0.95rem] leading-[1.7] text-white/[0.72] mb-6 max-w-[58ch]">
+                        {activeDescription}
+                      </p>
+                    )}
 
-                {/* Champions Timeline */}
-                <ChampionsTimeline />
-              </div>
+                    {/* Champions Timeline */}
+                    <ChampionsTimeline champions={mappedChampions} />
+                  </div>
 
-              {/* Subtle Vertical Divider (Desktop) / Horizontal Divider (Mobile & Tablet) */}
-              <div className="hidden lg:block w-px h-full min-h-[340px] bg-white/[0.08]" aria-hidden="true" />
-              <div className="lg:hidden h-px w-full bg-white/[0.08]" aria-hidden="true" />
-
-              {/* Right Column: Framed Global Stage Poster */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={VIEWPORT_ONCE}
-                transition={{ duration: 0.35, delay: 0.08, ease: EASE_OUT }}
-                className="w-full max-w-[360px] lg:max-w-none mx-auto"
-              >
-                <button
-                  type="button"
-                  onClick={() => setIsPosterModalOpen(true)}
-                  aria-label="Open UiPath Global Stage Poster in lightbox"
-                  className="block w-full rounded-xl overflow-hidden border border-white/[0.12] bg-[#090909] p-2 sm:p-2.5 transition-colors duration-200 hover:border-[#F64124]/45 focus-ring active:scale-[0.99]"
-                >
-                  <MediaFrame
-                    src="/assets/events/global-stage-champions.jpg"
-                    alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
-                    fit="contain"
-                    className="w-full aspect-[724/1024]"
-                    imgClassName="rounded-lg"
+                  {/* Subtle Vertical Divider (Desktop) / Horizontal Divider (Mobile & Tablet) */}
+                  <div
+                    className="hidden lg:block w-px h-full min-h-[340px] bg-white/[0.08]"
+                    aria-hidden="true"
                   />
-                </button>
-              </motion.div>
-            </div>
-          </motion.article>
+                  <div className="lg:hidden h-px w-full bg-white/[0.08]" aria-hidden="true" />
+
+                  {/* Right Column: Framed Global Stage Poster */}
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={VIEWPORT_ONCE}
+                    transition={{ duration: 0.35, delay: 0.08, ease: EASE_OUT }}
+                    className="w-full max-w-[360px] lg:max-w-none mx-auto"
+                  >
+                    {activePosterUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => setIsPosterModalOpen(true)}
+                        aria-label="Open UiPath Global Stage Poster in lightbox"
+                        className="block w-full rounded-xl overflow-hidden border border-white/[0.12] bg-[#090909] p-2 sm:p-2.5 transition-colors duration-200 hover:border-[#F64124]/45 focus-ring active:scale-[0.99]"
+                      >
+                        <MediaFrame
+                          src={activePosterUrl}
+                          alt={`Student Developer Champions - ${activeHeading}`}
+                          fit="contain"
+                          className="w-full aspect-[724/1024]"
+                          imgClassName="rounded-lg !w-full !h-full"
+                        />
+                      </button>
+                    ) : (
+                      <div className="w-full aspect-[724/1024] rounded-xl border border-white/[0.1] bg-[#090909] flex flex-col items-center justify-center gap-2 text-white/35 p-6 text-center">
+                        <ImageIcon size={28} aria-hidden="true" />
+                        <span className="text-xs">Recognition poster unavailable</span>
+                      </div>
+                    )}
+                  </motion.div>
+                </div>
+              )}
+            </motion.article>
+          )}
         </div>
       </div>
 
       {/* ── Poster Lightbox Modal ── */}
       <AnimatePresence>
-        {isPosterModalOpen && (
+        {isPosterModalOpen && showGlobalRecognition && activePosterUrl && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -468,7 +553,7 @@ export default function AboutSection() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="relative w-full max-w-[560px] max-h-[90dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+              className="relative w-full max-w-[680px] max-h-[92dvh] bg-[#131313] border border-white/[0.12] rounded-2xl overflow-hidden flex flex-col shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Top Bar */}
@@ -486,7 +571,7 @@ export default function AboutSection() {
 
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <a
-                    href="/assets/events/global-stage-champions.jpg"
+                    href={activePosterUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open full resolution poster in new browser tab"
@@ -508,25 +593,23 @@ export default function AboutSection() {
               </div>
 
               {/* Stable Image Stage */}
-              <div className="flex-shrink-0 w-full h-[clamp(240px,48dvh,460px)] bg-[#090909] p-3 sm:p-4 border-b border-white/[0.08] flex items-center justify-center">
+              <div className="flex-shrink-0 w-full h-[clamp(260px,52dvh,500px)] bg-[#090909] p-2 sm:p-3 border-b border-white/[0.08] flex items-center justify-center">
                 <MediaFrame
-                  src="/assets/events/global-stage-champions.jpg"
-                  alt="Student Developer Champions - 5th Consecutive Year on the Global Stage"
+                  src={activePosterUrl}
+                  alt={`Student Developer Champions - ${activeHeading}`}
                   fit="contain"
                   loading="eager"
                   className="w-full h-full"
-                  imgClassName="rounded-lg"
+                  imgClassName="rounded-lg !w-full !h-full"
                 />
               </div>
 
               {/* Scrollable Description Area */}
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 text-left">
-                <h4 className="text-white font-semibold mb-1.5">
-                  5th Consecutive Year on the Global Stage!
-                </h4>
-                <p className="text-sm leading-relaxed text-white/[0.72]">
-                  Our Student Developer Champions continue to shine on the global stage through the UiPath Community, showcasing excellence in automation, innovation, and technology for the fifth consecutive year.
-                </p>
+                <h4 className="text-white font-semibold mb-1.5">{activeHeading}</h4>
+                {activeDescription && (
+                  <p className="text-sm leading-relaxed text-white/[0.72]">{activeDescription}</p>
+                )}
               </div>
             </motion.div>
           </motion.div>

@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 export const EVENT_IMAGES_BUCKET = 'event-images'
 export const TEAM_PHOTOS_BUCKET = 'team-photos'
 export const ACTIVITY_IMAGES_BUCKET = 'activity-images'
+export const RECOGNITION_IMAGES_BUCKET = 'recognition-images'
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -181,6 +182,19 @@ export async function uploadActivityImage(file, options = {}) {
     folder: 'activities',
     file,
     defaultBaseName: 'activity',
+    onProgress: options.onProgress,
+  })
+}
+
+/**
+ * Upload a Global Recognition poster image to Supabase Storage (`recognition-images` bucket).
+ */
+export async function uploadRecognitionImage(file, options = {}) {
+  return uploadImageToBucket({
+    bucket: RECOGNITION_IMAGES_BUCKET,
+    folder: 'global-recognition',
+    file,
+    defaultBaseName: 'recognition-poster',
     onProgress: options.onProgress,
   })
 }

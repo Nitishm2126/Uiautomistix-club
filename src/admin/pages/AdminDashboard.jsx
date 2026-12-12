@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Loader2,
   AlertCircle,
+  Trophy,
 } from 'lucide-react'
 import { getAllEvents } from '../../services/eventsService'
 import { getAllAnnouncements } from '../../services/announcementsService'
@@ -47,6 +48,12 @@ const QUICK_SHORTCUTS = [
     description: 'Update Office Bearers, MAGIC, and SCOPE',
     to: '/admin/team',
     icon: UserCog,
+  },
+  {
+    label: 'Global Recognition',
+    description: 'Manage Global Stage champions & poster',
+    to: '/admin/global-recognition',
+    icon: Trophy,
   },
   {
     label: 'Club Registrations',
