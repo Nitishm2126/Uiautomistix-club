@@ -181,13 +181,17 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile, theme, on
           </div>
         )}
 
-        <Link
-          to="/"
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onCloseMobile?.()}
+          aria-label="View Public Website (opens in new tab)"
           className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] bg-[var(--admin-surface-subtle)] hover:bg-[var(--admin-surface-hover)] border border-[var(--admin-border)] transition-colors duration-150"
         >
           <span>View Public Website</span>
           <ExternalLink size={13} aria-hidden="true" />
-        </Link>
+        </a>
       </div>
     </div>
   )

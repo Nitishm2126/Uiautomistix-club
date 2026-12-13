@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, Link } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Loader2, Sun, Moon } from 'lucide-react'
+import { AlertCircle, ArrowLeft, Loader2, Sun, Moon, Eye, EyeOff } from 'lucide-react'
 import { signIn, signOut, verifyAdminUser } from '../../services/authService'
 import { useAuth } from '../../hooks/useAuth'
 import { useAdminTheme } from '../theme/useAdminTheme'
@@ -8,6 +8,7 @@ import { useAdminTheme } from '../theme/useAdminTheme'
 export default function AdminLogin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
@@ -149,17 +150,37 @@ export default function AdminLogin() {
               >
                 Password
               </label>
-              <input
-                id="admin-login-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                disabled={submitting}
-                required
-                className="admin-input px-3.5 py-2.5 text-sm disabled:opacity-50"
-              />
+              <div className="relative">
+                <input
+                  id="admin-login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  disabled={submitting}
+                  required
+                  className="admin-input w-full px-3.5 py-2.5 pr-10 text-sm disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  disabled={submitting}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className={`absolute inset-y-0 right-0 flex items-center justify-center w-10 rounded-r-lg transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:text-[#F05A42] ${
+                    showPassword
+                      ? 'text-[#F05A42]'
+                      : 'text-[var(--admin-text-muted)] hover:text-[#F05A42]'
+                  }`}
+                >
+                  {showPassword ? (
+                    <EyeOff size={16} strokeWidth={1.9} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} strokeWidth={1.9} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <button
