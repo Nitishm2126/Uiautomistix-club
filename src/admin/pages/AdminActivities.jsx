@@ -19,6 +19,10 @@ import {
   Play,
   ArrowLeft,
   ArrowRight,
+  Save,
+  Link2,
+  Calendar,
+  MapPin,
 } from 'lucide-react'
 import {
   getAllActivities,
@@ -27,6 +31,9 @@ import {
   deleteActivity,
   migrateLegacyActivities,
   migrateActivityImagesToStorage,
+  syncEventsIntoActivities,
+  isUpcomingActivity,
+  hasConsolidationColumns,
 } from '../../services/activitiesService'
 import {
   ACTIVITY_IMAGES_BUCKET,
@@ -60,6 +67,8 @@ function getDefaultForm(nextOrder = 1) {
     icon: 'award',
     description: '',
     external_url: '',
+    registration_url: '',
+    program_status: 'auto',
     display_order: nextOrder,
     is_published: true,
     image_urls: [],
@@ -73,6 +82,9 @@ function buildActivityKey(item) {
 export default function AdminActivities() {
   const [activities, setActivities] = useState([])
   const [yearFilter, setYearFilter] = useState('all')
+  const [viewMode, setViewMode] = useState('programs') // 'programs' | 'registrations'
+  const [regDrafts, setRegDrafts] = useState({})
+  const [savingRegId, setSavingRegId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
@@ -80,6 +92,7 @@ export default function AdminActivities() {
   const [uploadNotice, setUploadNotice] = useState('')
   const [migrating, setMigrating] = useState(false)
   const [migratingImages, setMigratingImages] = useState(false)
+  const [syncingEvents, setSyncingEvents] = useState(false)
   const [migrationProgress, setMigrationProgress] = useState(null)
 
   const [error, setError] = useState('')
@@ -94,6 +107,14 @@ export default function AdminActivities() {
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)
   const stagedUploadsRef = useRef([])
 
+  const buildDraftsMap = (rows) => {
+    const drafts = {}
+    ;(rows || []).forEach((row) => {
+      drafts[row.id] = row.registration_url || ''
+    })
+    return drafts
+  }
+
   const loadActivities = async () => {
     setLoading(true)
     setError('')
@@ -105,7 +126,9 @@ export default function AdminActivities() {
           : fetchError.message || 'Failed to load activities.'
       )
     } else {
-      setActivities(data || [])
+      const list = data || []
+      setActivities(list)
+      setRegDrafts(buildDraftsMap(list))
     }
     setLoading(false)
   }
@@ -122,7 +145,9 @@ export default function AdminActivities() {
             : fetchError.message || 'Failed to load activities.'
         )
       } else {
-        setActivities(data || [])
+        const list = data || []
+        setActivities(list)
+        setRegDrafts(buildDraftsMap(list))
       }
       setLoading(false)
     }
@@ -163,10 +188,17 @@ export default function AdminActivities() {
 
   const openCreateForm = () => {
     stagedUploadsRef.current = []
-    const defaultYear = yearFilter === 'all' ? new Date().getFullYear() : Number(yearFilter)
+    const defaultYear =
+      yearFilter === 'all' || yearFilter === 'upcoming' || yearFilter === 'completed'
+        ? new Date().getFullYear()
+        : Number(yearFilter)
     setEditingId(null)
     setEditingSource(null)
-    setFormData({ ...getDefaultForm(getNextOrderForYear(defaultYear)), year: defaultYear })
+    setFormData({
+      ...getDefaultForm(getNextOrderForYear(defaultYear)),
+      year: defaultYear,
+      program_status: yearFilter === 'upcoming' ? 'upcoming' : 'auto',
+    })
     setManualImageInput('')
     setUploadProgress(0)
     setUploadNotice('')
@@ -191,6 +223,8 @@ export default function AdminActivities() {
       icon: item.icon || 'award',
       description: item.description || '',
       external_url: item.external_url || '',
+      registration_url: item.registration_url || '',
+      program_status: item.program_status || 'auto',
       display_order: Number.isFinite(Number(item.display_order)) ? Number(item.display_order) : 1,
       is_published: item.is_published !== false,
       image_urls: Array.isArray(item.image_urls) ? [...item.image_urls] : [],
@@ -319,6 +353,12 @@ export default function AdminActivities() {
       return
     }
 
+    const registrationUrl = formData.registration_url.trim()
+    if (registrationUrl && !/^https?:\/\//i.test(registrationUrl)) {
+      setModalError('Registration URL must start with http:// or https://')
+      return
+    }
+
     const trimmedDesc = formData.description.trim()
     const parsedOrder = Number.parseInt(String(formData.display_order), 10)
     const displayOrder = Number.isFinite(parsedOrder) && parsedOrder >= 0 ? parsedOrder : 1
@@ -347,6 +387,8 @@ export default function AdminActivities() {
       description_segments: preserveSegments,
       image_urls: cleanImages,
       external_url: externalUrl || null,
+      registration_url: registrationUrl || null,
+      program_status: formData.program_status || 'auto',
       display_order: displayOrder,
       is_published: isPublished,
     }
@@ -464,10 +506,66 @@ export default function AdminActivities() {
     }
   }
 
+  const handleSyncFromEvents = async () => {
+    setError('')
+    setSuccess('')
+    setSyncingEvents(true)
+    const { insertedCount, updatedCount, skippedCount, error: syncErr } =
+      await syncEventsIntoActivities()
+    setSyncingEvents(false)
+
+    if (syncErr) {
+      setError(syncErr.message || 'Failed to sync records from public.events.')
+      return
+    }
+
+    if (insertedCount === 0 && updatedCount === 0) {
+      setSuccess(`All ${skippedCount} records from public.events are already synced in Activities.`)
+    } else {
+      setSuccess(
+        `Synced public.events into Activities (${insertedCount} added, ${updatedCount} venues/links enriched, ${skippedCount} unchanged).`
+      )
+      await loadActivities()
+    }
+  }
+
+  const handleSaveRegUrl = async (activity) => {
+    setError('')
+    setSuccess('')
+    const nextUrl = (regDrafts[activity.id] || '').trim()
+
+    if (nextUrl && !/^https?:\/\//i.test(nextUrl)) {
+      setError(`Registration URL for "${activity.title}" must start with http:// or https://`)
+      return
+    }
+
+    setSavingRegId(activity.id)
+    const { error: updErr } = await updateActivity(activity.id, {
+      registration_url: nextUrl || null,
+    })
+    setSavingRegId(null)
+
+    if (updErr) {
+      setError(updErr.message || 'Failed to save registration URL.')
+      return
+    }
+
+    setActivities((prev) =>
+      prev.map((row) =>
+        row.id === activity.id ? { ...row, registration_url: nextUrl || null } : row
+      )
+    )
+    setSuccess(`Registration link updated for "${activity.title}".`)
+  }
+
   const existingKeys = new Set(activities.map(buildActivityKey))
   const missingLegacyCount = LEGACY_ACTIVITIES.filter(
     (item) => !existingKeys.has(buildActivityKey(item))
   ).length
+
+  const supportsConsolidation = hasConsolidationColumns(activities)
+  const upcomingCount = activities.filter((item) => isUpcomingActivity(item)).length
+  const configuredRegCount = activities.filter((item) => Boolean(item.registration_url?.trim())).length
 
   const localImageActivitiesCount = activities.filter((row) =>
     Array.isArray(row.image_urls)
@@ -479,9 +577,12 @@ export default function AdminActivities() {
     (a, b) => a - b
   )
 
-  const filteredActivities = activities.filter((item) =>
-    yearFilter === 'all' ? true : Number(item.year) === Number(yearFilter)
-  )
+  const filteredActivities = activities.filter((item) => {
+    if (yearFilter === 'upcoming') return isUpcomingActivity(item)
+    if (yearFilter === 'completed') return !isUpcomingActivity(item)
+    if (yearFilter !== 'all') return Number(item.year) === Number(yearFilter)
+    return true
+  })
 
   return (
     <div className="space-y-6">
@@ -490,12 +591,26 @@ export default function AdminActivities() {
         <div>
           <h1>Activities</h1>
           <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
-            Manage chronological milestone cards and detail modals shown in the public Activities
-            timeline.
+            Unified hub for all workshops, hackathons, events, upcoming sessions, registration links,
+            and timeline modals.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={handleSyncFromEvents}
+            disabled={syncingEvents}
+            className="px-3.5 py-2.5 text-sm admin-btn-secondary disabled:opacity-60"
+            title="Sync any missing venues or events from legacy public.events table"
+          >
+            {syncingEvents ? (
+              <Loader2 size={15} className="animate-spin text-[#F05A42]" aria-hidden="true" />
+            ) : (
+              <Download size={15} className="text-[#F05A42]" aria-hidden="true" />
+            )}
+            <span>Sync Legacy Events</span>
+          </button>
           {localImageActivitiesCount > 0 && (
             <button
               type="button"
@@ -543,36 +658,90 @@ export default function AdminActivities() {
         </div>
       </div>
 
-      {/* Year Filter Bar */}
-      {availableYears.length > 0 && (
+      {/* Schema Consolidation Setup Reminder (when registration_url/program_status not added yet) */}
+      {!loading && !supportsConsolidation && (
+        <div role="status" className="admin-card p-4 flex items-start gap-3 text-xs text-[var(--admin-text-secondary)] border-[var(--admin-accent-border)]">
+          <AlertCircle size={16} className="text-[#F05A42] flex-shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="leading-relaxed">
+            Run <code className="px-1.5 py-0.5 rounded bg-black/20">supabase/activities_consolidation_setup.sql</code> in
+            your Supabase SQL Editor to enable <code className="px-1 py-0.5 rounded bg-black/20">registration_url</code> and{' '}
+            <code className="px-1 py-0.5 rounded bg-black/20">program_status</code> (Upcoming/Completed) columns on{' '}
+            <code className="px-1 py-0.5 rounded bg-black/20">public.activities</code>.
+          </p>
+        </div>
+      )}
+
+      {/* Workspace Mode & Year Filter Bar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Filter activities by year"
+          aria-label="Filter activities by view, status, or year"
           className="admin-card inline-flex flex-wrap items-center gap-1 p-1 rounded-xl"
         >
           <button
             type="button"
             role="tab"
-            aria-selected={yearFilter === 'all'}
-            onClick={() => setYearFilter('all')}
+            aria-selected={viewMode === 'programs' && yearFilter === 'all'}
+            onClick={() => {
+              setViewMode('programs')
+              setYearFilter('all')
+            }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
-              yearFilter === 'all'
+              viewMode === 'programs' && yearFilter === 'all'
                 ? 'bg-[#F05A42] text-white'
                 : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]'
             }`}
           >
             All ({activities.length})
           </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'programs' && yearFilter === 'upcoming'}
+            onClick={() => {
+              setViewMode('programs')
+              setYearFilter('upcoming')
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
+              viewMode === 'programs' && yearFilter === 'upcoming'
+                ? 'bg-[#F05A42] text-white'
+                : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]'
+            }`}
+          >
+            Upcoming ({upcomingCount})
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={viewMode === 'programs' && yearFilter === 'completed'}
+            onClick={() => {
+              setViewMode('programs')
+              setYearFilter('completed')
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors duration-150 ${
+              viewMode === 'programs' && yearFilter === 'completed'
+                ? 'bg-[#F05A42] text-white'
+                : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)]'
+            }`}
+          >
+            Completed ({activities.length - upcomingCount})
+          </button>
+
           {availableYears.map((yr) => {
             const count = activities.filter((a) => Number(a.year) === yr).length
-            const active = String(yearFilter) === String(yr)
+            const active = viewMode === 'programs' && String(yearFilter) === String(yr)
             return (
               <button
                 key={yr}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setYearFilter(String(yr))}
+                onClick={() => {
+                  setViewMode('programs')
+                  setYearFilter(String(yr))
+                }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium tabular-nums transition-colors duration-150 ${
                   active
                     ? 'bg-[#F05A42] text-white'
@@ -584,7 +753,20 @@ export default function AdminActivities() {
             )
           })}
         </div>
-      )}
+
+        <button
+          type="button"
+          onClick={() => setViewMode((m) => (m === 'registrations' ? 'programs' : 'registrations'))}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-colors self-start lg:self-auto ${
+            viewMode === 'registrations'
+              ? 'bg-[#F05A42] border-[#F05A42] text-white'
+              : 'admin-card text-[var(--admin-text)] hover:border-[var(--admin-accent-border)]'
+          }`}
+        >
+          <Link2 size={14} aria-hidden="true" />
+          <span>Registration Links ({configuredRegCount})</span>
+        </button>
+      </div>
 
       {/* Alerts */}
       {error && (
@@ -601,7 +783,105 @@ export default function AdminActivities() {
         </div>
       )}
 
-      {/* Activities Table & Cards */}
+      {/* Inline Activity Registration Links Manager View */}
+      {viewMode === 'registrations' ? (
+        <div className="admin-card overflow-hidden">
+          {loading ? (
+            <div className="py-12 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
+              <Loader2 size={18} className="animate-spin text-[#F05A42]" />
+              <span>Loading activity registration links...</span>
+            </div>
+          ) : activities.length === 0 ? (
+            <div className="py-12 px-6 text-center text-sm text-[var(--admin-text-secondary)]">
+              No activities available yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-[var(--admin-divider)]">
+              {activities.map((item) => {
+                const draft = regDrafts[item.id] ?? ''
+                const saved = item.registration_url || ''
+                const isDirty = draft.trim() !== saved.trim()
+                const upcoming = isUpcomingActivity(item)
+
+                return (
+                  <div
+                    key={item.id}
+                    className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-[var(--admin-surface-hover)]/45 transition-colors"
+                  >
+                    <div className="space-y-1 min-w-0 lg:max-w-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-semibold tabular-nums admin-badge-accent">
+                          {item.year}
+                        </span>
+                        <h3 className="text-sm font-semibold text-[var(--admin-text)]">
+                          {item.title}
+                        </h3>
+                        {upcoming && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F05A42]/15 text-[#F05A42] border border-[#F05A42]/30">
+                            Upcoming
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--admin-text-muted)]">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar size={12} className="text-[#F05A42]" aria-hidden="true" />
+                          {item.date_label || item.activity_date || 'Date TBA'}
+                        </span>
+                        {item.venue && (
+                          <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
+                            <MapPin size={12} className="text-[#F05A42]" aria-hidden="true" />
+                            {item.venue}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-xl">
+                      <input
+                        type="url"
+                        value={draft}
+                        onChange={(e) =>
+                          setRegDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
+                        }
+                        placeholder="https://forms.gle/..."
+                        aria-label={`Registration URL for ${item.title}`}
+                        className="admin-input flex-1 px-3.5 py-2 text-xs sm:text-sm"
+                      />
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveRegUrl(item)}
+                          disabled={savingRegId === item.id || !isDirty}
+                          className="px-3.5 py-2 text-xs admin-btn-primary disabled:opacity-45"
+                        >
+                          {savingRegId === item.id ? (
+                            <Loader2 size={13} className="animate-spin" />
+                          ) : (
+                            <Save size={13} aria-hidden="true" />
+                          )}
+                          <span>Save</span>
+                        </button>
+                        {saved && (
+                          <a
+                            href={saved}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-3 py-2 text-xs admin-btn-secondary inline-flex items-center gap-1"
+                          >
+                            <span>Open Form</span>
+                            <ExternalLink size={12} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      ) : (
+      /* Activities Table & Cards */
       <div className="admin-card overflow-hidden">
         {loading ? (
           <div className="py-12 flex items-center justify-center gap-2 text-sm text-[var(--admin-text-secondary)]">
@@ -693,11 +973,29 @@ export default function AdminActivities() {
                             )}
 
                             <div className="min-w-0">
-                              <p className="font-semibold text-[var(--admin-text)] truncate max-w-[260px]">
-                                {item.title}
-                              </p>
-                              <div className="flex items-center gap-2 text-xs text-[var(--admin-text-muted)] mt-0.5">
-                                {item.venue && <span className="truncate max-w-[200px]">{item.venue}</span>}
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <p className="font-semibold text-[var(--admin-text)] truncate max-w-[240px]">
+                                  {item.title}
+                                </p>
+                                {isUpcomingActivity(item) && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#F05A42]/15 text-[#F05A42] border border-[#F05A42]/30">
+                                    Upcoming
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 text-xs text-[var(--admin-text-muted)] mt-0.5 flex-wrap">
+                                {item.venue && <span className="truncate max-w-[180px]">{item.venue}</span>}
+                                {item.registration_url && (
+                                  <a
+                                    href={item.registration_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
+                                  >
+                                    <span>Reg Open</span>
+                                    <ExternalLink size={11} aria-hidden="true" />
+                                  </a>
+                                )}
                                 {item.external_url && (
                                   <a
                                     href={item.external_url}
@@ -886,6 +1184,7 @@ export default function AdminActivities() {
           </>
         )}
       </div>
+      )}
 
       {/* Add / Edit Activity Modal */}
       {formOpen && (
@@ -1083,6 +1382,40 @@ export default function AdminActivities() {
                     placeholder="https://..."
                     className="admin-input px-3.5 py-2.5 text-sm"
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="act-reg-url" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
+                    Registration Form URL (optional)
+                  </label>
+                  <input
+                    id="act-reg-url"
+                    type="url"
+                    value={formData.registration_url}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, registration_url: e.target.value }))
+                    }
+                    placeholder="https://forms.gle/..."
+                    className="admin-input px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="act-program-status" className="block text-xs font-medium text-[var(--admin-text-secondary)] mb-1.5">
+                    Program Stage
+                  </label>
+                  <select
+                    id="act-program-status"
+                    value={formData.program_status}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, program_status: e.target.value }))
+                    }
+                    className="admin-input px-3.5 py-2.5 text-sm"
+                  >
+                    <option value="auto">Auto (based on Activity Date)</option>
+                    <option value="upcoming">Upcoming Program</option>
+                    <option value="completed">Completed / Archive</option>
+                  </select>
                 </div>
 
                 {/* Multi-Image Carousel Manager */}

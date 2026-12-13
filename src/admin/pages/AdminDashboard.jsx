@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Calendar,
   Sparkles,
   CheckCircle2,
-  ClipboardList,
   Megaphone,
   UserCog,
   Users,
@@ -14,28 +12,16 @@ import {
   AlertCircle,
   Trophy,
 } from 'lucide-react'
-import { getAllEvents } from '../../services/eventsService'
+import { getAllActivities } from '../../services/activitiesService'
 import { getAllAnnouncements } from '../../services/announcementsService'
 import { getAllTeamMembers } from '../../services/teamService'
 
 const QUICK_SHORTCUTS = [
   {
     label: 'Activities',
-    description: 'Manage timeline milestones, years & galleries',
+    description: 'Manage workshops, events, posters & registration links',
     to: '/admin/activities',
     icon: Sparkles,
-  },
-  {
-    label: 'Events',
-    description: 'Create, edit, publish, and manage posters',
-    to: '/admin/events',
-    icon: Calendar,
-  },
-  {
-    label: 'Event Registrations',
-    description: 'Configure per-event registration form links',
-    to: '/admin/event-registrations',
-    icon: ClipboardList,
   },
   {
     label: 'Announcements',
@@ -71,8 +57,8 @@ const QUICK_SHORTCUTS = [
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState({
-    totalEvents: 0,
-    publishedEvents: 0,
+    totalActivities: 0,
+    publishedActivities: 0,
     totalAnnouncements: 0,
     totalTeamMembers: 0,
   })
@@ -86,32 +72,30 @@ export default function AdminDashboard() {
       setLoading(true)
       setError('')
 
-      const [eventsRes, announcementsRes, teamRes] = await Promise.all([
-        getAllEvents(),
+      const [activitiesRes, announcementsRes, teamRes] = await Promise.all([
+        getAllActivities(),
         getAllAnnouncements(),
         getAllTeamMembers(),
       ])
 
       if (!active) return
 
-      if (eventsRes.error || announcementsRes.error) {
+      if (activitiesRes.error || announcementsRes.error) {
         setError(
-          eventsRes.error?.message ||
+          activitiesRes.error?.message ||
             announcementsRes.error?.message ||
             'Failed to load dashboard summary.'
         )
       }
 
-      const events = eventsRes.data || []
+      const activitiesList = activitiesRes.data || []
       const announcements = announcementsRes.data || []
       const teamMembers = teamRes.error ? [] : teamRes.data || []
-      const publishedCount = events.filter(
-        (ev) => (ev.status || '').toLowerCase() === 'published'
-      ).length
+      const publishedCount = activitiesList.filter((item) => item.is_published !== false).length
 
       setStats({
-        totalEvents: events.length,
-        publishedEvents: publishedCount,
+        totalActivities: activitiesList.length,
+        publishedActivities: publishedCount,
         totalAnnouncements: announcements.length,
         totalTeamMembers: teamMembers.length,
       })
@@ -126,17 +110,17 @@ export default function AdminDashboard() {
 
   const cards = [
     {
-      label: 'Total Events',
-      value: stats.totalEvents,
-      hint: 'All recorded club events',
-      to: '/admin/events',
-      icon: Calendar,
+      label: 'Total Activities',
+      value: stats.totalActivities,
+      hint: 'All programs, workshops & events',
+      to: '/admin/activities',
+      icon: Sparkles,
     },
     {
-      label: 'Published Events',
-      value: stats.publishedEvents,
-      hint: 'Visible on public website',
-      to: '/admin/events',
+      label: 'Published Activities',
+      value: stats.publishedActivities,
+      hint: 'Visible on public timeline',
+      to: '/admin/activities',
       icon: CheckCircle2,
     },
     {
@@ -162,7 +146,7 @@ export default function AdminDashboard() {
         <div>
           <h1>Dashboard</h1>
           <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
-            Overview of events, announcements, team directory, and registration settings.
+            Overview of activities, announcements, team directory, and registration settings.
           </p>
         </div>
       </div>

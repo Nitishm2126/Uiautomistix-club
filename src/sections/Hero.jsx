@@ -215,8 +215,8 @@ export default function Hero() {
               className="flex flex-wrap items-center gap-3 w-full mb-6"
             >
               <CTAButton
-                label="Explore Events"
-                href="#events"
+                label="Explore Activities"
+                href="#activities"
                 variant="primary"
                 icon={ArrowRight}
               />

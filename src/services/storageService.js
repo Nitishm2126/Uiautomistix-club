@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase'
 
-export const EVENT_IMAGES_BUCKET = 'event-images'
 export const TEAM_PHOTOS_BUCKET = 'team-photos'
 export const ACTIVITY_IMAGES_BUCKET = 'activity-images'
 export const RECOGNITION_IMAGES_BUCKET = 'recognition-images'
@@ -140,19 +139,6 @@ async function uploadImageToBucket({ bucket, folder, file, defaultBaseName, onPr
     path: filePath,
     error: null,
   }
-}
-
-/**
- * Upload an event poster/image to Supabase Storage (`event-images` bucket).
- */
-export async function uploadEventImage(file, options = {}) {
-  return uploadImageToBucket({
-    bucket: EVENT_IMAGES_BUCKET,
-    folder: 'events',
-    file,
-    defaultBaseName: 'poster',
-    onProgress: options.onProgress,
-  })
 }
 
 /**

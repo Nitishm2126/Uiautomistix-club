@@ -11,9 +11,7 @@ const ProtectedAdminRoute = lazy(() =>
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
 const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
-const AdminEvents = lazy(() => import('./admin/pages/AdminEvents'))
 const AdminActivities = lazy(() => import('./admin/pages/AdminActivities'))
-const AdminEventRegistrations = lazy(() => import('./admin/pages/AdminEventRegistrations'))
 const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
 const AdminTeam = lazy(() => import('./admin/pages/AdminTeam'))
 const AdminClubRegistrations = lazy(() => import('./admin/pages/AdminClubRegistrations'))
@@ -41,9 +39,7 @@ function App() {
               <Route path="/admin" element={<ProtectedAdminRoute />}>
                 <Route element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
-                  <Route path="events" element={<AdminEvents />} />
                   <Route path="activities" element={<AdminActivities />} />
-                  <Route path="event-registrations" element={<AdminEventRegistrations />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="team" element={<AdminTeam />} />
                   <Route path="global-recognition" element={<AdminGlobalRecognition />} />

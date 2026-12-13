@@ -10,6 +10,39 @@ function buildActivityKey(item) {
   return `${Number(item.year) || 0}::${(item.title || '').trim().toLowerCase()}`
 }
 
+export function isUpcomingActivity(activity) {
+  if (!activity) return false
+  const explicitStatus = String(activity.program_status || 'auto').toLowerCase()
+  if (explicitStatus === 'upcoming') return true
+  if (explicitStatus === 'completed') return false
+  if (!activity.activity_date) return false
+  const parsed = new Date(`${activity.activity_date}T23:59:59`)
+  if (Number.isNaN(parsed.getTime())) return false
+  return parsed.getTime() >= Date.now()
+}
+
+export function hasConsolidationColumns(rows = []) {
+  if (!Array.isArray(rows) || rows.length === 0) return true
+  const sample = rows[0]
+  return 'registration_url' in sample && 'program_status' in sample
+}
+
+function isMissingColumnError(err) {
+  if (!err) return false
+  const code = String(err.code || '')
+  const msg = String(err.message || '')
+  return (
+    code === 'PGRST204' ||
+    msg.includes('registration_url') ||
+    msg.includes('program_status')
+  )
+}
+
+function stripOptionalConsolidationFields(payload) {
+  const { registration_url: _reg, program_status: _stage, ...rest } = payload
+  return rest
+}
+
 export async function getAllActivities() {
   const { data, error } = await supabase
     .from('activities')
@@ -36,24 +69,67 @@ export async function getPublishedActivities() {
 }
 
 export async function createActivity(activity) {
-  const { data, error } = await supabase
+  const res = await supabase
     .from('activities')
     .insert([activity])
     .select()
     .maybeSingle()
 
-  return { data, error }
+  if (res.error && isMissingColumnError(res.error)) {
+    const wantsNewFields =
+      Boolean(activity.registration_url) ||
+      (activity.program_status && activity.program_status !== 'auto')
+
+    if (!wantsNewFields) {
+      return supabase
+        .from('activities')
+        .insert([stripOptionalConsolidationFields(activity)])
+        .select()
+        .maybeSingle()
+    }
+
+    return {
+      data: null,
+      error: new Error(
+        'Please run supabase/activities_consolidation_setup.sql in Supabase SQL Editor to enable Registration URL and Upcoming Status columns.'
+      ),
+    }
+  }
+
+  return res
 }
 
 export async function updateActivity(id, updates) {
-  const { data, error } = await supabase
+  const res = await supabase
     .from('activities')
     .update(updates)
     .eq('id', id)
     .select()
     .maybeSingle()
 
-  return { data, error }
+  if (res.error && isMissingColumnError(res.error)) {
+    const wantsNewFields =
+      Boolean(updates.registration_url) ||
+      (updates.program_status && updates.program_status !== 'auto')
+
+    if (!wantsNewFields) {
+      return supabase
+        .from('activities')
+        .update(stripOptionalConsolidationFields(updates))
+        .eq('id', id)
+        .select()
+        .maybeSingle()
+    }
+
+    return {
+      data: null,
+      error: new Error(
+        'Please run supabase/activities_consolidation_setup.sql in Supabase SQL Editor to enable Registration URL and Upcoming Status columns.'
+      ),
+    }
+  }
+
+  return res
 }
 
 export async function deleteActivity(id) {
@@ -180,4 +256,100 @@ export async function migrateActivityImagesToStorage(onProgress) {
     skipped: (rows?.length || 0) - pendingRows.length,
     errors,
   }
+}
+
+/**
+ * Safely inspects `public.events` (if still present) and syncs any missing
+ * records, venues, or registration URLs into `public.activities` idempotently.
+ * Preserves existing Storage image URLs without creating duplicates.
+ */
+export async function syncEventsIntoActivities() {
+  const [actRes, evRes] = await Promise.all([
+    supabase.from('activities').select('*'),
+    supabase.from('events').select('*'),
+  ])
+
+  if (actRes.error) {
+    return { insertedCount: 0, updatedCount: 0, skippedCount: 0, error: actRes.error }
+  }
+
+  if (evRes.error) {
+    if (evRes.error.code === 'PGRST205') {
+      return { insertedCount: 0, updatedCount: 0, skippedCount: 0, error: null }
+    }
+    return { insertedCount: 0, updatedCount: 0, skippedCount: 0, error: evRes.error }
+  }
+
+  const existingActivities = actRes.data || []
+  const legacyEvents = evRes.data || []
+  const supportsRegColumns = hasConsolidationColumns(existingActivities)
+
+  const byTitle = new Map()
+  existingActivities.forEach((act) => {
+    if (act.title) byTitle.set(act.title.trim().toLowerCase(), act)
+    if (act.detail_title) byTitle.set(act.detail_title.trim().toLowerCase(), act)
+  })
+
+  let insertedCount = 0
+  let updatedCount = 0
+  let skippedCount = 0
+
+  for (const ev of legacyEvents) {
+    const key = (ev.title || '').trim().toLowerCase()
+    if (!key) continue
+
+    const match = byTitle.get(key)
+    const cleanLoc = (ev.location || '').trim() || null
+    const cleanReg = (ev.registration_url || '').trim() || null
+
+    if (match) {
+      const updates = {}
+      if (!match.venue && cleanLoc) updates.venue = cleanLoc
+      if (supportsRegColumns && !match.registration_url && cleanReg) {
+        updates.registration_url = cleanReg
+      }
+
+      if (Object.keys(updates).length > 0) {
+        const { error: updErr } = await updateActivity(match.id, updates)
+        if (updErr) return { insertedCount, updatedCount, skippedCount, error: updErr }
+        updatedCount += 1
+      } else {
+        skippedCount += 1
+      }
+      continue
+    }
+
+    const rawDate = ev.event_date ? String(ev.event_date).slice(0, 10) : null
+    const parsedYear = rawDate ? Number.parseInt(rawDate.slice(0, 4), 10) : new Date().getFullYear()
+    const formattedDateLabel = rawDate
+      ? new Date(`${rawDate}T00:00:00`).toLocaleDateString('en-GB')
+      : null
+
+    const newActivity = {
+      title: ev.title.trim(),
+      detail_title: ev.title.trim(),
+      year: Number.isFinite(parsedYear) ? parsedYear : new Date().getFullYear(),
+      activity_date: rawDate || null,
+      date_label: formattedDateLabel,
+      venue: cleanLoc,
+      category: 'Event',
+      icon: 'rocket',
+      summary: (ev.description || '').slice(0, 180) || null,
+      description: ev.description || '',
+      image_urls: ev.image_url ? [ev.image_url.trim()] : [],
+      registration_url: cleanReg,
+      program_status:
+        rawDate && new Date(`${rawDate}T23:59:59`).getTime() >= Date.now()
+          ? 'upcoming'
+          : 'auto',
+      display_order: 99,
+      is_published: (ev.status || '').toLowerCase() === 'published',
+    }
+
+    const { error: insErr } = await createActivity(newActivity)
+    if (insErr) return { insertedCount, updatedCount, skippedCount, error: insErr }
+    insertedCount += 1
+  }
+
+  return { insertedCount, updatedCount, skippedCount, error: null }
 }

@@ -3,7 +3,6 @@ import Hero from '../sections/Hero'
 import AnnouncementSection from '../sections/Announcement'
 import AboutSection from '../sections/About'
 import ActivitiesSection from '../sections/Activities'
-import EventsSection from '../sections/Events'
 import TeamSection from '../sections/Team'
 import JoinUsSection from '../sections/JoinUs'
 import ContactSection from '../sections/Contact'
@@ -21,7 +20,6 @@ export default function PublicWebsite() {
         <AnnouncementSection />
         <AboutSection />
         <ActivitiesSection />
-        <EventsSection />
         <TeamSection />
         <JoinUsSection />
         <ContactSection />

@@ -15,7 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react'
 import { activities as staticActivities } from '../data/activities'
-import { getPublishedActivities } from '../services/activitiesService'
+import { getPublishedActivities, isUpcomingActivity } from '../services/activitiesService'
 import SectionHeader from '../components/SectionHeader'
 import MediaFrame from '../components/MediaFrame'
 import { EASE_OUT, revealUp, staggerDelay } from '../components/motion'
@@ -376,7 +376,8 @@ const resolveActivityDetail = (activity) => {
       segments.length > 0 ||
       Boolean(dateText) ||
       Boolean(activity.venue) ||
-      Boolean(activity.external_url)
+      Boolean(activity.external_url) ||
+      Boolean(activity.registration_url)
     if (!hasContent) return null
     return {
       title: activity.detail_title || activity.title,
@@ -385,6 +386,8 @@ const resolveActivityDetail = (activity) => {
       venue: activity.venue || '',
       description: segments,
       externalUrl: activity.external_url || '',
+      registrationUrl: activity.registration_url || '',
+      isUpcoming: isUpcomingActivity(activity),
     }
   }
   return getEventDetail(activity.title)
@@ -466,6 +469,12 @@ function EventPopup({ activity, onClose }) {
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F64124]/15 border border-[#F64124]/30 text-xs font-semibold uppercase tracking-[0.06em] text-[#F64124] tabular-nums flex-shrink-0">
               {activity.year}
             </span>
+            {detail.isUpcoming && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F64124]/15 border border-[#F64124]/35 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#F64124] flex-shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F64124] status-dot-pulse" aria-hidden="true" />
+                <span>Upcoming</span>
+              </span>
+            )}
             {images.length > 1 && (
               <span className="text-xs font-medium text-white/60 tabular-nums truncate">
                 Photo {currentImageIdx + 1} of {images.length}
@@ -578,17 +587,30 @@ function EventPopup({ activity, onClose }) {
             </p>
           )}
 
-          {detail.externalUrl && (
-            <div className="mt-4 pt-3.5 border-t border-white/[0.08]">
-              <a
-                href={detail.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-pill focus-ring inline-flex"
-              >
-                <span>View Reference</span>
-                <ExternalLink size={12} aria-hidden="true" />
-              </a>
+          {(detail.registrationUrl || detail.externalUrl) && (
+            <div className="mt-5 pt-4 border-t border-white/[0.08] flex flex-wrap items-center gap-3">
+              {detail.registrationUrl && (
+                <a
+                  href={detail.registrationUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-brand focus-ring inline-flex"
+                >
+                  <span>Register Now</span>
+                  <ExternalLink size={13} strokeWidth={2.2} aria-hidden="true" />
+                </a>
+              )}
+              {detail.externalUrl && (
+                <a
+                  href={detail.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-pill focus-ring inline-flex"
+                >
+                  <span>View Reference</span>
+                  <ExternalLink size={12} aria-hidden="true" />
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -600,6 +622,7 @@ function EventPopup({ activity, onClose }) {
 export default function ActivitiesSection() {
   const [selectedActivity, setSelectedActivity] = useState(null)
   const [activityItems, setActivityItems] = useState([])
+  const [activeFilter, setActiveFilter] = useState('all')
   const [status, setStatus] = useState('loading') // 'loading' | 'ready' | 'fallback' | 'error'
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
@@ -639,8 +662,22 @@ export default function ActivitiesSection() {
     }
   }, [reloadKey])
 
-  const { groupedActivities, sortedYears } = useMemo(() => {
-    const grouped = activityItems.reduce((acc, activity) => {
+  const { allYears, upcomingCount, groupedActivities, sortedYears } = useMemo(() => {
+    const yearsSet = new Set()
+    let upCount = 0
+
+    activityItems.forEach((item) => {
+      if (item.year) yearsSet.add(Number(item.year))
+      if (isUpcomingActivity(item)) upCount += 1
+    })
+
+    const filtered = activityItems.filter((item) => {
+      if (activeFilter === 'upcoming') return isUpcomingActivity(item)
+      if (activeFilter !== 'all') return Number(item.year) === Number(activeFilter)
+      return true
+    })
+
+    const grouped = filtered.reduce((acc, activity) => {
       const { year } = activity
       if (!acc[year]) acc[year] = []
       acc[year].push(activity)
@@ -648,8 +685,15 @@ export default function ActivitiesSection() {
     }, {})
 
     const years = Object.keys(grouped).sort((a, b) => Number(a) - Number(b))
-    return { groupedActivities: grouped, sortedYears: years }
-  }, [activityItems])
+    const allSortedYears = [...yearsSet].sort((a, b) => a - b)
+
+    return {
+      allYears: allSortedYears,
+      upcomingCount: upCount,
+      groupedActivities: grouped,
+      sortedYears: years,
+    }
+  }, [activityItems, activeFilter])
 
   const hasDetail = (activity) => Boolean(resolveActivityDetail(activity))
 
@@ -663,9 +707,68 @@ export default function ActivitiesSection() {
         <SectionHeader
           eyebrow="Milestones & Initiatives"
           title="Activities"
-          subtitle="A chronological archive of our workshops, hackathons, summits, and community milestones."
+          subtitle="A chronological archive of our workshops, events, hackathons, technical sessions, and community milestones."
           headingId="activities-heading"
         />
+
+        {(allYears.length > 1 || upcomingCount > 0) && status !== 'loading' && status !== 'error' && (
+          <div
+            role="tablist"
+            aria-label="Filter activities by year or status"
+            className="flex flex-wrap items-center gap-2 mb-6 sm:mb-8"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === 'all'}
+              onClick={() => setActiveFilter('all')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 focus-ring border ${
+                activeFilter === 'all'
+                  ? 'bg-[#F64124] border-[#F64124] text-white'
+                  : 'bg-[#121212] border-white/[0.1] text-white/70 hover:text-white hover:border-white/25'
+              }`}
+            >
+              All ({activityItems.length})
+            </button>
+
+            {upcomingCount > 0 && (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === 'upcoming'}
+                onClick={() => setActiveFilter('upcoming')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-150 focus-ring border ${
+                  activeFilter === 'upcoming'
+                    ? 'bg-[#F64124] border-[#F64124] text-white'
+                    : 'bg-[#F64124]/10 border-[#F64124]/30 text-[#F64124] hover:bg-[#F64124]/20'
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-current status-dot-pulse" aria-hidden="true" />
+                <span>Upcoming ({upcomingCount})</span>
+              </button>
+            )}
+
+            {allYears.map((yr) => {
+              const active = String(activeFilter) === String(yr)
+              return (
+                <button
+                  key={yr}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveFilter(String(yr))}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold tabular-nums transition-colors duration-150 focus-ring border ${
+                    active
+                      ? 'bg-[#F64124] border-[#F64124] text-white'
+                      : 'bg-[#121212] border-white/[0.1] text-white/70 hover:text-white hover:border-white/25'
+                  }`}
+                >
+                  {yr}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         {status === 'loading' ? (
           <div className="space-y-4" aria-busy="true">
@@ -746,6 +849,8 @@ export default function ActivitiesSection() {
                       {yearItems.map((activity, itemIdx) => {
                         const Icon = getIconForActivity(activity)
                         const clickable = hasDetail(activity)
+                        const upcoming = isUpcomingActivity(activity)
+                        const hasReg = Boolean(activity.registration_url)
                         const itemKey = activity.id || `${year}-${activity.title}`
 
                         const cardInner = (
@@ -755,9 +860,22 @@ export default function ActivitiesSection() {
                             </div>
 
                             <div className="flex-1 min-w-0 text-left">
-                              <span className="block text-[11px] font-medium uppercase tracking-[0.06em] text-white/45">
-                                {year} Activity
-                              </span>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-white/45">
+                                  {activity.category || `${year} Activity`}
+                                </span>
+                                {upcoming && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F64124]/15 border border-[#F64124]/30 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#F64124]">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#F64124] status-dot-pulse" aria-hidden="true" />
+                                    <span>Upcoming</span>
+                                  </span>
+                                )}
+                                {hasReg && (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[10px] font-semibold uppercase tracking-[0.06em] text-emerald-400">
+                                    Registration Open
+                                  </span>
+                                )}
+                              </div>
                               <h4 className="text-[0.9375rem] sm:text-base font-semibold text-white leading-snug mt-0.5 break-words">
                                 {activity.title}
                               </h4>
