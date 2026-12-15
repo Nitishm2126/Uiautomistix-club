@@ -19,14 +19,27 @@ import { signOut } from '../services/authService'
 import { useAuth } from '../hooks/useAuth'
 import { useAdminTheme } from './theme/useAdminTheme'
 
-const NAV_ITEMS = [
-  { label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true },
-  { label: 'Activities', to: '/admin/activities', icon: Sparkles },
-  { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
-  { label: 'Manage Team', to: '/admin/team', icon: UserCog },
-  { label: 'Global Recognition', to: '/admin/global-recognition', icon: Trophy },
-  { label: 'Club Registrations', to: '/admin/club-registrations', icon: Users },
-  { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
+const NAV_GROUPS = [
+  {
+    label: 'Overview',
+    items: [{ label: 'Dashboard', to: '/admin', icon: LayoutDashboard, end: true }],
+  },
+  {
+    label: 'Content & Programs',
+    items: [
+      { label: 'Activities', to: '/admin/activities', icon: Sparkles },
+      { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
+      { label: 'Manage Team', to: '/admin/team', icon: UserCog },
+      { label: 'Global Recognition', to: '/admin/global-recognition', icon: Trophy },
+    ],
+  },
+  {
+    label: 'Membership',
+    items: [
+      { label: 'Club Registrations', to: '/admin/club-registrations', icon: Users },
+      { label: 'Registration Link', to: '/admin/registration-link', icon: Link2 },
+    ],
+  },
 ]
 
 function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile, theme, onToggleTheme }) {
@@ -78,51 +91,61 @@ function SidebarBody({ onNavigate, onLogout, userEmail, onCloseMobile, theme, on
       </div>
 
       {/* Navigation Links */}
-      <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--admin-text-muted)]">
-          Management
-        </p>
+      <nav aria-label="Admin navigation" className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.11em] text-[var(--admin-text-muted)]">
+              {group.label}
+            </p>
 
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-all duration-150 border ${
-                  isActive
-                    ? 'bg-[var(--admin-accent-soft)] text-[#F05A42] border-[var(--admin-accent-border)] font-semibold'
-                    : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] border-transparent font-medium'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    size={16}
-                    strokeWidth={isActive ? 2.1 : 1.85}
-                    className={
+            {group.items.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    `group relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] transition-all duration-150 border ${
                       isActive
-                        ? 'text-[#F05A42] flex-shrink-0'
-                        : 'text-[var(--admin-text-muted)] group-hover:text-[var(--admin-text)] transition-colors duration-150 flex-shrink-0'
-                    }
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{item.label}</span>
-                </>
-              )}
-            </NavLink>
-          )
-        })}
+                        ? 'bg-[var(--admin-accent-soft)] text-[#F05A42] border-[var(--admin-accent-border)] font-semibold shadow-2xs'
+                        : 'text-[var(--admin-text-secondary)] hover:text-[var(--admin-text)] hover:bg-[var(--admin-surface-hover)] border-transparent font-medium'
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#F05A42]"
+                        />
+                      )}
+                      <Icon
+                        size={16}
+                        strokeWidth={isActive ? 2.15 : 1.85}
+                        className={
+                          isActive
+                            ? 'text-[#F05A42] flex-shrink-0'
+                            : 'text-[var(--admin-text-muted)] group-hover:text-[var(--admin-text)] transition-colors duration-150 flex-shrink-0'
+                        }
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              )
+            })}
+          </div>
+        ))}
 
-        <div className="pt-2 mt-2 border-t border-[var(--admin-divider)]">
+        <div className="pt-2.5 border-t border-[var(--admin-divider)]">
           <button
             type="button"
             onClick={onLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-[var(--admin-text-secondary)] hover:text-[#F05A42] hover:bg-[var(--admin-accent-soft)] border border-transparent transition-colors duration-150 text-left"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium text-[var(--admin-text-secondary)] hover:text-[#F05A42] hover:bg-[var(--admin-accent-soft)] border border-transparent transition-colors duration-150 text-left"
           >
             <LogOut size={16} strokeWidth={1.85} aria-hidden="true" />
             <span>Logout</span>
@@ -301,7 +324,7 @@ export default function AdminLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:px-8 lg:py-7 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
       </div>
