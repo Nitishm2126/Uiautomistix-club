@@ -1,5 +1,5 @@
 const contactData = {
-  email: "UiAutomistixsairam@gmail.com",
+  email: "uiclub@sairamtap.edu.in",
 
   address: [
     "Sri Sairam Engineering College",

@@ -362,7 +362,7 @@ insert into join_us (eligibility, benefits, how_to_join, registration_url) value
 
 insert into contact (club_email, instagram_url, linkedin_url, college_name, address) values
   (
-    'UiAutomistixsairam@gmail.com',
+    'uiclub@sairamtap.edu.in',
     'https://www.instagram.com/sairam_uiautomistix_club?igsi=eGNpZTMwNXBvZGRy',
     'https://www.linkedin.com/company/uiautomistix-sec/',
     'Sri Sairam Engineering College',
