@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Mail, MapPin, ChevronRight } from 'lucide-react'
 import contactData from '../data/contact'
 
@@ -48,14 +48,22 @@ const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Activities', href: '#activities' },
+  { label: 'Achievements', to: '/achievements' },
   { label: 'Team', href: '#team' },
   { label: 'Join Us', href: '#join-us' },
   { label: 'Contact', href: '#contact' },
 ]
 
 export default function Footer() {
+  const location = useLocation()
+  const navigate = useNavigate()
+
   const handleLinkClick = (e, href) => {
     e.preventDefault()
+    if (location.pathname !== '/') {
+      navigate(href === '#home' ? '/' : `/${href}`)
+      return
+    }
     const id = href.replace('#', '')
     const el = document.getElementById(id)
     if (el) {
@@ -111,19 +119,33 @@ export default function Footer() {
             </h4>
             <ul className="flex flex-col gap-1.5">
               {QUICK_LINKS.map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleLinkClick(e, link.href)}
-                    className="group inline-flex items-center gap-1.5 py-1 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded"
-                  >
-                    <ChevronRight
-                      size={13}
-                      className="text-[#F64124] opacity-70 group-hover:translate-x-0.5 transition-transform duration-150"
-                      aria-hidden="true"
-                    />
-                    <span>{link.label}</span>
-                  </a>
+                <li key={link.to || link.href}>
+                  {link.to ? (
+                    <Link
+                      to={link.to}
+                      className="group inline-flex items-center gap-1.5 py-1 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded"
+                    >
+                      <ChevronRight
+                        size={13}
+                        className="text-[#F64124] opacity-70 group-hover:translate-x-0.5 transition-transform duration-150"
+                        aria-hidden="true"
+                      />
+                      <span>{link.label}</span>
+                    </Link>
+                  ) : (
+                    <a
+                      href={link.href}
+                      onClick={(e) => handleLinkClick(e, link.href)}
+                      className="group inline-flex items-center gap-1.5 py-1 text-sm text-white/[0.66] hover:text-[#F64124] transition-colors duration-150 focus-ring rounded"
+                    >
+                      <ChevronRight
+                        size={13}
+                        className="text-[#F64124] opacity-70 group-hover:translate-x-0.5 transition-transform duration-150"
+                        aria-hidden="true"
+                      />
+                      <span>{link.label}</span>
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

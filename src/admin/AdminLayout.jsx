@@ -14,6 +14,7 @@ import {
   Sun,
   Moon,
   Trophy,
+  Award,
 } from 'lucide-react'
 import { signOut } from '../services/authService'
 import { useAuth } from '../hooks/useAuth'
@@ -28,6 +29,7 @@ const NAV_GROUPS = [
     label: 'Content & Programs',
     items: [
       { label: 'Activities', to: '/admin/activities', icon: Sparkles },
+      { label: 'Achievements', to: '/admin/achievements', icon: Award },
       { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
       { label: 'Manage Team', to: '/admin/team', icon: UserCog },
       { label: 'Global Recognition', to: '/admin/global-recognition', icon: Trophy },

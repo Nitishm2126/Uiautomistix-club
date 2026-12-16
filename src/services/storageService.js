@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 export const TEAM_PHOTOS_BUCKET = 'team-photos'
 export const ACTIVITY_IMAGES_BUCKET = 'activity-images'
 export const RECOGNITION_IMAGES_BUCKET = 'recognition-images'
+export const ACHIEVEMENT_IMAGES_BUCKET = 'achievement-images'
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -181,6 +182,25 @@ export async function uploadRecognitionImage(file, options = {}) {
     folder: 'global-recognition',
     file,
     defaultBaseName: 'recognition-poster',
+    onProgress: options.onProgress,
+  })
+}
+
+/**
+ * Upload an Achievement image to Supabase Storage (`achievement-images` bucket),
+ * organized cleanly under an achievement-specific folder.
+ */
+export async function uploadAchievementImage(file, options = {}) {
+  const safeFolder = String(options.folder || 'general')
+    .toLowerCase()
+    .replace(/[^a-z0-9/_-]+/g, '-')
+    .replace(/^\/+|\/+$/g, '')
+
+  return uploadImageToBucket({
+    bucket: ACHIEVEMENT_IMAGES_BUCKET,
+    folder: safeFolder || 'general',
+    file,
+    defaultBaseName: 'achievement',
     onProgress: options.onProgress,
   })
 }

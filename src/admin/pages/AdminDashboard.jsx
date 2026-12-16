@@ -17,6 +17,7 @@ import {
   Calendar,
   Clock,
   Image as ImageIcon,
+  Award,
 } from 'lucide-react'
 import { getDashboardOverview } from '../../services/dashboardService'
 import { isUpcomingActivity } from '../../services/activitiesService'
@@ -123,6 +124,7 @@ export default function AdminDashboard() {
     entryCount: 0,
     currentChampion: null,
   }
+  const ach = overview?.achievements || { schemaMissing: false, total: 0, published: 0 }
 
   const statCards = [
     {
@@ -177,6 +179,13 @@ export default function AdminDashboard() {
       badge: `${act.total} ${act.total === 1 ? 'item' : 'items'}`,
       to: '/admin/activities',
       icon: Sparkles,
+    },
+    {
+      label: 'Achievements',
+      description: 'Manage achievement galleries & social posts',
+      badge: `${ach.published} live`,
+      to: '/admin/achievements',
+      icon: Award,
     },
     {
       label: 'Announcements',

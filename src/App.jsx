@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
 import PublicWebsite from './pages/PublicWebsite'
 
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'))
 const AdminAuthBoundary = lazy(() => import('./admin/AdminAuthBoundary'))
 const ProtectedAdminRoute = lazy(() =>
   import('./admin/AdminAuthBoundary').then((m) => ({ default: m.ProtectedAdminRoute }))
@@ -12,6 +13,7 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'))
 const AdminLogin = lazy(() => import('./admin/pages/AdminLogin'))
 const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
 const AdminActivities = lazy(() => import('./admin/pages/AdminActivities'))
+const AdminAchievements = lazy(() => import('./admin/pages/AdminAchievements'))
 const AdminAnnouncements = lazy(() => import('./admin/pages/AdminAnnouncements'))
 const AdminTeam = lazy(() => import('./admin/pages/AdminTeam'))
 const AdminClubRegistrations = lazy(() => import('./admin/pages/AdminClubRegistrations'))
@@ -33,6 +35,7 @@ function App() {
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<PublicWebsite />} />
+            <Route path="/achievements" element={<AchievementsPage />} />
 
             <Route element={<AdminAuthBoundary />}>
               <Route path="/admin/login" element={<AdminLogin />} />
@@ -40,6 +43,7 @@ function App() {
                 <Route element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="activities" element={<AdminActivities />} />
+                  <Route path="achievements" element={<AdminAchievements />} />
                   <Route path="announcements" element={<AdminAnnouncements />} />
                   <Route path="team" element={<AdminTeam />} />
                   <Route path="global-recognition" element={<AdminGlobalRecognition />} />

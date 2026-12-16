@@ -3,6 +3,7 @@ import { getAllAnnouncements } from './announcementsService'
 import { getAllTeamMembers } from './teamService'
 import { getRegistrationLink } from './siteSettingsService'
 import { getAdminRecognition } from './recognitionService'
+import { getAllAchievements, isAchievementsSchemaMissing } from './achievementsService'
 
 function toTimestamp(value) {
   if (!value) return 0
@@ -23,13 +24,14 @@ function sortByRecency(rows, primaryField = 'updated_at', secondaryField = 'crea
  * across existing Supabase services without duplicate queries or synthetic records.
  */
 export async function getDashboardOverview() {
-  const [activitiesRes, announcementsRes, teamRes, regLinkRes, recognitionRes] =
+  const [activitiesRes, announcementsRes, teamRes, regLinkRes, recognitionRes, achievementsRes] =
     await Promise.all([
       getAllActivities(),
       getAllAnnouncements(),
       getAllTeamMembers(),
       getRegistrationLink(),
       getAdminRecognition(),
+      getAllAchievements(),
     ])
 
   const moduleErrors = []
@@ -48,6 +50,12 @@ export async function getDashboardOverview() {
   if (recognitionRes.error && !recognitionRes.schemaMissing) {
     moduleErrors.push(`Global Recognition: ${recognitionRes.error.message}`)
   }
+  const achievementsSchemaMissing = isAchievementsSchemaMissing(achievementsRes.error)
+  if (achievementsRes.error && !achievementsSchemaMissing) {
+    moduleErrors.push(`Achievements: ${achievementsRes.error.message}`)
+  }
+
+  const achievements = achievementsRes.error ? [] : achievementsRes.data || []
 
   const activities = activitiesRes.error ? [] : activitiesRes.data || []
   const publishedActivities = activities.filter((item) => item.is_published !== false)
@@ -129,6 +137,11 @@ export async function getDashboardOverview() {
       heading: recognitionRes.settings?.heading || 'Global Recognition',
       entryCount: recognitionEntries.length,
       currentChampion,
+    },
+    achievements: {
+      schemaMissing: achievementsSchemaMissing,
+      total: achievements.length,
+      published: achievements.filter((item) => Boolean(item.is_published)).length,
     },
   }
 }
