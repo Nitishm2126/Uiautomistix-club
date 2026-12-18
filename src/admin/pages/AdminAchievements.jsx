@@ -477,14 +477,14 @@ export default function AdminAchievements() {
         <div>
           <h1>Achievements</h1>
           <p className="text-sm text-[var(--admin-text-secondary)] mt-1">
-            Manage competition wins, honors, multi-photo galleries, and social post links for{' '}
+            Manage competition wins, honors, multi-photo galleries, and social post links shown in the{' '}
             <a
-              href="/achievements"
+              href="/#achievements"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#F05A42] hover:underline font-medium"
             >
-              /achievements
+              Achievements timeline
             </a>
             .
           </p>
@@ -1275,7 +1275,7 @@ export default function AdminAchievements() {
                     htmlFor="ach-published"
                     className="text-sm text-[var(--admin-text)] cursor-pointer"
                   >
-                    Published (visible publicly at /achievements)
+                    Published (visible on the public Achievements timeline)
                   </label>
                 </div>
               </div>

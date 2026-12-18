@@ -22,6 +22,7 @@ export function useNavScroll(threshold = 60) {
       'home',
       'about',
       'activities',
+      'achievements',
       'gallery',
       'team',
       'join-us',

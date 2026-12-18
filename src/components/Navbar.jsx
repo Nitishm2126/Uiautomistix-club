@@ -1,15 +1,15 @@
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useState, useCallback, useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Cpu, ChevronDown, Trophy, Sparkles, ArrowRight } from 'lucide-react'
+import { Menu, X, Cpu } from 'lucide-react'
 import { useNavScroll } from '../hooks/useNavScroll'
 import { EASE_OUT, EASE_DRAWER } from './motion'
 
 const NAV_LINKS = [
   { label: 'Home',         href: '#home' },
   { label: 'About',        href: '#about' },
-  { label: 'Activities',   href: '#activities', hasAchievementsPreview: true },
-  { label: 'Achievements', to: '/achievements' },
+  { label: 'Activities',   href: '#activities' },
+  { label: 'Achievements', href: '#achievements' },
   { label: 'Team',         href: '#team' },
   { label: 'Join Us',      href: '#join-us' },
   { label: 'Contact',      href: '#contact' },
@@ -79,155 +79,7 @@ function Logo({ onNavigateHome }) {
   )
 }
 
-function DesktopActivitiesDropdown({ isActive, onSectionClick, onCloseAll }) {
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef(null)
-  const closeTimeoutRef = useRef(null)
-
-  const handleOpen = () => {
-    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current)
-    setOpen(true)
-  }
-
-  const handleScheduleClose = () => {
-    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current)
-    closeTimeoutRef.current = setTimeout(() => setOpen(false), 120)
-  }
-
-  useEffect(() => {
-    return () => {
-      if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current)
-    }
-  }, [])
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative"
-      onMouseEnter={handleOpen}
-      onMouseLeave={handleScheduleClose}
-      onFocus={handleOpen}
-      onBlur={(e) => {
-        if (!containerRef.current?.contains(e.relatedTarget)) {
-          setOpen(false)
-        }
-      }}
-    >
-      <div className="flex items-center gap-0.5">
-        <a
-          href="#activities"
-          onClick={(e) => {
-            e.preventDefault()
-            setOpen(false)
-            onSectionClick('#activities')
-          }}
-          data-active={isActive ? 'true' : 'false'}
-          className="nav-link-item focus-ring rounded"
-          aria-current={isActive ? 'page' : undefined}
-          style={{
-            color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.78)',
-          }}
-        >
-          Activities
-        </a>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-label="Toggle Activities and Achievements preview menu"
-          className="p-1 rounded text-white/60 hover:text-[#F64124] transition-colors focus-ring"
-        >
-          <ChevronDown
-            size={13}
-            className={`transition-transform duration-150 ${open ? 'rotate-180 text-[#F64124]' : ''}`}
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: 6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 4, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
-            style={{ transformOrigin: 'top left' }}
-            className="absolute left-0 top-full mt-2 w-72 rounded-xl bg-[#111111]/95 backdrop-blur-md border border-white/[0.12] p-2 shadow-2xl z-50"
-          >
-            <a
-              href="#activities"
-              onClick={(e) => {
-                e.preventDefault()
-                setOpen(false)
-                onSectionClick('#activities')
-              }}
-              className="group flex items-start gap-3 p-2.5 rounded-lg hover:bg-white/[0.06] transition-colors focus-ring"
-            >
-              <span className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/[0.1] flex items-center justify-center flex-shrink-0 text-[#F64124]">
-                <Sparkles size={15} aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-white group-hover:text-[#F64124] transition-colors">
-                  Activities Timeline
-                </p>
-                <p className="text-[11px] text-white/55 mt-0.5">
-                  Workshops, hackathons &amp; technical sessions
-                </p>
-              </div>
-            </a>
-
-            <div className="my-1.5 h-px bg-white/[0.08]" aria-hidden="true" />
-
-            <Link
-              to="/achievements"
-              onClick={() => {
-                setOpen(false)
-                onCloseAll?.()
-              }}
-              className="group flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#F64124]/[0.08] border border-[#F64124]/25 hover:bg-[#F64124]/[0.15] hover:border-[#F64124]/45 transition-all focus-ring"
-            >
-              <div className="flex items-start gap-3 min-w-0">
-                <span className="w-8 h-8 rounded-lg bg-[#F64124]/15 border border-[#F64124]/30 flex items-center justify-center flex-shrink-0 text-[#F64124]">
-                  <Trophy size={15} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white">Achievements</p>
-                  <p className="text-[11px] text-[#F64124] font-medium mt-0.5">
-                    View Our Achievements
-                  </p>
-                </div>
-              </div>
-              <ArrowRight
-                size={14}
-                className="text-[#F64124] flex-shrink-0 group-hover:translate-x-0.5 transition-transform"
-                aria-hidden="true"
-              />
-            </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
 function DesktopNavLink({ link, isActive, onSectionClick }) {
-  if (link.to) {
-    return (
-      <Link
-        to={link.to}
-        data-active={isActive ? 'true' : 'false'}
-        className="nav-link-item focus-ring rounded"
-        aria-current={isActive ? 'page' : undefined}
-        style={{
-          color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.78)',
-        }}
-      >
-        {link.label}
-      </Link>
-    )
-  }
-
   return (
     <a
       href={link.href}
@@ -256,58 +108,24 @@ function MobileNavLink({ link, isActive, index, onClose, onSectionClick }) {
       transition={{ delay: Math.min(index * 0.02, 0.1), duration: 0.18, ease: EASE_OUT }}
       className="w-full"
     >
-      {link.to ? (
-        <Link
-          to={link.to}
-          onClick={onClose}
-          className="focus-ring flex items-center min-h-[44px] w-full px-3.5 py-2.5 rounded-lg text-[0.9375rem] transition-colors duration-150"
-          aria-current={isActive ? 'page' : undefined}
-          style={{
-            fontWeight: isActive ? 600 : 500,
-            color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.88)',
-            backgroundColor: isActive ? 'rgba(246, 65, 36, 0.1)' : 'transparent',
-            borderLeft: isActive ? '2.5px solid #F64124' : '2.5px solid transparent',
-          }}
-        >
-          {link.label}
-        </Link>
-      ) : (
-        <a
-          href={link.href}
-          onClick={(e) => {
-            e.preventDefault()
-            onClose()
-            requestAnimationFrame(() => onSectionClick(link.href))
-          }}
-          className="focus-ring flex items-center min-h-[44px] w-full px-3.5 py-2.5 rounded-lg text-[0.9375rem] transition-colors duration-150"
-          aria-current={isActive ? 'page' : undefined}
-          style={{
-            fontWeight: isActive ? 600 : 500,
-            color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.88)',
-            backgroundColor: isActive ? 'rgba(246, 65, 36, 0.1)' : 'transparent',
-            borderLeft: isActive ? '2.5px solid #F64124' : '2.5px solid transparent',
-          }}
-        >
-          {link.label}
-        </a>
-      )}
-
-      {link.hasAchievementsPreview && (
-        <Link
-          to="/achievements"
-          onClick={onClose}
-          className="mt-1 ml-3 mr-1 mb-1 flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg bg-[#F64124]/[0.08] border border-[#F64124]/25 hover:bg-[#F64124]/[0.15] transition-colors focus-ring"
-        >
-          <span className="flex items-center gap-2 min-w-0">
-            <Trophy size={14} className="text-[#F64124] flex-shrink-0" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="block text-xs font-semibold text-white">Achievements</span>
-              <span className="block text-[11px] text-[#F64124]">View Our Achievements</span>
-            </span>
-          </span>
-          <ArrowRight size={13} className="text-[#F64124] flex-shrink-0" aria-hidden="true" />
-        </Link>
-      )}
+      <a
+        href={link.href}
+        onClick={(e) => {
+          e.preventDefault()
+          onClose()
+          requestAnimationFrame(() => onSectionClick(link.href))
+        }}
+        className="focus-ring flex items-center min-h-[44px] w-full px-3.5 py-2.5 rounded-lg text-[0.9375rem] transition-colors duration-150"
+        aria-current={isActive ? 'page' : undefined}
+        style={{
+          fontWeight: isActive ? 600 : 500,
+          color: isActive ? '#F64124' : 'rgba(255, 255, 255, 0.88)',
+          backgroundColor: isActive ? 'rgba(246, 65, 36, 0.1)' : 'transparent',
+          borderLeft: isActive ? '2.5px solid #F64124' : '2.5px solid transparent',
+        }}
+      >
+        {link.label}
+      </a>
     </motion.div>
   )
 }
@@ -371,24 +189,13 @@ export default function Navbar() {
 
           <div className="hidden lg:flex items-center gap-6 xl:gap-7" role="menubar">
             {NAV_LINKS.map((link) => {
-              const linkActive = link.to
-                ? isAchievementsRoute && location.pathname === link.to
+              const linkActive = isAchievementsRoute
+                ? link.href === '#achievements'
                 : isHomeRoute && activeSection === link.href.replace('#', '')
-
-              if (link.hasAchievementsPreview) {
-                return (
-                  <DesktopActivitiesDropdown
-                    key={link.href}
-                    isActive={linkActive}
-                    onSectionClick={handleSectionNavigate}
-                    onCloseAll={closeMenu}
-                  />
-                )
-              }
 
               return (
                 <DesktopNavLink
-                  key={link.to || link.href}
+                  key={link.href}
                   link={link}
                   isActive={linkActive}
                   onSectionClick={handleSectionNavigate}
@@ -460,13 +267,13 @@ export default function Navbar() {
             >
               <div className="p-2 flex flex-col gap-0.5" role="none">
                 {NAV_LINKS.map((link, i) => {
-                  const linkActive = link.to
-                    ? isAchievementsRoute && location.pathname === link.to
+                  const linkActive = isAchievementsRoute
+                    ? link.href === '#achievements'
                     : isHomeRoute && activeSection === link.href.replace('#', '')
 
                   return (
                     <MobileNavLink
-                      key={link.to || link.href}
+                      key={link.href}
                       link={link}
                       index={i}
                       isActive={linkActive}

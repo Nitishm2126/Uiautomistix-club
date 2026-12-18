@@ -48,7 +48,7 @@ const QUICK_LINKS = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Activities', href: '#activities' },
-  { label: 'Achievements', to: '/achievements' },
+  { label: 'Achievements', href: '#achievements' },
   { label: 'Team', href: '#team' },
   { label: 'Join Us', href: '#join-us' },
   { label: 'Contact', href: '#contact' },
