@@ -249,7 +249,7 @@ from (
 
     -- SCOPE Team Members (5)
     ('Dr. S. Bairavel', 'scope', 'Strategist', null, null, 'Professor / IoT', 'Professor / IoT', '/assets/team/scope/bairavel.jpg', null, null, 1),
-    ('Dr. S. Sankari', 'scope', 'Caption', null, null, 'Professor / IT', 'Professor / IT', '/assets/team/scope/sankari.jpg', null, null, 2),
+    ('Dr. S. Sankari', 'scope', 'Captain', null, null, 'Professor / IT', 'Professor / IT', '/assets/team/scope/sankari.jpg', null, null, 2),
     ('Ms. A. Rajalakshmi', 'scope', 'Organiser', null, null, 'Assistant Professor / Cyber', 'Assistant Professor / Cyber', '/assets/team/scope/rajalakshmi.jpg', null, null, 3),
     ('Mr. M. Gnana Prakash', 'scope', 'Propagator', null, null, 'Assistant Professor / IT', 'Assistant Professor / IT', '/assets/team/scope/gnanaprakash.jpg', null, null, 4),
     ('Ms. M. Meenakshi', 'scope', 'Executer', null, null, 'Assistant Professor / CSE', 'Assistant Professor / CSE', '/assets/team/scope/meenakshi.jpg', null, null, 5)

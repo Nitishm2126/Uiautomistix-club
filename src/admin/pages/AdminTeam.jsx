@@ -50,6 +50,13 @@ function buildMemberKey(member) {
     .toLowerCase()}::${(member.name || '').trim().toLowerCase()}`
 }
 
+function normalizeScopeRole(section, role) {
+  if (section === TEAM_SECTIONS.SCOPE && String(role || '').trim().toLowerCase() === 'caption') {
+    return 'Captain'
+  }
+  return role || ''
+}
+
 function getDefaultForm(section, nextOrder = 1) {
   return {
     name: '',
@@ -213,7 +220,7 @@ export default function AdminTeam() {
       name: member.name || '',
       section: member.section || activeTab,
       designation: member.designation || member.department || '',
-      role: member.role || '',
+      role: normalizeScopeRole(member.section || activeTab, member.role),
       category: member.category || (member.section === TEAM_SECTIONS.MAGIC ? 'existing' : ''),
       year: member.year || '',
       department: member.department || member.designation || '',
@@ -713,7 +720,7 @@ export default function AdminTeam() {
                     const roleOrDesignation =
                       activeTab === TEAM_SECTIONS.OFFICE_BEARERS
                         ? member.designation || '—'
-                        : member.role || '—'
+                        : normalizeScopeRole(activeTab, member.role) || '—'
 
                     return (
                       <tr key={member.id} className="hover:bg-[var(--admin-surface-hover)]/55 transition-colors duration-150">
@@ -876,7 +883,7 @@ export default function AdminTeam() {
                 const roleOrDesignation =
                   activeTab === TEAM_SECTIONS.OFFICE_BEARERS
                     ? member.designation || '—'
-                    : member.role || '—'
+                    : normalizeScopeRole(activeTab, member.role) || '—'
 
                 return (
                   <div key={member.id} className="p-4 space-y-3">

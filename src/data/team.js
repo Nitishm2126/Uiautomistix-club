@@ -135,7 +135,7 @@ export const magicProspective = [
 
 /* ── SCOPE ACRONYM ──────────────────────────────────────────
    S — Strategist
-   C — Caption
+   C — Captain
    O — Organiser
    P — Propagator
    E — Executer
@@ -151,7 +151,7 @@ export const scopeMembers = [
   {
     id: "sc-2",
     name: "Dr. S. Sankari",
-    role: "Caption",
+    role: "Captain",
     department: "Professor / IT",
     imageUrl: "/assets/team/scope/sankari.jpg"
   },

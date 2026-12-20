@@ -139,7 +139,7 @@ create index if not exists magic_members_order_idx    on magic_members (display_
 -- ============================================================
 -- 6. TABLE: scope_members
 -- ============================================================
--- Stores SCOPE team role placeholders (Strategist, Caption,
+-- Stores SCOPE team role placeholders (Strategist, Captain,
 -- Organiser, Propagator, Executer). Names and departments
 -- are null until official information is provided.
 -- ============================================================
@@ -155,8 +155,8 @@ create table if not exists scope_members (
   updated_at    timestamptz not null default now()
 );
 
-comment on table  scope_members             is 'SCOPE team members — Strategist, Caption, Organiser, Propagator, Executer.';
-comment on column scope_members.role        is 'SCOPE role (unique): Strategist, Caption, Organiser, Propagator, Executer.';
+comment on table  scope_members             is 'SCOPE team members — Strategist, Captain, Organiser, Propagator, Executer.';
+comment on column scope_members.role        is 'SCOPE role (unique): Strategist, Captain, Organiser, Propagator, Executer.';
 comment on column scope_members.name        is 'Member name — nullable until official info is provided.';
 comment on column scope_members.department  is 'Department — nullable until official info is provided.';
 comment on column scope_members.photo_url   is 'Supabase Storage URL — nullable until photo is available.';
@@ -332,7 +332,7 @@ insert into magic_members (role, name, department, member_type, display_order) v
 
 insert into scope_members (role, display_order) values
   ('Strategist', 1),
-  ('Caption',    2),
+  ('Captain',    2),
   ('Organiser',  3),
   ('Propagator', 4),
   ('Executer',   5);

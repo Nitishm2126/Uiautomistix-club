@@ -15,13 +15,19 @@ import MediaFrame from '../components/MediaFrame'
 import { revealUp, staggerDelay } from '../components/motion'
 
 function mapMemberRow(row) {
+  const normalizedRole =
+    row.section === TEAM_SECTIONS.SCOPE &&
+    String(row.role || '').trim().toLowerCase() === 'caption'
+      ? 'Captain'
+      : row.role || ''
+
   return {
     id: row.id,
     name: row.name,
     section: row.section,
     category: row.category,
-    designation: row.designation || row.role || '',
-    role: row.role || '',
+    designation: row.designation || normalizedRole || '',
+    role: normalizedRole,
     year: row.year || '',
     department: row.department || row.designation || '',
     imageUrl: row.image_url || '',
@@ -205,7 +211,7 @@ const MAGIC_ACRONYM = [
 
 const SCOPE_ACRONYM = [
   { letter: 'S', word: 'Strategist' },
-  { letter: 'C', word: 'Caption' },
+  { letter: 'C', word: 'Captain' },
   { letter: 'O', word: 'Organiser' },
   { letter: 'P', word: 'Propagator' },
   { letter: 'E', word: 'Executer' },

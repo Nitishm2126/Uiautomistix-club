@@ -30,7 +30,7 @@ export const MAGIC_ROLES = [
 
 export const SCOPE_ROLES = [
   'Strategist',
-  'Caption',
+  'Captain',
   'Organiser',
   'Propagator',
   'Executer',
