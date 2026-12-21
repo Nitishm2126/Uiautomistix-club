@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /achievements
+Disallow: /admin
+Disallow: /admin/
+
+Sitemap: https://uiautomistix-club-sairam.vercel.app/sitemap.xml

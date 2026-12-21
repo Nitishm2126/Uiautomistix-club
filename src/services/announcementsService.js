@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 
 export async function getAllAnnouncements() {
   const { data, error } = await supabase
@@ -10,13 +11,15 @@ export async function getAllAnnouncements() {
 }
 
 export async function getActiveAnnouncements() {
-  const { data, error } = await supabase
-    .from('announcements')
-    .select('*')
-    .eq('is_active', true)
-    .order('created_at', { ascending: false })
+  return cachedPublicQuery('public:announcements', async () => {
+    const { data, error } = await supabase
+      .from('announcements')
+      .select('id,title,description,poster_url,event_date,registration_url,is_active,created_at')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
 
-  return { data, error }
+    return { data, error }
+  })
 }
 
 export async function getActiveAnnouncement() {
@@ -38,6 +41,7 @@ export async function createAnnouncement(announcement) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:announcements')
   return { data, error }
 }
 
@@ -49,6 +53,7 @@ export async function updateAnnouncement(id, announcement) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:announcements')
   return { data, error }
 }
 
@@ -58,6 +63,7 @@ export async function deleteAnnouncement(id) {
     .delete()
     .eq('id', id)
 
+  if (!error) invalidatePublicCache('public:announcements')
   return { error }
 }
 

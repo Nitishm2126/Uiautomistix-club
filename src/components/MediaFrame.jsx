@@ -10,6 +10,7 @@ function MediaFrameInner({
   imgClassName = '',
   objectPosition = 'center center',
   loading = 'lazy',
+  fetchPriority = 'auto',
 }) {
   const [currentSrc, setCurrentSrc] = useState(src)
   const [status, setStatus] = useState(src ? 'loading' : 'error')
@@ -63,6 +64,7 @@ function MediaFrameInner({
           alt={alt}
           loading={loading}
           decoding="async"
+          fetchPriority={fetchPriority}
           onLoad={handleLoad}
           onError={handleError}
           className={`block transition-opacity duration-200 ${

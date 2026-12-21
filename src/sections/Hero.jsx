@@ -97,6 +97,10 @@ function CircuitVisual({ shouldReduceMotion }) {
         <img
           src="/assets/logo/logo.png"
           alt="Sairam UiAutomistix Club official logo"
+          width={92}
+          height={92}
+          decoding="async"
+          fetchPriority="high"
           className="w-full h-full object-contain"
           onError={(e) => {
             if (!e.currentTarget.dataset.fallbackTried) {

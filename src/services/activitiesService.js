@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 import { LEGACY_ACTIVITIES } from '../data/legacyActivitiesMigration'
 import {
   ACTIVITY_IMAGES_BUCKET,
@@ -56,16 +57,18 @@ export async function getAllActivities() {
 }
 
 export async function getPublishedActivities() {
-  const { data, error } = await supabase
-    .from('activities')
-    .select('*')
-    .eq('is_published', true)
-    .order('year', { ascending: true })
-    .order('display_order', { ascending: true })
-    .order('activity_date', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: true })
+  return cachedPublicQuery('public:activities', async () => {
+    const { data, error } = await supabase
+      .from('activities')
+      .select('*')
+      .eq('is_published', true)
+      .order('year', { ascending: true })
+      .order('display_order', { ascending: true })
+      .order('activity_date', { ascending: true, nullsFirst: false })
+      .order('created_at', { ascending: true })
 
-  return { data, error }
+    return { data, error }
+  })
 }
 
 export async function createActivity(activity) {
@@ -138,6 +141,7 @@ export async function deleteActivity(id) {
     .delete()
     .eq('id', id)
 
+  if (!error) invalidatePublicCache('public:activities')
   return { error }
 }
 

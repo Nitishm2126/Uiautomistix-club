@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 import {
   DEFAULT_RECOGNITION_SETTINGS,
   LEGACY_RECOGNITION_ENTRIES,
@@ -48,70 +49,70 @@ async function clearOtherCurrentEntries(excludeId = null) {
  * - 'fallback': table not created/seeded yet or transient network failure -> safe legacy fallback
  */
 export async function getPublicRecognition() {
-  const [statusRes, settingsRes, entriesRes] = await Promise.all([
-    supabase.rpc('get_global_recognition_status').maybeSingle(),
-    supabase
-      .from('global_recognition_settings')
-      .select('*')
-      .eq('is_published', true)
-      .maybeSingle(),
-    supabase
-      .from('global_recognition_entries')
-      .select('*')
-      .eq('is_active', true)
-      .order('display_order', { ascending: true })
-      .order('created_at', { ascending: true }),
-  ])
+  return cachedPublicQuery('public:recognition', async () => {
+    const [statusRes, settingsRes, entriesRes] = await Promise.all([
+      supabase.rpc('get_global_recognition_status').maybeSingle(),
+      supabase
+        .from('global_recognition_settings')
+        .select('eyebrow,heading,description,poster_url,is_published')
+        .eq('is_published', true)
+        .maybeSingle(),
+      supabase
+        .from('global_recognition_entries')
+        .select('id,academic_year,student_name,display_order,is_current')
+        .eq('is_active', true)
+        .order('display_order', { ascending: true })
+        .order('created_at', { ascending: true }),
+    ])
 
-  if (
-    isRecognitionSchemaMissing(settingsRes.error) ||
-    isRecognitionSchemaMissing(entriesRes.error)
-  ) {
+    if (
+      isRecognitionSchemaMissing(settingsRes.error) ||
+      isRecognitionSchemaMissing(entriesRes.error)
+    ) {
+      return {
+        status: 'fallback',
+        settings: DEFAULT_RECOGNITION_SETTINGS,
+        entries: LEGACY_RECOGNITION_ENTRIES,
+        error: null,
+      }
+    }
+
+    if (settingsRes.error || entriesRes.error) {
+      return {
+        status: 'fallback',
+        settings: DEFAULT_RECOGNITION_SETTINGS,
+        entries: LEGACY_RECOGNITION_ENTRIES,
+        error: settingsRes.error || entriesRes.error,
+      }
+    }
+
+    const rpcData = !statusRes.error ? statusRes.data : null
+
+    if (rpcData && rpcData.has_settings && rpcData.is_published === false) {
+      return {
+        status: 'unpublished',
+        settings: null,
+        entries: [],
+        error: null,
+      }
+    }
+
+    if ((rpcData && !rpcData.has_settings) || (!settingsRes.data && !rpcData)) {
+      return {
+        status: 'fallback',
+        settings: DEFAULT_RECOGNITION_SETTINGS,
+        entries: LEGACY_RECOGNITION_ENTRIES,
+        error: null,
+      }
+    }
+
     return {
-      status: 'fallback',
-      settings: DEFAULT_RECOGNITION_SETTINGS,
-      entries: LEGACY_RECOGNITION_ENTRIES,
+      status: 'published',
+      settings: settingsRes.data || DEFAULT_RECOGNITION_SETTINGS,
+      entries: entriesRes.data || [],
       error: null,
     }
-  }
-
-  if (settingsRes.error || entriesRes.error) {
-    return {
-      status: 'fallback',
-      settings: DEFAULT_RECOGNITION_SETTINGS,
-      entries: LEGACY_RECOGNITION_ENTRIES,
-      error: settingsRes.error || entriesRes.error,
-    }
-  }
-
-  const rpcData = !statusRes.error ? statusRes.data : null
-
-  // If the table is populated and admin explicitly unpublished the section
-  if (rpcData && rpcData.has_settings && rpcData.is_published === false) {
-    return {
-      status: 'unpublished',
-      settings: null,
-      entries: [],
-      error: null,
-    }
-  }
-
-  // Initial migration: tables exist but no rows have been seeded yet
-  if ((rpcData && !rpcData.has_settings) || (!settingsRes.data && !rpcData)) {
-    return {
-      status: 'fallback',
-      settings: DEFAULT_RECOGNITION_SETTINGS,
-      entries: LEGACY_RECOGNITION_ENTRIES,
-      error: null,
-    }
-  }
-
-  return {
-    status: 'published',
-    settings: settingsRes.data || DEFAULT_RECOGNITION_SETTINGS,
-    entries: entriesRes.data || [],
-    error: null,
-  }
+  })
 }
 
 export async function getAdminRecognition() {
@@ -229,6 +230,7 @@ export async function deleteRecognitionEntry(id) {
     .delete()
     .eq('id', id)
 
+  if (!error) invalidatePublicCache('public:recognition')
   return { error }
 }
 

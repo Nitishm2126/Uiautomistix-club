@@ -1,24 +1,27 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 
 /**
  * Service layer for the `site_settings` table (`registration_form_url`).
  */
 export async function getRegistrationLink() {
-  const { data, error } = await supabase
-    .from('site_settings')
-    .select('id, registration_form_url, updated_at')
-    .limit(1)
-    .maybeSingle()
+  return cachedPublicQuery('public:reg_link', async () => {
+    const { data, error } = await supabase
+      .from('site_settings')
+      .select('id, registration_form_url, updated_at')
+      .limit(1)
+      .maybeSingle()
 
-  if (error) {
-    return { url: '', updatedAt: null, error }
-  }
+    if (error) {
+      return { url: '', updatedAt: null, error }
+    }
 
-  return {
-    url: data?.registration_form_url || '',
-    updatedAt: data?.updated_at || null,
-    error: null,
-  }
+    return {
+      url: data?.registration_form_url || '',
+      updatedAt: data?.updated_at || null,
+      error: null,
+    }
+  })
 }
 
 export async function saveRegistrationLink(url) {
@@ -45,6 +48,7 @@ export async function saveRegistrationLink(url) {
       .select('id, registration_form_url, updated_at')
       .maybeSingle()
 
+    if (!error) invalidatePublicCache('public:reg_link')
     return {
       url: data?.registration_form_url || '',
       updatedAt: data?.updated_at || null,
@@ -63,6 +67,7 @@ export async function saveRegistrationLink(url) {
     .select('id, registration_form_url, updated_at')
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:reg_link')
   return {
     url: data?.registration_form_url || '',
     updatedAt: data?.updated_at || null,

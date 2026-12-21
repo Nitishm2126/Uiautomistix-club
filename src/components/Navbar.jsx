@@ -43,6 +43,9 @@ function Logo({ onNavigateHome }) {
         <img
           src="/assets/logo/logo.png"
           alt="Sairam UiAutomistix Club Logo"
+          width={36}
+          height={36}
+          decoding="async"
           className="w-full h-full object-contain"
           onError={(e) => {
             if (!e.currentTarget.dataset.fallbackTried) {

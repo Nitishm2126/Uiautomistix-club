@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 import { LEGACY_TEAM_MEMBERS } from '../data/legacyTeamMigration'
 import {
   TEAM_PHOTOS_BUCKET,
@@ -23,14 +24,18 @@ export async function getAllTeamMembers() {
 }
 
 export async function getActiveTeamMembers() {
-  const { data, error } = await supabase
-    .from('team_members')
-    .select('*')
-    .eq('is_active', true)
-    .order('display_order', { ascending: true })
-    .order('created_at', { ascending: true })
+  return cachedPublicQuery('public:team_members', async () => {
+    const { data, error } = await supabase
+      .from('team_members')
+      .select(
+        'id,name,section,role,category,year,department,designation,image_url,linkedin_url,photo_position,display_order'
+      )
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true })
 
-  return { data, error }
+    return { data, error }
+  })
 }
 
 export async function createTeamMember(member) {
@@ -40,6 +45,7 @@ export async function createTeamMember(member) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:team_members')
   return { data, error }
 }
 
@@ -51,6 +57,7 @@ export async function updateTeamMember(id, updates) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:team_members')
   return { data, error }
 }
 
@@ -60,6 +67,7 @@ export async function deleteTeamMember(id) {
     .delete()
     .eq('id', id)
 
+  if (!error) invalidatePublicCache('public:team_members')
   return { error }
 }
 

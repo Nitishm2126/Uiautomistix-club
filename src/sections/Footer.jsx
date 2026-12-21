@@ -84,6 +84,8 @@ export default function Footer() {
                 <img
                   src="/assets/logo/logo.png"
                   alt="Sairam UiAutomistix Club Logo"
+                  width={36}
+                  height={36}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-contain"

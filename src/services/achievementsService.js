@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { cachedPublicQuery, invalidatePublicCache } from '../lib/queryCache'
 import {
   ACHIEVEMENT_IMAGES_BUCKET,
   uploadAchievementImage as uploadAchievementImageToStorage,
@@ -92,18 +93,22 @@ function normalizeRow(row) {
 }
 
 export async function getPublishedAchievements() {
-  const { data, error } = await supabase
-    .from('achievements')
-    .select('*')
-    .eq('is_published', true)
-    .order('display_order', { ascending: true })
-    .order('achievement_date', { ascending: false, nullsFirst: false })
-    .order('created_at', { ascending: false })
+  return cachedPublicQuery('public:achievements', async () => {
+    const { data, error } = await supabase
+      .from('achievements')
+      .select(
+        'id,title,description,achievement_date,achievement_year,category,image_urls,instagram_url,linkedin_url,display_order,is_published,created_at'
+      )
+      .eq('is_published', true)
+      .order('display_order', { ascending: true })
+      .order('achievement_date', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
 
-  return {
-    data: Array.isArray(data) ? data.map(normalizeRow) : [],
-    error,
-  }
+    return {
+      data: Array.isArray(data) ? data.map(normalizeRow) : [],
+      error,
+    }
+  })
 }
 
 export async function getAllAchievements() {
@@ -132,6 +137,7 @@ export async function createAchievement(payload) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:achievements')
   return { data: normalizeRow(data), error }
 }
 
@@ -148,11 +154,13 @@ export async function updateAchievement(id, updates) {
     .select()
     .maybeSingle()
 
+  if (!error) invalidatePublicCache('public:achievements')
   return { data: normalizeRow(data), error }
 }
 
 export async function deleteAchievement(id) {
   const { error } = await supabase.from('achievements').delete().eq('id', id)
+  if (!error) invalidatePublicCache('public:achievements')
   return { error }
 }
 
@@ -180,6 +188,7 @@ export async function reorderAchievements(orderedPairs) {
 
   const results = await Promise.all(tasks)
   const failed = results.find((res) => res.error)
+  if (!failed) invalidatePublicCache('public:achievements')
   return { error: failed?.error || null }
 }
 
