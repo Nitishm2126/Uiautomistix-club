@@ -440,52 +440,53 @@
    Scoped strictly to .admin-shell; public site stays untouched.
    ============================================================ */
 .admin-shell {
-  --admin-bg:              #09090B;
-  --admin-sidebar:         #0F0F13;
-  --admin-surface:         #141418;
-  --admin-surface-subtle:  #0C0C10;
-  --admin-surface-hover:   #1C1C22;
-  --admin-border:          rgba(255, 255, 255, 0.085);
-  --admin-border-strong:   rgba(255, 255, 255, 0.15);
-  --admin-divider:         rgba(255, 255, 255, 0.065);
-  --admin-text:            #F4F4F5;
+  --admin-bg:              #070709;
+  --admin-sidebar:         #0B0B0F;
+  --admin-surface:         #101015;
+  --admin-surface-subtle:  #0A0A0E;
+  --admin-surface-hover:   #17171E;
+  --admin-border:          rgba(255, 255, 255, 0.075);
+  --admin-border-strong:   rgba(255, 255, 255, 0.14);
+  --admin-divider:         rgba(255, 255, 255, 0.06);
+  --admin-text:            #F4F4F6;
   --admin-text-secondary:  #A1A1AA;
   --admin-text-muted:      #71717A;
   --admin-accent:          #F05A42;
   --admin-accent-hover:    #DB4831;
-  --admin-accent-soft:     rgba(240, 90, 66, 0.14);
+  --admin-accent-soft:     rgba(240, 90, 66, 0.13);
   --admin-accent-border:   rgba(240, 90, 66, 0.34);
-  --admin-success-bg:      rgba(16, 185, 129, 0.13);
+  --admin-success-bg:      rgba(16, 185, 129, 0.12);
   --admin-success-border:  rgba(16, 185, 129, 0.28);
   --admin-success-text:    #6EE7B7;
   --admin-danger-bg:       rgba(239, 68, 68, 0.12);
   --admin-danger-border:   rgba(239, 68, 68, 0.28);
   --admin-danger-text:     #FCA5A5;
   --admin-info-link:       #38BDF8;
-  --admin-shadow-sm:       0 1px 2px rgba(0, 0, 0, 0.4);
-  --admin-shadow-md:       0 14px 34px rgba(0, 0, 0, 0.52);
+  --admin-shadow-sm:       0 1px 2px rgba(0, 0, 0, 0.45);
+  --admin-shadow-md:       0 16px 36px rgba(0, 0, 0, 0.56);
 
   background-color: var(--admin-bg);
+  background-image: radial-gradient(ellipse 65% 40% at 15% 0%, rgba(240, 90, 66, 0.045), transparent 70%);
   color: var(--admin-text);
   font-family: var(--font-body);
   transition: background-color 180ms ease, color 180ms ease;
 }
 
 html[data-admin-theme="light"] .admin-shell {
-  --admin-bg:              #F4F5F7;
+  --admin-bg:              #F5F5F7;
   --admin-sidebar:         #FFFFFF;
   --admin-surface:         #FFFFFF;
-  --admin-surface-subtle:  #F8F9FB;
-  --admin-surface-hover:   #EFF1F5;
-  --admin-border:          rgba(15, 23, 42, 0.09);
-  --admin-border-strong:   rgba(15, 23, 42, 0.16);
-  --admin-divider:         rgba(15, 23, 42, 0.07);
-  --admin-text:            #111827;
+  --admin-surface-subtle:  #F9F9FB;
+  --admin-surface-hover:   #EFEFF3;
+  --admin-border:          rgba(17, 18, 22, 0.085);
+  --admin-border-strong:   rgba(17, 18, 22, 0.15);
+  --admin-divider:         rgba(17, 18, 22, 0.065);
+  --admin-text:            #111216;
   --admin-text-secondary:  #4B5563;
   --admin-text-muted:      #6B7280;
   --admin-accent:          #F05A42;
   --admin-accent-hover:    #D9462E;
-  --admin-accent-soft:     rgba(240, 90, 66, 0.10);
+  --admin-accent-soft:     rgba(240, 90, 66, 0.09);
   --admin-accent-border:   rgba(240, 90, 66, 0.30);
   --admin-success-bg:      rgba(16, 185, 129, 0.10);
   --admin-success-border:  rgba(16, 185, 129, 0.30);
@@ -494,27 +495,29 @@ html[data-admin-theme="light"] .admin-shell {
   --admin-danger-border:   rgba(239, 68, 68, 0.25);
   --admin-danger-text:     #B91C1C;
   --admin-info-link:       #0284C7;
-  --admin-shadow-sm:       0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --admin-shadow-md:       0 14px 34px rgba(15, 23, 42, 0.14);
+  --admin-shadow-sm:       0 1px 2px rgba(17, 18, 22, 0.05);
+  --admin-shadow-md:       0 14px 30px rgba(17, 18, 22, 0.10);
+
+  background-image: none;
 }
 
 .admin-shell h1,
 .admin-shell h2,
 .admin-shell h3,
 .admin-shell h4 {
-  font-family: var(--font-body);
+  font-family: var(--font-heading);
   color: var(--admin-text);
 }
 
 .admin-shell h1 {
-  font-size: 1.5rem;
+  font-size: clamp(1.5rem, 2.2vw, 1.875rem);
   font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
 }
 
 .admin-shell h2 {
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.015em;
