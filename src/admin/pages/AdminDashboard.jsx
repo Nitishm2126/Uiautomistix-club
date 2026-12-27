@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Sparkles,
   CheckCircle2,
@@ -14,15 +14,27 @@ import {
   Trophy,
   RefreshCw,
   ExternalLink,
-  Plus,
   Calendar,
   Clock,
   Image as ImageIcon,
   Award,
+  Search,
+  X,
+  Database,
+  ShieldCheck,
+  HardDrive,
+  Activity,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { getDashboardOverview } from '../../services/dashboardService'
 import { isUpcomingActivity } from '../../services/activitiesService'
+
+const DashboardCharts = lazy(() => import('../components/DashboardCharts'))
+const TeamDistributionDonut = lazy(() =>
+  import('../components/DashboardCharts').then((mod) => ({
+    default: mod.TeamDistributionDonut,
+  }))
+)
 
 function formatShortDate(value) {
   if (!value) return '—'
@@ -36,9 +48,9 @@ function formatShortDate(value) {
 }
 
 function formatSyncTime(value) {
-  if (!value) return ''
+  if (!value) return '—'
   const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return ''
+  if (Number.isNaN(d.getTime())) return '—'
   return d.toLocaleTimeString('en-IN', {
     hour: '2-digit',
     minute: '2-digit',
@@ -75,10 +87,19 @@ function formatSectionLabel(section) {
 }
 
 export default function AdminDashboard() {
-  const { user } = useAuth()
+  const { user, authorized } = useAuth()
+  const navigate = useNavigate()
+
   const [overview, setOverview] = useState(null)
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
+
+  // Global search state
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [activeSearchIndex, setActiveSearchIndex] = useState(0)
+  const searchContainerRef = useRef(null)
+  const searchInputRef = useRef(null)
 
   const handleRefresh = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setRefreshing(true)
@@ -88,419 +109,789 @@ export default function AdminDashboard() {
     setRefreshing(false)
   }, [])
 
-  // Initial load without synchronous setState in effect body
   useEffect(() => {
     let active = true
-
     async function init() {
       const data = await getDashboardOverview()
       if (!active) return
       setOverview(data)
       setLoading(false)
     }
-
     init()
     return () => {
       active = false
     }
   }, [])
 
-  // Revalidate when administrator returns to tab (prevents stale data without polling)
+  // Keyboard shortcut (Ctrl+K / Cmd+K or '/') to focus Global Search
   useEffect(() => {
-    const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        handleRefresh({ silent: true })
+    const handleGlobalKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+        setSearchOpen(true)
+      } else if (
+        e.key === '/' &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA'
+      ) {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+        setSearchOpen(true)
       }
     }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
-  }, [handleRefresh])
+    window.addEventListener('keydown', handleGlobalKey)
+    return () => window.removeEventListener('keydown', handleGlobalKey)
+  }, [])
 
-  const act = overview?.activities || {
-    total: 0,
-    published: 0,
-    draft: 0,
-    upcoming: 0,
-    withRegistration: 0,
-    publishRate: 0,
-    yearSpan: '—',
-    recent: [],
-  }
-  const ann = overview?.announcements || {
-    total: 0,
-    active: 0,
-    inactive: 0,
-    activeRate: 0,
-    recent: [],
-  }
-  const team = overview?.team || {
-    total: 0,
-    active: 0,
-    officeBearers: 0,
-    magic: 0,
-    scope: 0,
-    recent: [],
-  }
-  const reg = overview?.registrations || { isOpen: false, url: '', updatedAt: null }
-  const rec = overview?.recognition || {
-    schemaMissing: false,
-    isPublished: false,
-    heading: 'Global Recognition',
-    entryCount: 0,
-    currentChampion: null,
-  }
-  const ach = overview?.achievements || { schemaMissing: false, total: 0, published: 0 }
+  // Close search dropdown when clicking outside
+  useEffect(() => {
+    if (!searchOpen) return undefined
+    const handleClickOutside = (e) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(e.target)) {
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [searchOpen])
 
-  const kpiColumns = [
+  const searchResults = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    if (!q || !overview?.searchItems) return []
+    const terms = q.split(/\s+/).filter(Boolean)
+    return overview.searchItems
+      .filter((item) => terms.every((term) => item.keywords.includes(term)))
+      .slice(0, 8)
+  }, [searchQuery, overview])
+
+  const handleSelectSearchItem = useCallback(
+    (item) => {
+      if (!item) return
+      setSearchOpen(false)
+      setSearchQuery('')
+      navigate(item.to)
+    },
+    [navigate]
+  )
+
+  const handleSearchKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setSearchOpen(false)
+      searchInputRef.current?.blur()
+      return
+    }
+    if (!searchResults.length) return
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActiveSearchIndex((prev) => (prev + 1) % searchResults.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActiveSearchIndex((prev) => (prev - 1 + searchResults.length) % searchResults.length)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      const target = searchResults[activeSearchIndex] || searchResults[0]
+      handleSelectSearchItem(target)
+    }
+  }
+
+  const quickActions = [
     {
-      index: '01',
-      label: 'Total Activities',
-      value: act.total,
-      badge: act.yearSpan !== '—' ? act.yearSpan : 'Archive',
-      meta: `${act.upcoming} upcoming · ${act.draft} draft`,
-      percent: act.total > 0 ? act.publishRate : 0,
-      barColor: 'bg-[#F05A42]',
+      label: 'Create Activity',
       to: '/admin/activities',
+      state: { openCreate: true },
       icon: Sparkles,
+      primary: true,
     },
     {
-      index: '02',
-      label: 'Published Activities',
-      value: act.published,
-      badge: `${act.publishRate}% live`,
-      meta:
-        act.withRegistration > 0
-          ? `${act.withRegistration} registration open`
-          : 'Visible on timeline',
-      percent: act.publishRate,
-      barColor: 'bg-emerald-500',
-      to: '/admin/activities',
-      icon: CheckCircle2,
-    },
-    {
-      index: '03',
-      label: 'Total Announcements',
-      value: ann.total,
-      badge: `${ann.active} active`,
-      meta: `${ann.active} active · ${ann.inactive} inactive`,
-      percent: ann.activeRate,
-      barColor: 'bg-emerald-500',
-      to: '/admin/announcements',
-      icon: Megaphone,
-    },
-    {
-      index: '04',
-      label: 'Team Members',
-      value: team.total,
-      badge: `${team.active} active`,
-      meta: `${team.officeBearers} Office · ${team.magic} MAGIC · ${team.scope} SCOPE`,
-      percent: team.total > 0 ? Math.round((team.active / team.total) * 100) : 0,
-      barColor: 'bg-[#F05A42]',
-      to: '/admin/team',
-      icon: UserCog,
-    },
-  ]
-
-  const quickShortcuts = [
-    {
-      num: '01',
-      label: 'Activities',
-      description: 'Workshops, events, posters & registration URLs',
-      badge: `${act.total} ${act.total === 1 ? 'item' : 'items'}`,
-      to: '/admin/activities',
-      icon: Sparkles,
-    },
-    {
-      num: '02',
-      label: 'Achievements',
-      description: 'Competition wins, galleries & social links',
-      badge: `${ach.published} live`,
+      label: 'Add Achievement',
       to: '/admin/achievements',
+      state: { openCreate: true },
       icon: Award,
     },
     {
-      num: '03',
-      label: 'Announcements',
-      description: 'Publish and toggle homepage banner notices',
-      badge: `${ann.active} active`,
+      label: 'Post Announcement',
       to: '/admin/announcements',
+      state: { openCreate: true },
       icon: Megaphone,
     },
     {
-      num: '04',
-      label: 'Manage Team',
-      description: 'Office Bearers, MAGIC & SCOPE faculty roster',
-      badge: `${team.total} members`,
+      label: 'Add Team Member',
       to: '/admin/team',
+      state: { openCreate: true },
       icon: UserCog,
     },
     {
-      num: '05',
-      label: 'Global Recognition',
-      description: 'Global Stage heading, champions & poster',
-      badge: rec.isPublished ? 'Published' : 'Hidden',
-      to: '/admin/global-recognition',
-      icon: Trophy,
-    },
-    {
-      num: '06',
-      label: 'Club Registrations',
-      description: 'Control public Join Us membership intake',
-      badge: reg.isOpen ? 'Open' : 'Paused',
-      badgeAccent: reg.isOpen ? 'success' : 'neutral',
+      label: 'View Registrations',
       to: '/admin/club-registrations',
       icon: Users,
     },
+  ]
+
+  const quickModules = [
     {
-      num: '07',
-      label: 'Registration Link',
-      description: 'External form URL for club applications',
-      badge: reg.isOpen ? 'Configured' : 'Unset',
+      title: 'Activities & Programs',
+      description: 'Timeline workshops, hackathons & sessions.',
+      to: '/admin/activities',
+      icon: Sparkles,
+      metric: overview ? `${overview.activities.published}/${overview.activities.total} live` : '—',
+    },
+    {
+      title: 'Achievements',
+      description: 'Club wins, certificates & social highlights.',
+      to: '/admin/achievements',
+      icon: Award,
+      metric: overview ? `${overview.achievements.total} recorded` : '—',
+    },
+    {
+      title: 'Announcements',
+      description: 'Homepage notices & member alerts.',
+      to: '/admin/announcements',
+      icon: Megaphone,
+      metric: overview ? `${overview.announcements.active} active` : '—',
+    },
+    {
+      title: 'Manage Team',
+      description: 'Office Bearers, MAGIC & SCOPE roster.',
+      to: '/admin/team',
+      icon: UserCog,
+      metric: overview ? `${overview.team.total} members` : '—',
+    },
+    {
+      title: 'Global Recognition',
+      description: 'UiPath Student Champions showcase.',
+      to: '/admin/global-recognition',
+      icon: Trophy,
+      metric: overview ? `${overview.recognition.entryCount} entries` : '—',
+    },
+    {
+      title: 'Club Registrations',
+      description: 'Membership intake portal & status.',
+      to: '/admin/club-registrations',
+      icon: Users,
+      metric: overview?.registrations.isOpen ? 'Open' : 'Unconfigured',
+    },
+    {
+      title: 'Registration Link',
+      description: 'Primary Join Us destination URL.',
       to: '/admin/registration-link',
       icon: Link2,
+      metric: overview?.registrations.isOpen ? 'Linked' : 'Missing',
     },
   ]
 
-  const teamBreakdown = [
-    { label: 'Office Bearers', count: team.officeBearers },
-    { label: 'MAGIC Team', count: team.magic },
-    { label: 'SCOPE Faculty', count: team.scope },
-  ]
+  const systemHealth = overview?.systemHealth
+  const dbHealthy = Boolean(systemHealth?.databaseConnected)
+  const storageHealthy = Boolean(systemHealth?.storageReachable)
 
   return (
-    <div className="space-y-6">
-      {/* Editorial Command Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[var(--admin-border)]">
-        <div className="space-y-1.5 min-w-0">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
-              {formatCurrentDate()}
-            </span>
-            {!loading && overview?.fetchedAt && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium admin-badge-neutral tabular-nums">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 status-dot-pulse" aria-hidden="true" />
-                Live Sync · {formatSyncTime(overview.fetchedAt)}
+    <div className="space-y-6 pb-4">
+      {/* 1. Editorial Command Header + Global Search */}
+      <header className="admin-card rounded-xl p-5 sm:p-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs admin-text-muted mb-1.5">
+              <span>{formatCurrentDate()}</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    loading
+                      ? 'bg-amber-400 animate-pulse'
+                      : dbHealthy
+                        ? 'bg-emerald-500'
+                        : 'bg-red-500'
+                  }`}
+                />
+                {loading
+                  ? 'Syncing live data…'
+                  : dbHealthy
+                    ? `Live sync · ${formatSyncTime(overview?.fetchedAt)}`
+                    : 'Partial sync error'}
               </span>
-            )}
+            </div>
+
+            <h1 className="text-2xl sm:text-[26px] font-bold admin-text tracking-tight font-heading leading-tight">
+              {formatAdminGreeting(user?.email)}
+            </h1>
+            <p className="text-sm admin-text-muted mt-1">
+              Sairam UiAutomistix Club operations, analytics, and publishing console.
+            </p>
           </div>
-          <h1 className="truncate">{formatAdminGreeting(user?.email)}</h1>
-          <p className="text-xs sm:text-sm text-[var(--admin-text-secondary)]">
-            Sairam UiAutomistix Club operational overview across programs, honors, directory, and intake.
-          </p>
+
+          {/* Search + Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+            <div ref={searchContainerRef} className="relative flex-1 sm:w-72 md:w-80">
+              <Search
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 admin-text-subtle pointer-events-none"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setSearchOpen(true)
+                  setActiveSearchIndex(0)
+                }}
+                onFocus={() => setSearchOpen(true)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder="Search activities, team, achievements…"
+                aria-label="Global dashboard search"
+                className="admin-input w-full rounded-lg pl-9 pr-14 py-2 text-base sm:text-sm"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('')
+                    searchInputRef.current?.focus()
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded admin-text-muted hover:admin-text cursor-pointer"
+                >
+                  <X size={13} />
+                </button>
+              ) : (
+                <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono admin-text-subtle border border-[var(--admin-border)] rounded absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
+                  /
+                </kbd>
+              )}
+
+              {/* Search Dropdown */}
+              {searchOpen && searchQuery.trim() && (
+                <div
+                  role="listbox"
+                  aria-label="Search results"
+                  className="absolute left-0 right-0 top-full mt-1.5 z-40 admin-card rounded-xl shadow-2xl overflow-hidden max-h-80 overflow-y-auto"
+                >
+                  {searchResults.length === 0 ? (
+                    <div className="px-4 py-5 text-center">
+                      <p className="text-xs font-medium admin-text">No matching records</p>
+                      <p className="text-[11px] admin-text-muted mt-0.5">
+                        Try another keyword across activities, team, or achievements.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[var(--admin-border)]">
+                      {searchResults.map((item, idx) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="option"
+                          aria-selected={idx === activeSearchIndex}
+                          onClick={() => handleSelectSearchItem(item)}
+                          onMouseEnter={() => setActiveSearchIndex(idx)}
+                          className={`w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                            idx === activeSearchIndex
+                              ? 'bg-[#F05A42]/10'
+                              : 'hover:bg-[var(--admin-surface-hover)]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#F05A42]">
+                                {item.group}
+                              </span>
+                              <span className="text-[10px] admin-text-subtle">· {item.status}</span>
+                            </div>
+                            <p className="text-xs font-semibold admin-text truncate mt-0.5">
+                              {item.title}
+                            </p>
+                            {item.subtitle && (
+                              <p className="text-[11px] admin-text-muted truncate">
+                                {item.subtitle}
+                              </p>
+                            )}
+                          </div>
+                          <ArrowRight size={13} className="admin-text-subtle shrink-0" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleRefresh()}
+              disabled={refreshing || loading}
+              className="admin-btn-secondary px-3 py-2 rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+              title="Refresh live Supabase data"
+            >
+              <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start md:self-auto flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => handleRefresh()}
-            disabled={loading || refreshing}
-            className="admin-btn-secondary px-3.5 py-2 text-xs sm:text-sm disabled:opacity-50"
-          >
-            <RefreshCw
-              size={14}
-              className={refreshing ? 'animate-spin text-[#F05A42]' : 'text-[var(--admin-text-secondary)]'}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
-
-          <Link
-            to="/admin/activities"
-            className="admin-btn-primary px-4 py-2 text-xs sm:text-sm"
-          >
-            <Plus size={15} aria-hidden="true" />
-            <span>Manage Activities</span>
-          </Link>
+        {/* Quick Actions Bar */}
+        <div className="mt-4 pt-4 border-t border-[var(--admin-border)] flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] admin-text-subtle mr-1">
+            Quick Actions
+          </span>
+          {quickActions.map((action) => {
+            const Icon = action.icon
+            return (
+              <Link
+                key={action.label}
+                to={action.to}
+                state={action.state}
+                className={
+                  action.primary
+                    ? 'admin-btn-primary px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5'
+                    : 'admin-btn-secondary px-3 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5'
+                }
+              >
+                <Icon size={13} />
+                <span>{action.label}</span>
+              </Link>
+            )
+          })}
         </div>
       </header>
 
-      {/* Partial or Full Fetch Error */}
+      {/* Partial fetch warning */}
       {overview?.error && (
-        <div role="alert" className="p-3.5 flex items-start gap-2.5 text-sm admin-alert-error">
-          <AlertCircle size={16} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{overview.error}</span>
+        <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-red-500/10 border border-red-500/25 text-red-400 text-xs">
+          <AlertCircle size={15} className="shrink-0 mt-0.5" />
+          <span>Some live data could not be loaded: {overview.error}</span>
         </div>
       )}
 
-      {/* Row 1: Unified 4-Column Architectural KPI Ledger */}
-      <section aria-label="Key performance metrics">
+      {/* 2. KPI Ledger */}
+      <section aria-label="Key Metrics" className="admin-card rounded-xl overflow-hidden">
         {loading ? (
-          <div className="admin-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--admin-border)]" aria-busy="true">
-            {[0, 1, 2, 3].map((slot) => (
-              <div key={slot} className="p-5 h-[144px] flex items-center justify-center">
-                <Loader2 size={18} className="animate-spin text-[#F05A42]/75" />
-              </div>
-            ))}
+          <div className="flex items-center justify-center py-14">
+            <Loader2 className="w-5 h-5 animate-spin text-[#F05A42]" />
           </div>
         ) : (
-          <div className="admin-card overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--admin-border)]">
-            {kpiColumns.map((col) => {
-              const Icon = col.icon
-              return (
-                <Link
-                  key={col.label}
-                  to={col.to}
-                  className="group relative p-5 flex flex-col justify-between gap-4 hover:bg-[var(--admin-surface-hover)]/45 transition-colors duration-150"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 left-0 right-0 h-[2px] bg-[#F05A42] opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-                  />
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--admin-border)]">
+            <Link
+              to="/admin/activities"
+              className="group p-5 hover:bg-[var(--admin-surface-hover)] transition-colors block"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] admin-text-muted">
+                  Total Activities
+                </span>
+                <Sparkles size={15} className="text-[#F05A42]" />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-3">
+                <span className="text-3xl font-bold admin-text tabular-nums font-heading">
+                  {overview?.activities.total ?? 0}
+                </span>
+                <span className="text-[11px] admin-text-muted font-medium">
+                  {overview?.activities.yearSpan || '—'}
+                </span>
+              </div>
+              <p className="mt-2 text-xs admin-text-muted">
+                {overview?.activities.upcoming ?? 0} upcoming · {overview?.activities.withRegistration ?? 0}{' '}
+                with registration
+              </p>
+            </Link>
 
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.09em] text-[var(--admin-text-muted)]">
-                      {col.index} · {col.label}
-                    </span>
-                    <Icon
-                      size={15}
-                      strokeWidth={1.9}
-                      className="text-[var(--admin-text-muted)] group-hover:text-[#F05A42] transition-colors flex-shrink-0"
-                      aria-hidden="true"
-                    />
-                  </div>
+            <Link
+              to="/admin/activities"
+              className="group p-5 hover:bg-[var(--admin-surface-hover)] transition-colors block"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] admin-text-muted">
+                  Published Programs
+                </span>
+                <CheckCircle2 size={15} className="text-emerald-500" />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-3">
+                <span className="text-3xl font-bold admin-text tabular-nums font-heading">
+                  {overview?.activities.published ?? 0}
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-500 tabular-nums">
+                  {overview?.activities.publishRate ?? 0}% live
+                </span>
+              </div>
+              <div className="mt-3 h-1.5 w-full rounded-full overflow-hidden admin-progress-track">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                  style={{ width: `${overview?.activities.publishRate ?? 0}%` }}
+                />
+              </div>
+            </Link>
 
-                  <div className="flex items-baseline justify-between gap-3">
-                    <p
-                      className="text-[2.25rem] font-bold leading-none text-[var(--admin-text)] tabular-nums tracking-tight"
-                      style={{ fontFamily: 'var(--font-heading)' }}
-                    >
-                      {col.value}
-                    </p>
-                    <span className="px-2 py-0.5 rounded text-[11px] font-medium admin-badge-neutral tabular-nums">
-                      {col.badge}
-                    </span>
-                  </div>
+            <Link
+              to="/admin/announcements"
+              className="group p-5 hover:bg-[var(--admin-surface-hover)] transition-colors block"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] admin-text-muted">
+                  Announcements
+                </span>
+                <Megaphone size={15} className="text-[#F05A42]" />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-3">
+                <span className="text-3xl font-bold admin-text tabular-nums font-heading">
+                  {overview?.announcements.total ?? 0}
+                </span>
+                <span className="text-[11px] font-semibold text-[#F05A42] tabular-nums">
+                  {overview?.announcements.active ?? 0} active
+                </span>
+              </div>
+              <p className="mt-2 text-xs admin-text-muted">
+                {overview?.announcements.inactive ?? 0} inactive notices archived
+              </p>
+            </Link>
 
-                  <div className="space-y-2">
-                    <div className="h-1 w-full rounded-full bg-[var(--admin-border)] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${col.barColor}`}
-                        style={{ width: `${Math.min(100, Math.max(0, col.percent))}%` }}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--admin-text-muted)]">
-                      <span className="truncate">{col.meta}</span>
-                      <ArrowUpRight
-                        size={13}
-                        className="opacity-0 group-hover:opacity-100 text-[#F05A42] transition-opacity flex-shrink-0"
-                        aria-hidden="true"
-                      />
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
+            <Link
+              to="/admin/team"
+              className="group p-5 hover:bg-[var(--admin-surface-hover)] transition-colors block"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.14em] admin-text-muted">
+                  Team &amp; Achievements
+                </span>
+                <UserCog size={15} className="text-emerald-500" />
+              </div>
+              <div className="mt-3 flex items-baseline justify-between gap-3">
+                <span className="text-3xl font-bold admin-text tabular-nums font-heading">
+                  {overview?.team.total ?? 0}
+                </span>
+                <span className="text-[11px] admin-text-muted tabular-nums">
+                  {overview?.achievements.total ?? 0} achievements
+                </span>
+              </div>
+              <p className="mt-2 text-xs admin-text-muted tabular-nums">
+                {overview?.team.officeBearers ?? 0} Office · {overview?.team.magic ?? 0} MAGIC ·{' '}
+                {overview?.team.scope ?? 0} SCOPE
+              </p>
+            </Link>
           </div>
         )}
       </section>
 
-      {/* Row 2: Asymmetric Content Bento */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left Primary Ledger: Recent Activities & Programs */}
-        <section
-          aria-labelledby="recent-activities-heading"
-          className="lg:col-span-7 admin-card flex flex-col justify-between overflow-hidden"
+      {/* 3. Lazy-loaded Analytics Charts */}
+      {!loading && (
+        <Suspense
+          fallback={
+            <div className="admin-card rounded-xl p-6 flex items-center justify-center gap-2 text-xs admin-text-muted">
+              <Loader2 size={14} className="animate-spin text-[#F05A42]" />
+              <span>Loading analytics charts…</span>
+            </div>
+          }
         >
-          <div className="px-5 py-4 border-b border-[var(--admin-border)] flex items-center justify-between gap-3">
+          <DashboardCharts
+            activities={overview?.activities}
+            achievements={overview?.achievements}
+          />
+        </Suspense>
+      )}
+
+      {/* 4. Asymmetric Operations Grid: Recent Updates + Achievements Overview */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        {/* Recent Updates Feed (7 cols) */}
+        <section className="xl:col-span-7 admin-card rounded-xl p-5 flex flex-col">
+          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--admin-border)]">
             <div>
-              <h2 id="recent-activities-heading">Recent Activities &amp; Programs</h2>
-              <p className="text-xs text-[var(--admin-text-muted)] mt-0.5">
-                Latest records ordered by most recent database update
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
+                Live Activity Stream
+              </p>
+              <h2 className="text-base font-bold admin-text mt-0.5 font-heading">
+                Recent Updates
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] admin-text-muted">
+              <Activity size={13} className="text-[#F05A42]" />
+              Latest {overview?.recentUpdates?.length ?? 0} changes
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="py-10 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-[#F05A42]" />
+            </div>
+          ) : !overview?.recentUpdates?.length ? (
+            <div className="py-10 text-center">
+              <p className="text-sm font-medium admin-text">No records found yet</p>
+              <p className="text-xs admin-text-muted mt-1">
+                Updates across activities, achievements, team, and announcements appear here.
               </p>
             </div>
+          ) : (
+            <div className="divide-y divide-[var(--admin-border)] mt-1">
+              {overview.recentUpdates.map((entry) => (
+                <Link
+                  key={entry.id}
+                  to={entry.to}
+                  className="py-3 flex items-center justify-between gap-3 group hover:bg-[var(--admin-surface-hover)] -mx-2 px-2 rounded-lg transition-colors"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F05A42]/10 text-[#F05A42]">
+                        {entry.typeLabel}
+                      </span>
+                      <span className="text-xs font-semibold admin-text truncate group-hover:text-[#F05A42] transition-colors">
+                        {entry.title}
+                      </span>
+                    </div>
+                    <p className="text-[11px] admin-text-muted truncate mt-1">
+                      {entry.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                        entry.statusTone === 'success'
+                          ? 'admin-badge-success'
+                          : entry.statusTone === 'accent'
+                            ? 'admin-badge-accent'
+                            : 'admin-badge-neutral'
+                      }`}
+                    >
+                      {entry.statusLabel}
+                    </span>
+                    <span className="hidden sm:inline text-[11px] admin-text-subtle tabular-nums">
+                      {formatShortDate(entry.timestamp)}
+                    </span>
+                    <ArrowRight size={13} className="admin-text-subtle group-hover:text-[#F05A42]" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Achievements Overview (5 cols) */}
+        <section className="xl:col-span-5 admin-card rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--admin-border)]">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
+                  Milestones
+                </p>
+                <h2 className="text-base font-bold admin-text mt-0.5 font-heading">
+                  Achievements Overview
+                </h2>
+              </div>
+              <Link
+                to="/admin/achievements"
+                className="text-xs font-semibold text-[#F05A42] hover:underline inline-flex items-center gap-1"
+              >
+                Manage <ArrowRight size={12} />
+              </Link>
+            </div>
+
+            {overview?.achievements?.schemaMissing ? (
+              <div className="mt-4 admin-well rounded-lg p-4 text-xs admin-text-muted">
+                Run <code className="text-[#F05A42]">supabase/achievements_setup.sql</code> to
+                enable achievements tracking.
+              </div>
+            ) : loading ? (
+              <div className="py-10 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 animate-spin text-[#F05A42]" />
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  <div className="admin-well rounded-lg p-3">
+                    <p className="text-[11px] admin-text-muted">Total Recorded</p>
+                    <p className="text-xl font-bold admin-text tabular-nums mt-0.5 font-heading">
+                      {overview?.achievements.total ?? 0}
+                    </p>
+                  </div>
+                  <div className="admin-well rounded-lg p-3">
+                    <p className="text-[11px] admin-text-muted">Publicly Visible</p>
+                    <p className="text-xl font-bold text-emerald-500 tabular-nums mt-0.5 font-heading">
+                      {overview?.achievements.published ?? 0}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 space-y-2.5">
+                  {overview?.achievements.recent?.length ? (
+                    overview.achievements.recent.map((ach) => {
+                      const thumb = Array.isArray(ach.image_urls) ? ach.image_urls[0] : ''
+                      return (
+                        <Link
+                          key={ach.id}
+                          to="/admin/achievements"
+                          className="admin-well rounded-lg p-2.5 flex items-center gap-3 hover:border-[#F05A42]/40 transition-colors"
+                        >
+                          <div className="w-12 h-12 rounded-md bg-black/40 border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
+                            {thumb ? (
+                              <img
+                                src={thumb}
+                                alt={ach.title}
+                                className="w-full h-full object-contain"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <Award size={16} className="text-[#F05A42]" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-semibold admin-text truncate">{ach.title}</p>
+                            <p className="text-[11px] admin-text-muted truncate mt-0.5">
+                              {ach.achievement_year || '—'}
+                              {ach.category ? ` · ${ach.category}` : ''}
+                            </p>
+                          </div>
+                          <span
+                            className={`text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ${
+                              ach.is_published ? 'admin-badge-success' : 'admin-badge-neutral'
+                            }`}
+                          >
+                            {ach.is_published ? 'Live' : 'Draft'}
+                          </span>
+                        </Link>
+                      )
+                    })
+                  ) : (
+                    <div className="admin-well rounded-lg p-4 text-center text-xs admin-text-muted">
+                      No achievements recorded yet.
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* 5. Membership Overview + Announcements & Recognition */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        {/* Membership Overview (5 cols) */}
+        <section className="xl:col-span-5 admin-card rounded-xl p-5 space-y-4">
+          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--admin-border)]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
+                Organization
+              </p>
+              <h2 className="text-base font-bold admin-text mt-0.5 font-heading">
+                Membership Overview
+              </h2>
+            </div>
             <Link
-              to="/admin/activities"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F05A42] hover:underline flex-shrink-0"
+              to="/admin/team"
+              className="text-xs font-semibold text-[#F05A42] hover:underline inline-flex items-center gap-1"
             >
-              <span>Open Timeline</span>
-              <ArrowRight size={13} aria-hidden="true" />
+              Roster <ArrowRight size={12} />
             </Link>
           </div>
 
-          <div className="flex-1">
-            {loading ? (
-              <div className="py-14 flex items-center justify-center">
-                <Loader2 size={18} className="animate-spin text-[#F05A42]" />
+          {loading ? (
+            <div className="py-10 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-[#F05A42]" />
+            </div>
+          ) : (
+            <>
+              <Suspense
+                fallback={
+                  <div className="py-6 text-center text-xs admin-text-muted">
+                    Loading team breakdown…
+                  </div>
+                }
+              >
+                <TeamDistributionDonut
+                  officeBearers={overview?.team.officeBearers ?? 0}
+                  magic={overview?.team.magic ?? 0}
+                  scope={overview?.team.scope ?? 0}
+                  total={overview?.team.total ?? 0}
+                />
+              </Suspense>
+
+              <div className="pt-2 border-t border-[var(--admin-border)] flex items-center justify-between text-xs">
+                <span className="admin-text-muted">Active Directory Profiles</span>
+                <span className="font-semibold text-emerald-500 tabular-nums">
+                  {overview?.team.active ?? 0} / {overview?.team.total ?? 0} active
+                </span>
               </div>
-            ) : act.recent.length === 0 ? (
-              <div className="py-12 px-5 text-center space-y-2">
-                <Sparkles size={22} className="mx-auto text-[var(--admin-text-muted)]" />
-                <p className="text-sm font-medium text-[var(--admin-text)]">No activities recorded yet</p>
-                <p className="text-xs text-[var(--admin-text-muted)]">
-                  Add workshops, hackathons, or technical sessions in Activities.
+
+              {overview?.team.recent?.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] admin-text-subtle">
+                    Recently Updated Members
+                  </p>
+                  {overview.team.recent.map((member) => (
+                    <div
+                      key={member.id}
+                      className="flex items-center justify-between gap-2 text-xs py-1"
+                    >
+                      <span className="admin-text font-medium truncate">{member.name}</span>
+                      <span className="text-[11px] admin-text-muted shrink-0">
+                        {formatSectionLabel(member.section)} · {member.designation || member.role}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+
+        {/* Announcements, Global Recognition & Upcoming Programs (7 cols) */}
+        <section className="xl:col-span-7 space-y-5">
+          {/* Upcoming & Recent Activities Snapshot */}
+          <div className="admin-card rounded-xl p-5">
+            <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[var(--admin-border)]">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
+                  Program Pipeline
                 </p>
+                <h2 className="text-base font-bold admin-text mt-0.5 font-heading">
+                  Recent &amp; Upcoming Activities
+                </h2>
+              </div>
+              <Link
+                to="/admin/activities"
+                className="text-xs font-semibold text-[#F05A42] hover:underline inline-flex items-center gap-1"
+              >
+                All Activities <ArrowRight size={12} />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="py-8 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 animate-spin text-[#F05A42]" />
+              </div>
+            ) : !overview?.activities?.recent?.length ? (
+              <div className="py-6 text-center text-xs admin-text-muted">
+                No activities found yet.
               </div>
             ) : (
-              <div className="divide-y divide-[var(--admin-divider)]">
-                {act.recent.map((item) => {
-                  const thumb = Array.isArray(item.image_urls) ? item.image_urls[0] : ''
-                  const upcoming = isUpcomingActivity(item)
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3.5">
+                {overview.activities.recent.map((act) => {
+                  const thumb = Array.isArray(act.image_urls) ? act.image_urls[0] : ''
+                  const upcoming = isUpcomingActivity(act)
                   return (
                     <Link
-                      key={item.id}
+                      key={act.id}
                       to="/admin/activities"
-                      className="group flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-[var(--admin-surface-hover)]/55 transition-colors duration-150"
+                      className="admin-well rounded-lg p-3 flex items-start gap-3 hover:border-[#F05A42]/40 transition-colors"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="w-11 h-11 rounded-md bg-black/40 border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
                         {thumb ? (
-                          <div className="w-11 h-11 rounded-lg overflow-hidden border border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] flex-shrink-0">
-                            <img
-                              src={thumb}
-                              alt={item.title}
-                              className="w-full h-full object-cover"
-                            />
-                          </div>
+                          <img
+                            src={thumb}
+                            alt={act.title}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
                         ) : (
-                          <div className="w-11 h-11 rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface-subtle)] flex items-center justify-center flex-shrink-0">
-                            <ImageIcon
-                              size={15}
-                              className="text-[var(--admin-text-muted)]"
-                              aria-hidden="true"
-                            />
-                          </div>
+                          <ImageIcon size={15} className="admin-text-subtle" />
                         )}
-
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <p className="text-sm font-medium text-[var(--admin-text)] truncate max-w-[240px] sm:max-w-[330px] group-hover:text-[#F05A42] transition-colors">
-                              {item.title}
-                            </p>
-                            {upcoming && (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold admin-badge-accent">
-                                Upcoming
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 text-[11px] text-[var(--admin-text-muted)] mt-0.5">
-                            <span className="font-mono font-semibold text-[#F05A42]">
-                              {item.year}
-                            </span>
-                            {item.category && <span className="truncate">· {item.category}</span>}
-                            {(item.date_label || item.activity_date) && (
-                              <span className="hidden sm:inline-flex items-center gap-1">
-                                <Calendar size={11} aria-hidden="true" />
-                                {item.date_label || formatShortDate(item.activity_date)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
                       </div>
-
-                      <div className="flex items-center gap-2.5 flex-shrink-0">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
-                            item.is_published !== false
-                              ? 'admin-badge-success'
-                              : 'admin-badge-neutral'
-                          }`}
-                        >
-                          {item.is_published !== false ? 'Published' : 'Draft'}
-                        </span>
-                        <ArrowRight
-                          size={14}
-                          className="hidden sm:block text-[var(--admin-text-muted)] group-hover:text-[#F05A42] group-hover:translate-x-0.5 transition-all"
-                          aria-hidden="true"
-                        />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold admin-text truncate">{act.title}</p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] admin-text-muted">
+                          <Calendar size={11} />
+                          <span>{act.date_label || act.year || '—'}</span>
+                          {upcoming && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#F05A42]/15 text-[#F05A42] text-[10px] font-semibold">
+                              Upcoming
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </Link>
                   )
@@ -508,302 +899,222 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
-        </section>
 
-        {/* Right Stack: Editorial Announcements & Recognition Spotlight + Intake Strip */}
-        <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Announcements + Global Recognition Split Spotlight */}
-          <section
-            aria-labelledby="announcements-insights-heading"
-            className="admin-card overflow-hidden flex flex-col"
-          >
-            <div className="p-5 space-y-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <h2 id="announcements-insights-heading">Announcements</h2>
+          {/* Announcements & Global Recognition Split */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Announcements */}
+            <div className="admin-card rounded-xl p-5">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--admin-border)]">
+                <h2 className="text-sm font-bold admin-text font-heading">Announcements</h2>
                 <Link
                   to="/admin/announcements"
                   className="text-xs font-semibold text-[#F05A42] hover:underline"
                 >
-                  Manage &rarr;
+                  Manage
                 </Link>
               </div>
-
-              {loading ? (
-                <div className="py-5 flex justify-center">
-                  <Loader2 size={18} className="animate-spin text-[#F05A42]" />
-                </div>
-              ) : ann.recent.length === 0 ? (
-                <div className="flex items-center justify-between gap-3 py-1">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-[var(--admin-text)]">
-                      Standby — no active notices
-                    </p>
-                    <p className="text-[11px] text-[var(--admin-text-muted)] mt-0.5">
-                      Homepage banner stays in quiet standby state.
-                    </p>
-                  </div>
-                  <Link
-                    to="/admin/announcements"
-                    className="admin-btn-secondary px-2.5 py-1.5 text-xs flex-shrink-0"
-                  >
-                    Post Notice
-                  </Link>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {ann.recent.map((notice) => (
-                    <div
-                      key={notice.id}
-                      className="flex items-center justify-between gap-3 py-1.5 border-b last:border-b-0 border-[var(--admin-divider)]"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[var(--admin-text)] truncate">
-                          {notice.title}
-                        </p>
-                        <p className="text-[11px] text-[var(--admin-text-muted)] mt-0.5">
-                          {formatShortDate(notice.created_at)}
-                        </p>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold flex-shrink-0 ${
-                          notice.is_active ? 'admin-badge-success' : 'admin-badge-neutral'
-                        }`}
-                      >
-                        {notice.is_active ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Global Recognition Recessed Spotlight Band */}
-            <Link
-              to="/admin/global-recognition"
-              className="group bg-[var(--admin-surface-subtle)] border-t border-[var(--admin-border)] px-5 py-4 flex items-center justify-between gap-3 hover:bg-[var(--admin-surface-hover)]/65 transition-colors"
-            >
-              <div className="min-w-0 space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <Trophy size={13} className="text-[#F05A42] flex-shrink-0" aria-hidden="true" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--admin-text-secondary)]">
-                    Global Recognition · {rec.entryCount} Champions
-                  </span>
-                </div>
-                <p className="text-xs font-medium text-[var(--admin-text)] truncate group-hover:text-[#F05A42] transition-colors">
-                  {rec.currentChampion
-                    ? `${rec.currentChampion.academic_year} — ${rec.currentChampion.student_name}`
-                    : rec.schemaMissing
-                      ? 'Pending SQL setup (using safe fallback)'
-                      : 'Configure current champion'}
-                </p>
-              </div>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold flex-shrink-0 ${
-                  rec.isPublished ? 'admin-badge-success' : 'admin-badge-neutral'
-                }`}
-              >
-                {rec.isPublished ? 'Published' : 'Hidden'}
-              </span>
-            </Link>
-          </section>
-
-          {/* Club Registration Intake Accent Strip */}
-          <section
-            aria-labelledby="intake-insights-heading"
-            className={`admin-card p-5 space-y-3 border-l-[3px] ${
-              reg.isOpen ? 'border-l-emerald-500' : 'border-l-[#F05A42]'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 id="intake-insights-heading" className="truncate">
-                Club Registration Intake
-              </h2>
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                  reg.isOpen ? 'admin-badge-success' : 'admin-badge-neutral'
-                }`}
-              >
-                {loading ? 'Checking...' : reg.isOpen ? 'Open' : 'Paused'}
-              </span>
-            </div>
-
-            <p className="text-xs text-[var(--admin-text-secondary)] truncate">
-              {reg.isOpen
-                ? reg.url
-                : 'No active Google Form URL configured — Join Us displays unavailable notice.'}
-            </p>
-
-            <div className="flex items-center justify-between gap-2 pt-1 text-[11px] text-[var(--admin-text-muted)]">
-              <span className="inline-flex items-center gap-1">
-                <Clock size={11} aria-hidden="true" />
-                Updated {formatShortDate(reg.updatedAt)}
-              </span>
-
-              <div className="flex items-center gap-3">
-                {reg.isOpen && (
-                  <a
-                    href={reg.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-semibold text-[#F05A42] hover:underline"
-                  >
-                    <span>Open Form</span>
-                    <ExternalLink size={11} aria-hidden="true" />
-                  </a>
-                )}
-                <Link
-                  to="/admin/club-registrations"
-                  className="font-semibold text-[var(--admin-text)] hover:text-[#F05A42] transition-colors"
-                >
-                  Configure &rarr;
-                </Link>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* Row 3: Team Directory Roster & Quick Management Command Index */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Team Directory Roster */}
-        <section
-          aria-labelledby="team-insights-heading"
-          className="lg:col-span-5 admin-card p-5 space-y-4"
-        >
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--admin-border)]">
-            <div>
-              <h2 id="team-insights-heading">Team Directory</h2>
-              <p className="text-xs text-[var(--admin-text-muted)] mt-0.5">
-                Section distribution &amp; recent updates
-              </p>
-            </div>
-            <Link
-              to="/admin/team"
-              className="text-xs font-semibold text-[#F05A42] hover:underline"
-            >
-              Roster &rarr;
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {teamBreakdown.map((group) => {
-              const pct = team.total > 0 ? Math.round((group.count / team.total) * 100) : 0
-              return (
-                <div key={group.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--admin-text-secondary)] font-medium">
-                      {group.label}
-                    </span>
-                    <span className="font-mono font-semibold text-[var(--admin-text)] tabular-nums">
-                      {group.count} <span className="text-[var(--admin-text-muted)] font-normal">({pct}%)</span>
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full rounded-full bg-[var(--admin-border)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[#F05A42] transition-all duration-300"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {!loading && team.recent.length > 0 && (
-            <div className="pt-3 border-t border-[var(--admin-divider)] space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--admin-text-muted)]">
-                Recent Roster Updates
-              </p>
-              {team.recent.map((member) => (
-                <div
-                  key={member.id}
-                  className="flex items-center justify-between gap-2 text-xs py-1"
-                >
-                  <div className="min-w-0">
-                    <span className="font-medium text-[var(--admin-text)] truncate block">
-                      {member.name}
-                    </span>
-                    <span className="text-[11px] text-[var(--admin-text-muted)] truncate block">
-                      {formatSectionLabel(member.section)} · {member.role || member.designation}
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-[var(--admin-text-muted)] tabular-nums flex-shrink-0">
-                    {formatShortDate(member.updated_at || member.created_at)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Quick Management Command Index */}
-        <section
-          aria-labelledby="quick-management-heading"
-          className="lg:col-span-7 admin-card p-5"
-        >
-          <div className="mb-4 pb-3 border-b border-[var(--admin-border)] flex items-center justify-between gap-2">
-            <div>
-              <h2 id="quick-management-heading">Quick Management</h2>
-              <p className="text-xs text-[var(--admin-text-muted)] mt-0.5">
-                Direct module directory across the club workspace
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {quickShortcuts.map((shortcut) => {
-              const Icon = shortcut.icon
-              return (
-                <Link
-                  key={shortcut.to}
-                  to={shortcut.to}
-                  className="group flex items-center justify-between gap-3 p-3.5 rounded-lg bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] hover:border-[var(--admin-accent-border)] hover:bg-[var(--admin-surface-hover)] transition-all duration-150"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex flex-col items-center justify-center w-9 h-9 rounded-lg bg-[var(--admin-surface)] border border-[var(--admin-border)] group-hover:border-[var(--admin-accent-border)] flex-shrink-0 transition-colors">
-                      <Icon
-                        size={15}
-                        className="text-[#F05A42]"
-                        strokeWidth={1.9}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono text-[var(--admin-text-muted)]">
-                          {shortcut.num}
+              <div className="mt-3 space-y-2.5">
+                {overview?.announcements?.recent?.length ? (
+                  overview.announcements.recent.map((ann) => (
+                    <div key={ann.id} className="admin-well rounded-lg p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold admin-text truncate">{ann.title}</p>
+                        <span
+                          className={`text-[10px] px-1.5 py-0.5 rounded-full shrink-0 ${
+                            ann.is_active ? 'admin-badge-success' : 'admin-badge-neutral'
+                          }`}
+                        >
+                          {ann.is_active ? 'Active' : 'Off'}
                         </span>
-                        <p className="text-sm font-semibold text-[var(--admin-text)] truncate">
-                          {shortcut.label}
-                        </p>
-                        {shortcut.badge && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-semibold flex-shrink-0 ${
-                              shortcut.badgeAccent === 'success'
-                                ? 'admin-badge-success'
-                                : 'admin-badge-neutral'
-                            }`}
-                          >
-                            {shortcut.badge}
-                          </span>
-                        )}
                       </div>
-                      <p className="text-[11px] text-[var(--admin-text-muted)] truncate mt-0.5">
-                        {shortcut.description}
+                      <p className="text-[11px] admin-text-muted line-clamp-2 mt-1">
+                        {ann.description}
                       </p>
                     </div>
+                  ))
+                ) : (
+                  <p className="text-xs admin-text-muted py-4 text-center">No announcements yet.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Global Recognition */}
+            <div className="admin-card rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--admin-border)]">
+                  <h2 className="text-sm font-bold admin-text font-heading">Global Recognition</h2>
+                  <Link
+                    to="/admin/global-recognition"
+                    className="text-xs font-semibold text-[#F05A42] hover:underline"
+                  >
+                    Edit
+                  </Link>
+                </div>
+
+                {overview?.recognition?.schemaMissing ? (
+                  <p className="text-xs admin-text-muted mt-3">
+                    Run <code className="text-[#F05A42]">recognition_setup.sql</code> to configure.
+                  </p>
+                ) : (
+                  <div className="mt-3 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="admin-text-muted">Section Status</span>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          overview?.recognition?.isPublished
+                            ? 'admin-badge-success'
+                            : 'admin-badge-neutral'
+                        }`}
+                      >
+                        {overview?.recognition?.isPublished ? 'Published' : 'Hidden'}
+                      </span>
+                    </div>
+
+                    {overview?.recognition?.currentChampion ? (
+                      <div className="admin-well rounded-lg p-3">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#F05A42]">
+                          Current Champion · {overview.recognition.currentChampion.academic_year}
+                        </p>
+                        <p className="text-sm font-bold admin-text mt-1">
+                          {overview.recognition.currentChampion.student_name}
+                        </p>
+                        <p className="text-[11px] admin-text-muted mt-0.5">
+                          {overview.recognition.entryCount} total year entries
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="admin-well rounded-lg p-3 text-xs admin-text-muted">
+                        {overview?.recognition?.entryCount ?? 0} recognition entries recorded.
+                      </div>
+                    )}
                   </div>
-                  <ArrowRight
-                    size={14}
-                    className="text-[var(--admin-text-muted)] group-hover:text-[#F05A42] group-hover:translate-x-0.5 motion-reduce:group-hover:translate-x-0 transition-all duration-150 flex-shrink-0"
-                    aria-hidden="true"
-                  />
-                </Link>
-              )
-            })}
+                )}
+              </div>
+
+              {/* Club Registration Status Mini Banner */}
+              <div className="mt-4 pt-3 border-t border-[var(--admin-border)] flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold admin-text">Club Intake Link</p>
+                  <p className="text-[11px] admin-text-muted truncate">
+                    {overview?.registrations.isOpen ? 'Configured & active' : 'Not configured'}
+                  </p>
+                </div>
+                {overview?.registrations.url ? (
+                  <a
+                    href={overview.registrations.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="admin-btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-medium inline-flex items-center gap-1 shrink-0"
+                  >
+                    Open <ExternalLink size={11} />
+                  </a>
+                ) : (
+                  <Link
+                    to="/admin/registration-link"
+                    className="admin-btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] font-medium shrink-0"
+                  >
+                    Set URL
+                  </Link>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       </div>
+
+      {/* 6. Quick Management Module Index */}
+      <section className="admin-card rounded-xl p-5">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F05A42]">
+              Navigation Directory
+            </p>
+            <h2 className="text-base font-bold admin-text mt-0.5 font-heading">
+              All Management Modules
+            </h2>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {quickModules.map((mod) => {
+            const Icon = mod.icon
+            return (
+              <Link
+                key={mod.to}
+                to={mod.to}
+                className="group admin-well rounded-xl p-3.5 hover:border-[#F05A42]/45 transition-all flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="w-8 h-8 rounded-lg bg-[#F05A42]/10 text-[#F05A42] flex items-center justify-center shrink-0">
+                    <Icon size={15} />
+                  </span>
+                  <ArrowUpRight
+                    size={14}
+                    className="admin-text-subtle group-hover:text-[#F05A42] transition-colors"
+                  />
+                </div>
+                <div>
+                  <p className="text-xs font-bold admin-text group-hover:text-[#F05A42] transition-colors">
+                    {mod.title}
+                  </p>
+                  <p className="text-[11px] admin-text-muted mt-0.5 line-clamp-1">
+                    {mod.description}
+                  </p>
+                </div>
+                <p className="text-[11px] font-medium admin-text-subtle tabular-nums pt-2 border-t border-[var(--admin-border)]">
+                  {mod.metric}
+                </p>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+
+      {/* 7. Verified System Status Footer */}
+      <footer
+        aria-label="System Status"
+        className="admin-card rounded-xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
+      >
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="inline-flex items-center gap-2">
+            <Database size={13} className={dbHealthy ? 'text-emerald-500' : 'text-red-400'} />
+            <span className="admin-text-muted">Supabase DB:</span>
+            <span className="font-semibold admin-text tabular-nums">
+              {loading
+                ? 'Checking…'
+                : dbHealthy
+                  ? `Connected (${systemHealth?.databaseModulesOk ?? 0}/${systemHealth?.databaseModulesTotal ?? 6} modules)`
+                  : 'Connection issue'}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-2">
+            <ShieldCheck size={13} className={authorized ? 'text-emerald-500' : 'text-amber-400'} />
+            <span className="admin-text-muted">Auth:</span>
+            <span className="font-semibold admin-text truncate max-w-[200px]">
+              {authorized && user?.email ? `Verified (${user.email})` : 'Unverified'}
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-2">
+            <HardDrive size={13} className={storageHealthy ? 'text-emerald-500' : 'text-amber-400'} />
+            <span className="admin-text-muted">Storage:</span>
+            <span className="font-semibold admin-text">
+              {loading
+                ? 'Checking…'
+                : storageHealthy
+                  ? systemHealth?.storageBucketCount !== null
+                    ? `Available (${systemHealth.storageBucketCount} buckets visible)`
+                    : 'Reachable'
+                  : 'Unavailable'}
+            </span>
+          </div>
+        </div>
+
+        <div className="inline-flex items-center gap-1.5 admin-text-subtle shrink-0 tabular-nums">
+          <Clock size={12} />
+          <span>Last sync: {formatSyncTime(overview?.fetchedAt)}</span>
+        </div>
+      </footer>
     </div>
   )
 }

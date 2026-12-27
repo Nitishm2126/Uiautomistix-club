@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Loader2, AlertCircle, CheckCircle2, X } from 'lucide-react'
 import {
   getAllAnnouncements,
@@ -14,6 +15,7 @@ const EMPTY_FORM = {
 }
 
 export default function AdminAnnouncements() {
+  const location = useLocation()
   const [announcements, setAnnouncements] = useState([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -21,7 +23,7 @@ export default function AdminAnnouncements() {
   const [modalError, setModalError] = useState('')
   const [success, setSuccess] = useState('')
 
-  const [formOpen, setFormOpen] = useState(false)
+  const [formOpen, setFormOpen] = useState(() => Boolean(location.state?.openCreate))
   const [editingId, setEditingId] = useState(null)
   const [formData, setFormData] = useState(EMPTY_FORM)
   const [confirmDeleteId, setConfirmDeleteId] = useState(null)

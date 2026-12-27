@@ -1,3 +1,4 @@
+import { supabase } from '../lib/supabase'
 import { getAllActivities, isUpcomingActivity } from './activitiesService'
 import { getAllAnnouncements } from './announcementsService'
 import { getAllTeamMembers } from './teamService'
@@ -24,15 +25,23 @@ function sortByRecency(rows, primaryField = 'updated_at', secondaryField = 'crea
  * across existing Supabase services without duplicate queries or synthetic records.
  */
 export async function getDashboardOverview() {
-  const [activitiesRes, announcementsRes, teamRes, regLinkRes, recognitionRes, achievementsRes] =
-    await Promise.all([
-      getAllActivities(),
-      getAllAnnouncements(),
-      getAllTeamMembers(),
-      getRegistrationLink(),
-      getAdminRecognition(),
-      getAllAchievements(),
-    ])
+  const [
+    activitiesRes,
+    announcementsRes,
+    teamRes,
+    regLinkRes,
+    recognitionRes,
+    achievementsRes,
+    storageRes,
+  ] = await Promise.all([
+    getAllActivities(),
+    getAllAnnouncements(),
+    getAllTeamMembers(),
+    getRegistrationLink(),
+    getAdminRecognition(),
+    getAllAchievements(),
+    supabase.storage.listBuckets().catch((err) => ({ data: null, error: err })),
+  ])
 
   const moduleErrors = []
   if (activitiesRes.error) {
@@ -85,8 +94,167 @@ export async function getDashboardOverview() {
 
   const regUrl = (regLinkRes.url || '').trim()
 
+  // Activity analytics breakdowns (derived strictly from live rows)
+  const yearMap = new Map()
+  const activityCategoryMap = new Map()
+  activities.forEach((item) => {
+    const yr = Number(item.year)
+    if (yr) {
+      const current = yearMap.get(yr) || { year: yr, count: 0, published: 0, draft: 0 }
+      current.count += 1
+      if (item.is_published !== false) {
+        current.published += 1
+      } else {
+        current.draft += 1
+      }
+      yearMap.set(yr, current)
+    }
+
+    const cat = (item.category || 'General').trim() || 'General'
+    activityCategoryMap.set(cat, (activityCategoryMap.get(cat) || 0) + 1)
+  })
+
+  const activitiesByYear = [...yearMap.values()].sort((a, b) => a.year - b.year)
+  const activitiesByCategory = [...activityCategoryMap.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count)
+
+  // Achievement analytics breakdowns
+  const recentAchievements = sortByRecency(achievements, 'updated_at', 'created_at').slice(0, 4)
+  const achievementCategoryMap = new Map()
+  achievements.forEach((item) => {
+    const cat = (item.category || 'General').trim() || 'General'
+    achievementCategoryMap.set(cat, (achievementCategoryMap.get(cat) || 0) + 1)
+  })
+  const achievementsByCategory = [...achievementCategoryMap.entries()]
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count)
+
+  // Unified Recent Updates feed across all modules
+  const unifiedUpdates = [
+    ...activities.map((item) => ({
+      id: `activity-${item.id}`,
+      type: 'activity',
+      typeLabel: 'Activity',
+      title: item.title,
+      subtitle: `${item.year || '—'} · ${item.category || 'Program'}`,
+      statusLabel: item.is_published !== false ? 'Published' : 'Draft',
+      statusTone: item.is_published !== false ? 'success' : 'neutral',
+      timestamp: item.updated_at || item.created_at || null,
+      to: '/admin/activities',
+    })),
+    ...achievements.map((item) => ({
+      id: `achievement-${item.id}`,
+      type: 'achievement',
+      typeLabel: 'Achievement',
+      title: item.title,
+      subtitle: `${item.achievement_year || '—'}${item.category ? ` · ${item.category}` : ''}`,
+      statusLabel: item.is_published ? 'Published' : 'Draft',
+      statusTone: item.is_published ? 'success' : 'neutral',
+      timestamp: item.updated_at || item.created_at || null,
+      to: '/admin/achievements',
+    })),
+    ...teamMembers.map((item) => ({
+      id: `team-${item.id}`,
+      type: 'team',
+      typeLabel: 'Team',
+      title: item.name,
+      subtitle: `${item.designation || item.role || item.section || 'Member'}`,
+      statusLabel: item.is_active !== false ? 'Active' : 'Inactive',
+      statusTone: item.is_active !== false ? 'accent' : 'neutral',
+      timestamp: item.updated_at || item.created_at || null,
+      to: '/admin/team',
+    })),
+    ...announcements.map((item) => ({
+      id: `announcement-${item.id}`,
+      type: 'announcement',
+      typeLabel: 'Announcement',
+      title: item.title,
+      subtitle: item.description ? item.description.slice(0, 64) : 'Club notice',
+      statusLabel: item.is_active ? 'Active' : 'Inactive',
+      statusTone: item.is_active ? 'success' : 'neutral',
+      timestamp: item.created_at || null,
+      to: '/admin/announcements',
+    })),
+  ]
+    .sort((a, b) => toTimestamp(b.timestamp) - toTimestamp(a.timestamp))
+    .slice(0, 7)
+
+  // Real client-side Global Search index (zero extra DB calls)
+  const searchItems = [
+    ...activities.map((item) => ({
+      id: `act-${item.id}`,
+      group: 'Activities',
+      title: item.title,
+      subtitle: `${item.year || ''} ${item.category || ''} ${item.venue || ''}`.trim(),
+      status: item.is_published !== false ? 'Published' : 'Draft',
+      to: '/admin/activities',
+      keywords: [item.title, item.detail_title, item.category, item.year, item.venue, item.description]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase(),
+    })),
+    ...achievements.map((item) => ({
+      id: `ach-${item.id}`,
+      group: 'Achievements',
+      title: item.title,
+      subtitle: `${item.achievement_year || ''} ${item.category || ''}`.trim(),
+      status: item.is_published ? 'Published' : 'Draft',
+      to: '/admin/achievements',
+      keywords: [item.title, item.category, item.achievement_year, item.description]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase(),
+    })),
+    ...teamMembers.map((item) => ({
+      id: `team-${item.id}`,
+      group: 'Team',
+      title: item.name,
+      subtitle: [item.designation || item.role, item.department, item.section]
+        .filter(Boolean)
+        .join(' · '),
+      status: item.is_active !== false ? 'Active' : 'Inactive',
+      to: '/admin/team',
+      keywords: [item.name, item.role, item.designation, item.department, item.section, item.category]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase(),
+    })),
+    ...announcements.map((item) => ({
+      id: `ann-${item.id}`,
+      group: 'Announcements',
+      title: item.title,
+      subtitle: item.description ? item.description.slice(0, 60) : 'Announcement',
+      status: item.is_active ? 'Active' : 'Inactive',
+      to: '/admin/announcements',
+      keywords: [item.title, item.description].filter(Boolean).join(' ').toLowerCase(),
+    })),
+    {
+      id: 'club-reg-intake',
+      group: 'Registrations',
+      title: 'Club Membership Registration Intake',
+      subtitle: regUrl ? 'Configured & ready' : 'Destination URL missing',
+      status: regUrl ? 'Open' : 'Unconfigured',
+      to: '/admin/club-registrations',
+      keywords: `club registration intake membership form url ${regUrl}`.toLowerCase(),
+    },
+  ]
+
+  const modulesChecked = [
+    activitiesRes,
+    announcementsRes,
+    teamRes,
+    regLinkRes,
+    recognitionRes,
+    achievementsRes,
+  ]
+  const databaseModulesOk = modulesChecked.filter((res) => !res.error).length
+  const databaseConnected = !activitiesRes.error || !announcementsRes.error || !teamRes.error
+
+  const fetchedAt = new Date().toISOString()
+
   return {
-    fetchedAt: new Date().toISOString(),
+    fetchedAt,
     error: moduleErrors.length > 0 ? moduleErrors.join(' · ') : '',
     activities: {
       total: activities.length,
@@ -105,6 +273,9 @@ export async function getDashboardOverview() {
             ? String(years[0])
             : '—',
       recent: recentActivities,
+      upcomingItems: upcomingActivities.slice(0, 4),
+      byYear: activitiesByYear,
+      byCategory: activitiesByCategory,
     },
     announcements: {
       total: announcements.length,
@@ -142,6 +313,19 @@ export async function getDashboardOverview() {
       schemaMissing: achievementsSchemaMissing,
       total: achievements.length,
       published: achievements.filter((item) => Boolean(item.is_published)).length,
+      recent: recentAchievements,
+      byCategory: achievementsByCategory,
+    },
+    recentUpdates: unifiedUpdates,
+    searchItems,
+    systemHealth: {
+      databaseConnected,
+      databaseModulesOk,
+      databaseModulesTotal: modulesChecked.length,
+      storageReachable: !storageRes?.error,
+      storageError: storageRes?.error?.message || '',
+      storageBucketCount: Array.isArray(storageRes?.data) ? storageRes.data.length : null,
+      checkedAt: fetchedAt,
     },
   }
 }

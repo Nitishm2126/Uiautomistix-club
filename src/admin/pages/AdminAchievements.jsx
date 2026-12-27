@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   Award,
   Plus,
@@ -62,6 +63,7 @@ function formatDisplayDate(dateStr) {
 }
 
 export default function AdminAchievements() {
+  const location = useLocation()
   const [achievements, setAchievements] = useState([])
   const [schemaMissing, setSchemaMissing] = useState(false)
   const [filterMode, setFilterMode] = useState('all') // 'all' | 'published' | 'draft' | year string
@@ -70,7 +72,7 @@ export default function AdminAchievements() {
   const [success, setSuccess] = useState('')
 
   // Modal & Form state
-  const [formOpen, setFormOpen] = useState(false)
+  const [formOpen, setFormOpen] = useState(() => Boolean(location.state?.openCreate))
   const [editingId, setEditingId] = useState(null)
   const [editingSource, setEditingSource] = useState(null)
   const [formData, setFormData] = useState(() => getEmptyForm(1))

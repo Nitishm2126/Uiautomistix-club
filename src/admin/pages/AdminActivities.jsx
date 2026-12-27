@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   Plus,
   Pencil,
@@ -80,6 +81,7 @@ function buildActivityKey(item) {
 }
 
 export default function AdminActivities() {
+  const location = useLocation()
   const [activities, setActivities] = useState([])
   const [yearFilter, setYearFilter] = useState('all')
   const [viewMode, setViewMode] = useState('programs') // 'programs' | 'registrations'
@@ -99,7 +101,7 @@ export default function AdminActivities() {
   const [modalError, setModalError] = useState('')
   const [success, setSuccess] = useState('')
 
-  const [formOpen, setFormOpen] = useState(false)
+  const [formOpen, setFormOpen] = useState(() => Boolean(location.state?.openCreate))
   const [editingId, setEditingId] = useState(null)
   const [formData, setFormData] = useState(() => getDefaultForm(1))
   const [editingSource, setEditingSource] = useState(null)

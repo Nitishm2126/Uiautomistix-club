@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   Plus,
   Pencil,
@@ -79,6 +80,7 @@ function getDefaultForm(section, nextOrder = 1) {
 }
 
 export default function AdminTeam() {
+  const location = useLocation()
   const [members, setMembers] = useState([])
   const [activeTab, setActiveTab] = useState(TEAM_SECTIONS.OFFICE_BEARERS)
   const [magicCategoryFilter, setMagicCategoryFilter] = useState('all')
@@ -96,7 +98,7 @@ export default function AdminTeam() {
   const [modalError, setModalError] = useState('')
   const [success, setSuccess] = useState('')
 
-  const [formOpen, setFormOpen] = useState(false)
+  const [formOpen, setFormOpen] = useState(() => Boolean(location.state?.openCreate))
   const [editingId, setEditingId] = useState(null)
   const [formData, setFormData] = useState(() => getDefaultForm(TEAM_SECTIONS.OFFICE_BEARERS, 1))
   const [originalImageUrl, setOriginalImageUrl] = useState('')
