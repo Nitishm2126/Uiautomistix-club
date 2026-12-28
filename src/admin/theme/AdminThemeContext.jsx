@@ -9,6 +9,16 @@ export function AdminThemeProvider({ children }) {
     applyAdminTheme(theme)
   }, [theme])
 
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e.key === 'uiautomistix-admin-theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+        setThemeState(e.newValue)
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
   const setTheme = useCallback((next) => {
     setThemeState(next === 'light' ? 'light' : 'dark')
   }, [])

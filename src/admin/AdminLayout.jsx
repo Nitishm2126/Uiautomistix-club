@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -21,6 +21,8 @@ import {
 import { signOut } from '../services/authService'
 import { useAuth } from '../hooks/useAuth'
 import { useAdminTheme } from './theme/useAdminTheme'
+import { broadcastLogout, useInactivityLogout } from './hooks/useInactivityLogout'
+import SessionTimeoutModal from './components/SessionTimeoutModal'
 
 const SIDEBAR_STORAGE_KEY = 'uiautomistix-admin-sidebar-collapsed'
 
@@ -342,10 +344,31 @@ export default function AdminLayout() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [mobileOpen])
 
-  const handleLogout = async () => {
-    await signOut()
-    navigate('/admin/login', { replace: true })
-  }
+  const performSignOut = useCallback(
+    async (reason = 'manual') => {
+      try {
+        await signOut()
+      } catch {
+        // Proceed with redirect even if session already expired
+      }
+      if (reason === 'inactivity') {
+        navigate('/admin/login?reason=inactivity', { replace: true })
+      } else {
+        navigate('/admin/login', { replace: true })
+      }
+    },
+    [navigate]
+  )
+
+  const handleLogout = useCallback(() => {
+    broadcastLogout('manual')
+    performSignOut('manual')
+  }, [performSignOut])
+
+  const { warningOpen, secondsRemaining, stayLoggedIn, logoutNow } = useInactivityLogout({
+    enabled: Boolean(user),
+    onLogout: performSignOut,
+  })
 
   const isLight = theme === 'light'
 
@@ -442,6 +465,13 @@ export default function AdminLayout() {
           <Outlet />
         </main>
       </div>
+
+      <SessionTimeoutModal
+        open={warningOpen}
+        secondsRemaining={secondsRemaining}
+        onStayLoggedIn={stayLoggedIn}
+        onLogoutNow={logoutNow}
+      />
     </div>
   )
 }

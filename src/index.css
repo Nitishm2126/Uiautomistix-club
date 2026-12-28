@@ -450,7 +450,8 @@
   --admin-divider:         rgba(255, 255, 255, 0.06);
   --admin-text:            #F4F4F6;
   --admin-text-secondary:  #A1A1AA;
-  --admin-text-muted:      #71717A;
+  --admin-text-muted:      #8E8E98;
+  --admin-text-subtle:     #71717A;
   --admin-accent:          #F05A42;
   --admin-accent-hover:    #DB4831;
   --admin-accent-soft:     rgba(240, 90, 66, 0.13);
@@ -458,13 +459,18 @@
   --admin-success-bg:      rgba(16, 185, 129, 0.12);
   --admin-success-border:  rgba(16, 185, 129, 0.28);
   --admin-success-text:    #6EE7B7;
+  --admin-warning-bg:      rgba(245, 158, 11, 0.12);
+  --admin-warning-border:  rgba(245, 158, 11, 0.30);
+  --admin-warning-text:    #FCD34D;
   --admin-danger-bg:       rgba(239, 68, 68, 0.12);
   --admin-danger-border:   rgba(239, 68, 68, 0.28);
   --admin-danger-text:     #FCA5A5;
   --admin-info-link:       #38BDF8;
+  --admin-progress-track:  rgba(255, 255, 255, 0.08);
   --admin-shadow-sm:       0 1px 2px rgba(0, 0, 0, 0.45);
   --admin-shadow-md:       0 16px 36px rgba(0, 0, 0, 0.56);
 
+  color-scheme: dark;
   background-color: var(--admin-bg);
   background-image: radial-gradient(ellipse 65% 40% at 15% 0%, rgba(240, 90, 66, 0.045), transparent 70%);
   color: var(--admin-text);
@@ -473,32 +479,62 @@
 }
 
 html[data-admin-theme="light"] .admin-shell {
-  --admin-bg:              #F5F5F7;
+  --admin-bg:              #F7F8FA;
   --admin-sidebar:         #FFFFFF;
   --admin-surface:         #FFFFFF;
-  --admin-surface-subtle:  #F9F9FB;
-  --admin-surface-hover:   #EFEFF3;
-  --admin-border:          rgba(17, 18, 22, 0.085);
-  --admin-border-strong:   rgba(17, 18, 22, 0.15);
-  --admin-divider:         rgba(17, 18, 22, 0.065);
-  --admin-text:            #111216;
+  --admin-surface-subtle:  #F3F4F6;
+  --admin-surface-hover:   #EFF1F5;
+  --admin-border:          #E5E7EB;
+  --admin-border-strong:   #D1D5DB;
+  --admin-divider:         #E5E7EB;
+  --admin-text:            #171717;
   --admin-text-secondary:  #4B5563;
   --admin-text-muted:      #6B7280;
+  --admin-text-subtle:     #6B7280;
   --admin-accent:          #F05A42;
   --admin-accent-hover:    #D9462E;
-  --admin-accent-soft:     rgba(240, 90, 66, 0.09);
-  --admin-accent-border:   rgba(240, 90, 66, 0.30);
+  --admin-accent-soft:     rgba(240, 90, 66, 0.08);
+  --admin-accent-border:   rgba(240, 90, 66, 0.28);
   --admin-success-bg:      rgba(16, 185, 129, 0.10);
-  --admin-success-border:  rgba(16, 185, 129, 0.30);
+  --admin-success-border:  rgba(16, 185, 129, 0.28);
   --admin-success-text:    #047857;
+  --admin-warning-bg:      rgba(245, 158, 11, 0.10);
+  --admin-warning-border:  rgba(245, 158, 11, 0.30);
+  --admin-warning-text:    #B45309;
   --admin-danger-bg:       rgba(239, 68, 68, 0.08);
-  --admin-danger-border:   rgba(239, 68, 68, 0.25);
+  --admin-danger-border:   rgba(239, 68, 68, 0.24);
   --admin-danger-text:     #B91C1C;
   --admin-info-link:       #0284C7;
-  --admin-shadow-sm:       0 1px 2px rgba(17, 18, 22, 0.05);
-  --admin-shadow-md:       0 14px 30px rgba(17, 18, 22, 0.10);
+  --admin-progress-track:  #E5E7EB;
+  --admin-shadow-sm:       0 1px 3px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03);
+  --admin-shadow-md:       0 12px 32px -4px rgba(17, 24, 39, 0.08), 0 4px 12px -2px rgba(17, 24, 39, 0.04);
 
-  background-image: none;
+  color-scheme: light;
+  background-image: radial-gradient(ellipse 65% 35% at 15% 0%, rgba(240, 90, 66, 0.035), transparent 70%);
+}
+
+html[data-admin-theme="light"] .admin-card {
+  border-color: rgba(229, 231, 235, 0.85);
+}
+
+html[data-admin-theme="light"] .admin-input {
+  background-color: #FFFFFF;
+}
+
+.admin-text {
+  color: var(--admin-text);
+}
+
+.admin-text-muted {
+  color: var(--admin-text-secondary);
+}
+
+.admin-text-subtle {
+  color: var(--admin-text-muted);
+}
+
+.admin-progress-track {
+  background-color: var(--admin-progress-track);
 }
 
 .admin-shell h1,
@@ -584,6 +620,7 @@ html[data-admin-theme="light"] .admin-shell {
 .admin-input:focus {
   outline: none;
   border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-accent-soft);
 }
 
 .admin-btn-primary {

@@ -308,7 +308,7 @@ export default function DashboardCharts({ activities, achievements }) {
               Published
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-zinc-500/60" />
+              <span className="w-2 h-2 rounded-full bg-[var(--admin-text-muted)] opacity-60" />
               Draft
             </span>
           </div>

@@ -736,8 +736,8 @@ export default function AdminGlobalRecognition() {
                   )}
                 </div>
 
-                <div className="rounded-xl border border-[var(--admin-border)] bg-[#090909] p-3 flex flex-col sm:flex-row items-center gap-4">
-                  <div className="w-28 h-36 rounded-lg bg-black/50 border border-white/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                <div className="admin-well p-3 flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-28 h-36 rounded-lg bg-[var(--admin-surface)] border border-[var(--admin-border)] flex items-center justify-center overflow-hidden flex-shrink-0">
                     {settingsForm.poster_url ? (
                       <img
                         src={settingsForm.poster_url}
@@ -745,7 +745,7 @@ export default function AdminGlobalRecognition() {
                         className="w-full h-full object-contain"
                       />
                     ) : (
-                      <ImageIcon size={24} className="text-white/25" />
+                      <ImageIcon size={24} className="text-[var(--admin-text-muted)]" />
                     )}
                   </div>
 
@@ -771,11 +771,18 @@ export default function AdminGlobalRecognition() {
                         className="sr-only"
                       />
                     </label>
-                    <p className="text-[11px] text-white/50">
-                      JPG, PNG, or WebP up to 5 MB. Stored in <code className="text-white/75">recognition-images</code>.
+                    <p className="text-[11px] text-[var(--admin-text-secondary)]">
+                      JPG, PNG, or WebP up to 5 MB. Stored in{' '}
+                      <code className="px-1 py-0.5 rounded bg-[var(--admin-surface)] border border-[var(--admin-border)] text-[var(--admin-text)]">
+                        recognition-images
+                      </code>
+                      .
                     </p>
                     {settingsForm.poster_url && (
-                      <p className="text-[11px] text-white/45 truncate" title={settingsForm.poster_url}>
+                      <p
+                        className="text-[11px] text-[var(--admin-text-muted)] truncate"
+                        title={settingsForm.poster_url}
+                      >
                         {isSupabaseStorageUrl(settingsForm.poster_url, RECOGNITION_IMAGES_BUCKET)
                           ? 'Hosted on Supabase Storage'
                           : settingsForm.poster_url}

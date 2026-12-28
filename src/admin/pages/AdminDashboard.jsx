@@ -717,7 +717,7 @@ export default function AdminDashboard() {
                           to="/admin/achievements"
                           className="admin-well rounded-lg p-2.5 flex items-center gap-3 hover:border-[#F05A42]/40 transition-colors"
                         >
-                          <div className="w-12 h-12 rounded-md bg-black/40 border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
+                          <div className="w-12 h-12 rounded-md bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
                             {thumb ? (
                               <img
                                 src={thumb}
@@ -869,7 +869,7 @@ export default function AdminDashboard() {
                       to="/admin/activities"
                       className="admin-well rounded-lg p-3 flex items-start gap-3 hover:border-[#F05A42]/40 transition-colors"
                     >
-                      <div className="w-11 h-11 rounded-md bg-black/40 border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
+                      <div className="w-11 h-11 rounded-md bg-[var(--admin-surface-subtle)] border border-[var(--admin-border)] flex items-center justify-center overflow-hidden shrink-0">
                         {thumb ? (
                           <img
                             src={thumb}

@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { Navigate, useNavigate, Link } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, Loader2, Sun, Moon, Eye, EyeOff } from 'lucide-react'
+import { Navigate, useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { AlertCircle, ArrowLeft, Clock, Loader2, Sun, Moon, Eye, EyeOff } from 'lucide-react'
 import { signIn, signOut, verifyAdminUser } from '../../services/authService'
 import { useAuth } from '../../hooks/useAuth'
 import { useAdminTheme } from '../theme/useAdminTheme'
+import { LOGOUT_REASON_KEY } from '../hooks/useInactivityLogout'
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('')
@@ -13,8 +14,18 @@ export default function AdminLogin() {
   const [submitting, setSubmitting] = useState(false)
 
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { session, authorized, loading } = useAuth()
   const { isLight, toggleTheme } = useAdminTheme()
+
+  const [inactivityExpired, setInactivityExpired] = useState(() => {
+    if (searchParams.get('reason') === 'inactivity') return true
+    try {
+      return localStorage.getItem(LOGOUT_REASON_KEY) === 'inactivity'
+    } catch {
+      return false
+    }
+  })
 
   if (!loading && session && authorized) {
     return <Navigate to="/admin" replace />
@@ -23,6 +34,12 @@ export default function AdminLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    setInactivityExpired(false)
+    try {
+      localStorage.removeItem(LOGOUT_REASON_KEY)
+    } catch {
+      // Ignore storage errors
+    }
 
     const trimmedEmail = email.trim()
     if (!trimmedEmail || !trimmedEmail.includes('@')) {
@@ -109,6 +126,21 @@ export default function AdminLogin() {
               >
                 Sign out
               </button>
+            </div>
+          )}
+
+          {inactivityExpired && !error && (
+            <div
+              role="status"
+              className="mb-4 p-3 flex items-start gap-2 text-xs rounded-[0.625rem]"
+              style={{
+                backgroundColor: 'var(--admin-warning-bg)',
+                border: '1px solid var(--admin-warning-border)',
+                color: 'var(--admin-warning-text)',
+              }}
+            >
+              <Clock size={15} className="flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <span>Your session expired due to inactivity. Please log in again.</span>
             </div>
           )}
 
